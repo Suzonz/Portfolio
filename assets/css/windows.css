@@ -1,0 +1,198 @@
+/* =========================
+   FILE WINDOWS
+========================= */
+.project-file,
+.techno-file,
+.CV-file,
+.contact-file,
+.hello-file {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #BABCBF;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-left: 2px solid #E4E4E4;
+    border-top: 2px solid #E4E4E4;
+    border-right: 2px solid #4F5863;
+    border-bottom: 2px solid #4F5863;
+    border-radius: 5px;
+}
+
+.project-file,
+.techno-file,
+.CV-file,
+.contact-file {
+    width: 400px;
+    height: 400px;
+}
+
+.hello-file {
+    width: 600px;
+    height: 300px;
+}
+
+/* =========================
+   WINDOWS BAR (title bar)
+========================= */
+.windows-bar {
+    top: 0;
+    left: 0;
+    background-color: #091B63;
+    border-bottom: #4F5863 2px solid;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    width: 100%;
+    height: 35px;
+    margin: 0;
+    display: flex;
+    justify-content: space-between;
+}
+
+.bar-buttons {
+    display: flex;
+    align-self: center;
+    padding-right: 6px;
+    gap: 5px;
+}
+
+.bar-button {
+    width: 23px;
+    height: 23px;
+}
+
+/* =========================
+   TITLES (inside windows-bar)
+========================= */
+.project-title,
+.techno-title,
+.CV-title,
+.contact-title,
+.hello-title,
+.pic-title {
+    padding-left: 20px;
+    display: flex;
+    align-self: center;
+    font-family: 'Silkscreen';
+    color: #E8E8E8;
+    font-size: 22px;
+    margin: 0;
+}
+
+/* =========================
+   FILE CONTENT
+========================= */
+.file-content {
+    margin: 5px 50px 15px 50px;
+}
+
+.file-content img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+    margin: auto;
+}
+
+/* =========================
+   HELLO FILE CONTENT
+========================= */
+.hello-text-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+    padding: 0 30px;
+    margin: 15px 0 20px 0;
+}
+
+.hello-text {
+    font-family: 'LowresPixel';
+    font-size: 25px;
+    width: 100%;
+    margin: 0;
+}
+
+/* =========================
+   CONTACT FORM
+========================= */
+.contact-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+    font-family: 'Silkscreen';
+    color: #484C51;
+    font-size: 20px;
+}
+
+.contact-form button {
+    font-family: 'Silkscreen';
+    color: #32363A;
+    font-size: 20px;
+    background-color: #BABCBF;
+    border-left: 3px solid #EAEAEA;
+    border-top: 3px solid #EAEAEA;
+    border-right: 3px solid #777E87;
+    border-bottom: 3px solid #777E87;
+}
+
+.form-top {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 25px;
+}
+
+.identifiant-ext {
+    border-right: 2px solid #EAEAEA;
+    border-bottom: 2px solid #EAEAEA;
+    border-left: 2px solid #777E87;
+    border-top: 2px solid #777E87;
+}
+
+.identifiant {
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    border-left: 2px solid #EAEAEA;
+    border-top: 2px solid #EAEAEA;
+    border-right: 2px solid #777E87;
+    border-bottom: 2px solid #777E87;
+    border-radius: 1px;
+}
+
+.identifiant input {
+    border-left: 2px solid #777E87;
+    border-top: 2px solid #777E87;
+    border-right: 2px solid #EAEAEA;
+    border-bottom: 2px solid #EAEAEA;
+}
+
+.form-btn {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.form-message {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    margin: 20px;
+}
+
+.form-message textarea {
+    flex: 1;
+    resize: none;
+    padding: 10px;
+}
+
+.textarea {
+    border-left: 2px solid #777E87;
+    border-top: 2px solid #777E87;
+    border-right: 2px solid #E8E8E8;
+    border-bottom: 2px solid #E8E8E8;
+}

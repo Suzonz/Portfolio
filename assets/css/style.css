@@ -1,0 +1,525 @@
+/* =========================
+   FONTS
+========================= */
+@font-face {
+    font-family: 'Pixeled';
+    src: url('../font/Pixeled.ttf');
+}
+
+@font-face {
+    font-family: 'Silkscreen';
+    src: url('../font/Silkscreen.ttf');
+}
+
+@font-face {
+    font-family: 'LowresPixel';
+    src: url('../font/LowresPixel.otf');
+}
+
+/* =========================
+   GLOBAL / BODY
+========================= */
+body {
+    background-image: url("../images/jour.jpg");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    margin: 0;
+    padding: 0;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/* =========================
+   MAIN LAYOUT
+========================= */
+main {
+    height: calc(100vh - 40px);
+    /* hauteur de la fenêtre - taskbar */
+    display: flex;
+    flex-wrap: wrap;
+    /* autorise les icônes à passer à la ligne */
+    align-content: flex-start;
+    /* aligne les lignes en haut */
+    box-sizing: border-box;
+}
+
+/* =========================
+   TASKBAR & WINDOWS BUTTON
+========================= */
+.taskbar {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100vw;
+    z-index: 10000;
+    height: 40px;
+    background-color: #BABCBF;
+    border-top: 2px solid #E2E2E2;
+    box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 0 2px;
+    z-index: 1000;
+}
+
+.windows-button {
+    display: flex;
+    align-items: center;
+    background-color: #BABCBF;
+    border-top: 3px solid #E4E4E4;
+    border-left: 3px solid #E4E4E4;
+    border-bottom: 3px solid #4F5863;
+    border-right: 3px solid #4F5863;
+    padding: 5px 10px;
+    cursor: pointer;
+    font-family: 'Pixeled';
+    font-size: 10px;
+    color: #000;
+    user-select: none;
+}
+
+.logo-demarrer {
+    width: 25px;
+    height: auto;
+    margin-right: 6px;
+}
+
+.windows-button-text {
+    margin: 0;
+    padding: 0;
+    line-height: 1;
+    color: #32363A;
+}
+
+/* =========================
+   ICON GRID & ICONS
+========================= */
+
+.icon-grid {
+    position: relative;
+    display: grid;
+    gap: 20px;
+    padding: 10px;
+    box-sizing: border-box;
+    height: 100vh;
+    width: 100%;
+    user-select: none;
+    grid-template-columns: repeat(auto-fill, 180px);
+    grid-auto-rows: 110px;
+    background-image:
+        linear-gradient(to right, rgb(0, 0, 0) 1px, transparent 1px),
+        linear-gradient(to bottom, rgb(0, 0, 0) 1px, transparent 1px);
+    background-size: 200px 115px;
+}
+
+.icons-left,
+.icons-right {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.icon {
+    width: 180px;
+    height: 110px;
+    box-sizing: border-box;
+    background-color: rgba(100, 100, 100, 0.5);
+    justify-content: center;
+    user-select: none;
+    position: relative;
+    margin: 0;
+    /* overflow: hidden; */
+    padding: 5px 7px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-family: 'Silkscreen';
+    color: #FDFDFD;
+    font-size: 20px;
+    text-shadow:
+        -2px -2px 0 #424A54,
+        -2px -1px 0 #424A54,
+        -2px 0px 0 #424A54,
+        -2px 1px 0 #424A54,
+        -2px 2px 0 #424A54,
+
+        -1px -2px 0 #424A54,
+        -1px -1px 0 #424A54,
+        -1px 0px 0 #424A54,
+        -1px 1px 0 #424A54,
+        -1px 2px 0 #424A54,
+
+        0px -2px 0 #424A54,
+        0px -1px 0 #424A54,
+        0px 1px 0 #424A54,
+        0px 2px 0 #424A54,
+
+        1px -2px 0 #424A54,
+        1px -1px 0 #424A54,
+        1px 0px 0 #424A54,
+        1px 1px 0 #424A54,
+        1px 2px 0 #424A54,
+
+        2px -2px 0 #424A54,
+        2px -1px 0 #424A54,
+        2px 0px 0 #424A54,
+        2px 1px 0 #424A54,
+        2px 2px 0 #424A54;
+}
+
+
+.icon img {
+    height: 50px;
+    width: auto;
+}
+
+.icon p {
+    margin-top: 2px;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    border: 2px solid transparent;
+}
+
+.icon:active,
+.file:active {
+    cursor: grabbing;
+}
+
+/* =========================
+   FILE WINDOWS (project, techno, CV, contact, hello, pic)
+========================= */
+
+.file {
+    background-color: #BABCBF;
+    position: absolute;
+    z-index: 10;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-left: 2px solid #E4E4E4;
+    border-top: 2px solid #E4E4E4;
+    border-right: 2px solid #4F5863;
+    border-bottom: 2px solid #4F5863;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+/* .projects-file,
+.techno-file,
+.cv-file, */
+.contact-file {
+    width: 400px;
+    height: 400px;
+}
+
+/* =========================
+   WINDOWS BAR (title bar for windows)
+========================= */
+.windows-bar {
+    top: 0;
+    left: 0;
+    background-color: #091B63;
+    border-bottom: #4F5863 2px solid;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    width: 100%;
+    height: 35px;
+    margin: 0;
+    display: flex;
+    justify-content: space-between;
+}
+
+.bar-buttons {
+    display: flex;
+    align-self: center;
+    padding-right: 6px;
+    gap: 5px;
+}
+
+.bar-button {
+    width: 23px;
+    height: 23px;
+}
+
+/* =========================
+   TITLES (inside windows-bar)
+========================= */
+.project-title,
+.techno-title,
+.CV-title,
+.contact-title,
+.hello-title,
+.pic-title {
+    padding-left: 20px;
+    display: flex;
+    align-self: center;
+    font-family: 'Silkscreen';
+    color: #E8E8E8;
+    font-size: 22px;
+    margin: 0;
+}
+
+/* =========================
+   FILE CONTENT
+========================= */
+.file-content {
+    margin: 5px 50px 15px 50px;
+}
+
+.file-content img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+    margin: auto;
+}
+
+/* =========================
+   CONTACT FORM
+========================= */
+.contact-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    /* occuper tout l'espace dispo dans contact-file */
+    overflow: hidden;
+    /* utile pour éviter tout débordement */
+    font-family: 'Silkscreen';
+    color: #484C51;
+    font-size: 20px;
+}
+
+.contact-form button {
+    font-family: 'Silkscreen';
+    color: #32363A;
+    font-size: 20px;
+    background-color: #BABCBF;
+    border-left: 3px solid #EAEAEA;
+    border-top: 3px solid #EAEAEA;
+    border-right: 3px solid #777E87;
+    border-bottom: 3px solid #777E87;
+}
+
+.form-top {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 25px;
+}
+
+.identifiant-ext {
+    border-right: 2px solid #EAEAEA;
+    border-bottom: 2px solid #EAEAEA;
+    border-left: 2px solid #777E87;
+    border-top: 2px solid #777E87;
+}
+
+.identifiant {
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    border-left: 2px solid #EAEAEA;
+    border-top: 2px solid #EAEAEA;
+    border-right: 2px solid #777E87;
+    border-bottom: 2px solid #777E87;
+    border-radius: 1px;
+}
+
+.identifiant input {
+    border-left: 2px solid #777E87;
+    border-top: 2px solid #777E87;
+    border-right: 2px solid #EAEAEA;
+    border-bottom: 2px solid #EAEAEA;
+}
+
+.form-btn {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.form-message {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    /* occuper tout l'espace restant */
+    margin: 20px;
+}
+
+.form-message textarea {
+    flex: 1;
+    resize: none;
+    /* empêche le redimensionnement manuel */
+    padding: 10px;
+}
+
+.textarea {
+    border-left: 2px solid #777E87;
+    border-top: 2px solid #777E87;
+    border-right: 2px solid #E8E8E8;
+    border-bottom: 2px solid #E8E8E8;
+}
+
+/* =========================
+   HELLO FILE CONTENT
+========================= */
+.hello-text-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+    padding: 0 30px;
+    margin: 15px 0 20px 0;
+}
+
+.hello-text {
+    font-family: 'LowresPixel';
+    font-size: 25px;
+    width: 100%;
+    margin: 0;
+}
+
+/* =========================
+   SELECTION STYLES
+========================= */
+.icon img.selected::after,
+.icon p.selected::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #379cc183;
+    /* bleu transparent */
+    border: 2px solid #2090B9;
+    border-radius: 4px;
+    z-index: 10;
+    /* devant le contenu */
+    pointer-events: none;
+    /* laisse passer les clics */
+}
+
+.img-wrapper {
+    position: relative;
+    display: inline-block;
+    border: 2px solid transparent;
+}
+
+.img-wrapper.selected::after {
+    content: "";
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background-color: #379cc183;
+    border: 2px solid #2090B9;
+    border-radius: 5px;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.img-wrapper img {
+    position: relative;
+    z-index: 5;
+}
+
+p.selected {
+    background-color: #379cc183;
+    border: 2px solid #2090B9;
+    position: relative;
+    z-index: 10;
+}
+
+.hidden {
+    display: none !important;
+}
+
+button {
+    cursor: pointer;
+}
+
+.bar-buttons button {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+    outline: none;
+    display: inline-block;
+    /* Optionnel : pour ne pas casser la mise en page */
+    line-height: 0;
+    /* Pour éviter l'espace sous l'image */
+    vertical-align: middle;
+}
+
+.bar-buttons button img {
+    display: block;
+    /* Optionnel : fixe la taille de l'image */
+    width: 24px;
+    /* adapte à ta taille */
+    height: 24px;
+}
+
+.file.fullscreen {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: calc(100vh - 40px) !important;
+    /* 40px = hauteur de la taskbar */
+    transform: none !important;
+    margin: 0 !important;
+    border-radius: 0 0 5px 5px;
+    z-index: 999;
+    /* au-dessus des autres éléments */
+    /* Optionnel : pour éviter le scroll interne */
+    max-width: 100vw;
+    max-height: calc(100vh - 40px);
+    display: flex;
+    flex-direction: column;
+}
+
+.minimized-windows {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    margin-left: 20px;
+}
+
+.minimized-tab {
+    display: flex;
+    align-items: center;
+    background-color: #BABCBF;
+    border-top: 3px solid #E4E4E4;
+    border-left: 3px solid #E4E4E4;
+    border-bottom: 3px solid #4F5863;
+    border-right: 3px solid #4F5863;
+    padding: 2px 10px;
+    cursor: pointer;
+    font-family: 'Pixeled';
+    font-size: 10px;
+    color: #000;
+    user-select: none;
+}
+
+.minimized-tab:hover {
+    background: #c8c9ca;
+}
+
+.minimized-tab.active {
+    background-color: #E4E4E4;
+    border-top: 3px solid #4F5863;
+    border-left: 3px solid #4F5863;
+    border-bottom: 3px solid #E4E4E4;
+    border-right: 3px solid #E4E4E4;
+    color: #222;
+}
