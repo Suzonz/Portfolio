@@ -18,6 +18,7 @@ const portfolioConfig = {
 
     // ---------- PROJETS (dossiers de la fenêtre "Projets") ----------
     // images : captures dans assets/images/projets/ (la 1re est affichée en grand)
+    // phone  : true si les captures sont des écrans de téléphone (en hauteur)
     // points : ce que montre le projet (liste à puces)
     // github : lien du dépôt  |  demo : lien du site en ligne (optionnel)
     // exe    : si présent, le projet se lance dans une fenêtre du portfolio
@@ -42,7 +43,8 @@ const portfolioConfig = {
                 { label: 'App Store', url: 'https://apps.apple.com/fr/app/id6769840136' },
                 { label: 'Google Play', url: 'https://play.google.com/store/apps/details?id=fr.proximityapp' }
             ],
-            images: [],
+            images: ['proximity/ouverture.jpg', 'proximity/accueil.jpg', 'proximity/connexion.jpg', 'proximity/carte.jpg'],
+            phone: true,
             icon: 'projets/proximity/icon.png'
         },
         {
@@ -381,7 +383,7 @@ function txtContent(p) {
     return notepadContent(`
             <pre class="notepad-text">${escapeHTML(title)}</pre>
             <p class="notepad-text">${escapeHTML(p.description)}</p>
-            ${shots ? `<div class="readme-shots">${shots}</div>` : ''}
+            ${shots ? `<div class="readme-shots${p.phone ? ' phone' : ''}">${shots}</div>` : ''}
             ${points ? `<pre class="notepad-text">CE QUE MONTRE LE PROJET\n${escapeHTML(points)}</pre>` : ''}
             ${chips ? `<p class="notepad-text">TECHNOS</p><ul class="chips">${chips}</ul>` : ''}`);
 }
@@ -437,24 +439,37 @@ function technoContent() {
         </div>`;
 }
 
+// Parcours : une étape à la fois, ◀ ▶ pour avancer, frise des dates en haut
 function parcoursContent() {
-    const items = portfolioConfig.parcours.map(e => `
-        <li class="timeline-item">
-            <span class="timeline-date">${escapeHTML(e.periode)}</span>
-            <div class="timeline-card">
-                <h3>${escapeHTML(e.titre)}</h3>
-                <p class="timeline-lieu">${escapeHTML(e.lieu)}</p>
-                <p>${escapeHTML(e.description)}</p>
-            </div>
-        </li>`).join('');
+    const steps = portfolioConfig.parcours;
+    const dates = steps.map((e, i) => `
+        <li><button type="button" class="parcours-step${i === 0 ? ' current' : ''}" data-step="${i}">
+            <span class="parcours-dot" aria-hidden="true"></span>${escapeHTML(e.periode)}
+        </button></li>`).join('');
+    const cards = steps.map((e, i) => `
+        <article class="timeline-card parcours-card" data-card="${i}" ${i === 0 ? '' : 'hidden'}>
+            <p class="timeline-date">${escapeHTML(e.periode)}</p>
+            <h3>${escapeHTML(e.titre)}</h3>
+            <p class="timeline-lieu">${escapeHTML(e.lieu)}</p>
+            <p>${escapeHTML(e.description)}</p>
+        </article>`).join('');
     return `
         ${toolbarHTML('C:\\Mes Documents\\Parcours')}
         <div class="explorer-body">
             <aside class="explorer-side">
                 <p class="side-title">Parcours</p>
                 <p class="side-text">Formations et expériences</p>
+                <p class="side-text">Utilise les flèches ou clique sur une date.</p>
             </aside>
-            <div class="explorer-main"><ol class="timeline">${items}</ol></div>
+            <div class="explorer-main parcours" data-index="0" tabindex="0">
+                <ol class="parcours-steps">${dates}</ol>
+                <div class="parcours-stage">
+                    <button type="button" class="btn98 parcours-nav" data-move="-1" title="Étape précédente" disabled>${PX.back}</button>
+                    <div class="parcours-cards">${cards}</div>
+                    <button type="button" class="btn98 parcours-nav" data-move="1" title="Étape suivante">${PX.forward}</button>
+                </div>
+                <p class="parcours-count">1 / ${steps.length}</p>
+            </div>
         </div>`;
 }
 
@@ -515,7 +530,7 @@ function buildWindows() {
             size: 'notepad', icon: 'icone-txt.png', content: txtContent(p)
         });
         if (p.images && p.images.length) windows.push({
-            id: `img-${p.id}`, label: `Captures ${p.name}`, title: `Captures ${p.name} - Visionneuse`, size: 'viewer', icon: 'icone-img.png',
+            id: `img-${p.id}`, label: `Captures ${p.name}`, title: `Captures ${p.name} - Visionneuse`, size: p.phone ? 'viewer-phone' : 'viewer', icon: 'icone-img.png',
             content: viewerContent(p.images.map(img => ({ src: projectImg(img), name: fileName(img) })), `Capture de ${p.name}`)
         });
         if (p.exe) windows.push({

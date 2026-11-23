@@ -564,6 +564,37 @@ document.addEventListener('portfolioReady', () => {
     }, true);
     document.querySelectorAll('.viewer').forEach(v => showShot(v, 0));
 
+    // ---------- PARCOURS : une étape à la fois ----------
+    function showStep(box, index) {
+        const cards = box.querySelectorAll('.parcours-card');
+        const i = Math.max(0, Math.min(cards.length - 1, index));
+        box.dataset.index = i;
+        cards.forEach((c, k) => { c.hidden = k !== i; });
+        box.querySelectorAll('.parcours-step').forEach((s, k) => s.classList.toggle('current', k === i));
+        box.querySelector('[data-move="-1"]').disabled = i === 0;
+        box.querySelector('[data-move="1"]').disabled = i === cards.length - 1;
+        box.querySelector('.parcours-count').textContent = `${i + 1} / ${cards.length}`;
+    }
+    windowsContainer.addEventListener('click', e => {
+        const box = e.target.closest('.parcours');
+        if (!box) return;
+        const move = e.target.closest('[data-move]');
+        const step = e.target.closest('[data-step]');
+        if (move) showStep(box, Number(box.dataset.index) + Number(move.dataset.move));
+        else if (step) showStep(box, Number(step.dataset.step));
+    });
+    windowsContainer.addEventListener('keydown', e => {
+        const box = e.target.closest('.file')?.querySelector('.parcours');
+        if (!box || e.target.matches('input, textarea') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+        e.preventDefault();
+        showStep(box, Number(box.dataset.index) + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+    // À la fermeture, le Parcours revient à la première étape
+    windowsContainer.addEventListener('window:close', e => {
+        const box = e.target.querySelector?.('.parcours');
+        if (box) showStep(box, 0);
+    }, true);
+
     // ---------- MENUS DU BLOC-NOTES ----------
     // Clic sur "Fichier", "Édition", "?" : ouvre la liste ; un clic ailleurs la ferme
     function closeMenus(except) {
@@ -598,7 +629,7 @@ document.addEventListener('portfolioReady', () => {
             }
             case 'about':
                 window.Desktop.showDialog?.('À propos du Bloc-notes',
-                    'Bloc-notes pour Portfolio 98. Écrit avec beaucoup de café… et sous la haute surveillance d\'un chat.');
+                    'Bloc-notes pour Portfolio 98. Écrit avec beaucoup de thé et sous la haute surveillance d\'un chat.');
                 break;
         }
     });
