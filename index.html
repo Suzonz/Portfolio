@@ -4,176 +4,49 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Portfolio de Suzon, développeuse web — façon Windows 98.">
     <link rel="stylesheet" href="./assets/css/style.css">
-    <!-- <link rel="stylesheet" href="./assets/css/icons.css">
-    <link rel="stylesheet" href="./assets/css/windows.css"> -->
+    <link rel="stylesheet" href="./assets/css/icons.css">
+    <link rel="stylesheet" href="./assets/css/windows.css">
+    <link rel="stylesheet" href="./assets/css/windows98.css">
+    <link rel="stylesheet" href="./assets/css/explorer.css">
+    <link rel="stylesheet" href="./assets/css/mobile.css">
     <title>Portfolio Suzon</title>
 </head>
 
 <body>
-    <header>
-
-    </header>
     <main>
         <div class="icon-grid">
-            <div class="icons-left">
-                <div class="projects icon" data-file="projects">
-                    <div class="img-wrapper">
-                        <img src="./assets/images/icone-projet.png" alt="icone-projet">
-                    </div>
-                    <p>Projets</p>
-                </div>
-                <div class="techno icon" data-file="techno">
-                    <div class="img-wrapper">
-
-                        <img src="./assets/images/icone-techno.png" alt="icone-techno">
-                    </div>
-                    <p>Technologies</p>
-                </div>
-                <div class="cv icon" data-file="cv">
-                    <div class="img-wrapper">
-
-                        <img src="./assets/images/icone-cv.png" alt="icone-cv">
-                    </div>
-                    <p>CV</p>
-                </div>
-                <div class="contact icon" data-file="contact">
-                    <div class="img-wrapper">
-
-                        <img src="./assets/images/icone-contact.png" alt="icone-contact">
-                    </div>
-                    <p>Contact</p>
-                </div>
-            </div>
-            <div class="icons-right">
-                <div class="hello_world icon" data-file="hello_world">
-                    <div class="img-wrapper">
-
-                        <img src="./assets/images/icone-txt.png" alt="icone-txt">
-                    </div>
-                    <p>Hello_world</p>
-                </div>
-                <div class="profil-pic icon" data-file="profil-pic">
-                    <div class="img-wrapper">
-
-                        <img src="./assets/images/icone-img.png" alt="icone-profil-pic">
-                    </div>
-                    <p>Profil-pic</p>
-                </div>
-            </div>
+            <div class="icons-left" id="icons-left-container"></div>
+            <div class="icons-right" id="icons-right-container"></div>
         </div>
 
-        <div class="projects-file file hidden" data-file="projects">
-            <div class="windows-bar">
-                <p class="project-title">Projet</p>
-                <div class="bar-buttons">
-                    <button><img class="bar-button reduce" src="./assets/images/reduce.png" alt="reduire"></button>
-                    <button class="enlarge-btn"><img class="bar-button enlarge" src="./assets/images/enlarge.png"
-                            alt="agrandir"></button>
-                    <button><img class="bar-button close" src="./assets/images/close.png" alt="fermer"></button>
-                </div>
-            </div>
-        </div>
-
-        <div class="techno-file file hidden" data-file="techno">
-            <div class="windows-bar">
-                <p class="techno-title">Technologies</p>
-                <div class="bar-buttons">
-                    <button><img class="bar-button reduce" src="./assets/images/reduce.png" alt="reduire"></button>
-                    <button class="enlarge-btn"><img class="bar-button enlarge" src="./assets/images/enlarge.png"
-                            alt="agrandir"></button>
-                    <button><img class="bar-button close" src="./assets/images/close.png" alt="fermer"></button>
-                </div>
-            </div>
-        </div>
-
-        <div class="cv-file file hidden" data-file="cv">
-            <div class="windows-bar">
-                <p class="CV-title">CV</p>
-                <div class="bar-buttons">
-                    <button><img class="bar-button reduce" src="./assets/images/reduce.png" alt="reduire"></button>
-                    <button class="enlarge-btn"><img class="bar-button enlarge" src="./assets/images/enlarge.png"
-                            alt="agrandir"></button>
-                    <button><img class="bar-button close" src="./assets/images/close.png" alt="fermer"></button>
-                </div>
-            </div>
-        </div>
-
-        <div class="contact-file file hidden" data-file="contact">
-            <div class="windows-bar">
-                <p class="contact-title">Contact</p>
-                <div class="bar-buttons">
-                    <button><img class="bar-button reduce" src="./assets/images/reduce.png" alt="reduire"></button>
-                    <button class="enlarge-btn"><img class="bar-button enlarge" src="./assets/images/enlarge.png"
-                            alt="agrandir"></button>
-                    <button><img class="bar-button close" src="./assets/images/close.png" alt="fermer"></button>
-                </div>
-            </div>
-            <form class="contact-form">
-                <div class="form-top">
-                    <div class="identifiant-ext">
-                        <div class="identifiant">
-                            <label for="name">Nom</label>
-                            <input type="text" id="name">
-                            <label for="email">E-mail</label>
-                            <input type="text" id="email">
-                        </div>
-                    </div>
-                    <div class="form-btn">
-                        <button type="button" class="send">Envoyer</button>
-                        <button type="button" class="close">Annuler</button>
-                    </div>
-                </div>
-                <div class="form-message">
-                    <label for="message">Message</label>
-                    <textarea name="message" id="message" class="textarea"></textarea>
-                </div>
-            </form>
-        </div>
-
-        <div class="hello_world-file file hidden" data-file="hello_world">
-            <div class="windows-bar">
-                <p class="hello-title">Hello_world</p>
-                <div class="bar-buttons">
-                    <button><img class="bar-button reduce" src="./assets/images/reduce.png" alt="reduire"></button>
-                    <button class="enlarge-btn"><img class="bar-button enlarge" src="./assets/images/enlarge.png"
-                            alt="agrandir"></button>
-                    <button><img class="bar-button close" src="./assets/images/close.png" alt="fermer"></button>
-                </div>
-            </div>
-            <div class="hello-text-container">
-                <p class="hello-text">Je suis Suzon, passionnée par l’informatique (et les chats). </p>
-                <p class="hello-text">Développeuse en herbe, je partage ici
-                    mon parcours, mes projets et l’évolution de mes compétences au fil de mon apprentissage.</p>
-            </div>
-        </div>
-
-        <div class="profil-pic-file file hidden" data-file="profil-pic">
-            <div class="windows-bar">
-                <p class="pic-title">Profil-pic</p>
-                <div class="bar-buttons">
-                    <button><img class="bar-button reduce" src="./assets/images/reduce.png" alt="reduire"></button>
-                    <button class="enlarge-btn"><img class="bar-button enlarge" src="./assets/images/enlarge.png"
-                            alt="agrandir"></button>
-                    <button><img class="bar-button close" src="./assets/images/close.png" alt="fermer"></button>
-                </div>
-            </div>
-            <div class="file-content">
-                <img src="./assets/images/ìmg-grandma.png" alt="profil-pic">
-            </div>
-        </div>
-
+        <div id="windows-container"></div>
     </main>
+
     <footer>
         <div class="taskbar">
-            <div class="windows-button">
-                <img src="./assets/images/icone-windows.png" alt="logo" class="logo-demarrer">
-                <p class="windows-button-text">DÉMARRER</p>
-            </div>
+            <button type="button" class="windows-button" aria-label="Menu Démarrer">
+                <img src="./assets/images/icone-windows.png" alt="" class="logo-demarrer">
+                <span class="windows-button-text">DÉMARRER</span>
+            </button>
             <div class="minimized-windows"></div>
+            <div class="tray">
+                <button type="button" class="tray-sound" title="Son activé" aria-label="Son" aria-pressed="false">
+                    <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+                        <path fill="currentColor" d="M2 6h3l4-3v10l-4-3H2z"/>
+                        <path class="wave" fill="currentColor" d="M11 5h1v1h1v4h-1v1h-1v-1h1V6h-1zM13 3h1v1h1v8h-1v1h-1v-1h1V4h-1z"/>
+                        <path class="cross" fill="currentColor" d="M11 6h1v1h1V6h1v1h-1v1h1v1h-1V8h-1v1h-1V8h1V7h-1z"/>
+                    </svg>
+                </button>
+                <span class="tray-clock">--:--</span>
+            </div>
         </div>
     </footer>
+
+    <script src="./assets/js/config.js"></script>
     <script src="./assets/js/main.js"></script>
+    <script src="./assets/js/windows98.js"></script>
 </body>
 
 </html>

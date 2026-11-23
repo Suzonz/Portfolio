@@ -20,14 +20,22 @@
    GLOBAL / BODY
 ========================= */
 body {
-    background-image: url("../images/jour.jpg");
+    background-color: #E8862E;
+    background-image: url("../images/jour.webp");
     background-repeat: no-repeat;
     background-position: center;
     background-size: cover;
     margin: 0;
     padding: 0;
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
+}
+
+/* Fond d'écran de nuit (classe ajoutée par windows98.js) */
+body.nuit {
+    background-color: #2B2A5C;
+    background-image: url("../images/nuit.webp");
 }
 
 /* =========================
@@ -61,10 +69,13 @@ main {
     justify-content: flex-start;
     align-items: center;
     padding: 0 2px;
-    z-index: 1000;
+    box-sizing: border-box;
+    gap: 4px;
 }
 
 .windows-button {
+    flex-shrink: 0;
+    height: 34px;
     display: flex;
     align-items: center;
     background-color: #BABCBF;
@@ -91,299 +102,6 @@ main {
     padding: 0;
     line-height: 1;
     color: #32363A;
-}
-
-/* =========================
-   ICON GRID & ICONS
-========================= */
-
-.icon-grid {
-    position: relative;
-    display: grid;
-    gap: 20px;
-    padding: 10px;
-    box-sizing: border-box;
-    height: 100vh;
-    width: 100%;
-    user-select: none;
-    grid-template-columns: repeat(auto-fill, 180px);
-    grid-auto-rows: 110px;
-    background-image:
-        linear-gradient(to right, rgb(0, 0, 0) 1px, transparent 1px),
-        linear-gradient(to bottom, rgb(0, 0, 0) 1px, transparent 1px);
-    background-size: 200px 115px;
-}
-
-.icons-left,
-.icons-right {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-}
-
-.icon {
-    width: 180px;
-    height: 110px;
-    box-sizing: border-box;
-    background-color: rgba(100, 100, 100, 0.5);
-    justify-content: center;
-    user-select: none;
-    position: relative;
-    margin: 0;
-    /* overflow: hidden; */
-    padding: 5px 7px;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    font-family: 'Silkscreen';
-    color: #FDFDFD;
-    font-size: 20px;
-    text-shadow:
-        -2px -2px 0 #424A54,
-        -2px -1px 0 #424A54,
-        -2px 0px 0 #424A54,
-        -2px 1px 0 #424A54,
-        -2px 2px 0 #424A54,
-
-        -1px -2px 0 #424A54,
-        -1px -1px 0 #424A54,
-        -1px 0px 0 #424A54,
-        -1px 1px 0 #424A54,
-        -1px 2px 0 #424A54,
-
-        0px -2px 0 #424A54,
-        0px -1px 0 #424A54,
-        0px 1px 0 #424A54,
-        0px 2px 0 #424A54,
-
-        1px -2px 0 #424A54,
-        1px -1px 0 #424A54,
-        1px 0px 0 #424A54,
-        1px 1px 0 #424A54,
-        1px 2px 0 #424A54,
-
-        2px -2px 0 #424A54,
-        2px -1px 0 #424A54,
-        2px 0px 0 #424A54,
-        2px 1px 0 #424A54,
-        2px 2px 0 #424A54;
-}
-
-
-.icon img {
-    height: 50px;
-    width: auto;
-}
-
-.icon p {
-    margin-top: 2px;
-    margin-bottom: 2px;
-    white-space: nowrap;
-    border: 2px solid transparent;
-}
-
-.icon:active,
-.file:active {
-    cursor: grabbing;
-}
-
-/* =========================
-   FILE WINDOWS (project, techno, CV, contact, hello, pic)
-========================= */
-
-.file {
-    background-color: #BABCBF;
-    position: absolute;
-    z-index: 10;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    border-left: 2px solid #E4E4E4;
-    border-top: 2px solid #E4E4E4;
-    border-right: 2px solid #4F5863;
-    border-bottom: 2px solid #4F5863;
-    border-radius: 5px;
-    box-sizing: border-box;
-}
-
-/* .projects-file,
-.techno-file,
-.cv-file, */
-.contact-file {
-    width: 400px;
-    height: 400px;
-}
-
-/* =========================
-   WINDOWS BAR (title bar for windows)
-========================= */
-.windows-bar {
-    top: 0;
-    left: 0;
-    background-color: #091B63;
-    border-bottom: #4F5863 2px solid;
-    border-top-left-radius: 5px;
-    border-top-right-radius: 5px;
-    width: 100%;
-    height: 35px;
-    margin: 0;
-    display: flex;
-    justify-content: space-between;
-}
-
-.bar-buttons {
-    display: flex;
-    align-self: center;
-    padding-right: 6px;
-    gap: 5px;
-}
-
-.bar-button {
-    width: 23px;
-    height: 23px;
-}
-
-/* =========================
-   TITLES (inside windows-bar)
-========================= */
-.project-title,
-.techno-title,
-.CV-title,
-.contact-title,
-.hello-title,
-.pic-title {
-    padding-left: 20px;
-    display: flex;
-    align-self: center;
-    font-family: 'Silkscreen';
-    color: #E8E8E8;
-    font-size: 22px;
-    margin: 0;
-}
-
-/* =========================
-   FILE CONTENT
-========================= */
-.file-content {
-    margin: 5px 50px 15px 50px;
-}
-
-.file-content img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    display: block;
-    margin: auto;
-}
-
-/* =========================
-   CONTACT FORM
-========================= */
-.contact-form {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    /* occuper tout l'espace dispo dans contact-file */
-    overflow: hidden;
-    /* utile pour éviter tout débordement */
-    font-family: 'Silkscreen';
-    color: #484C51;
-    font-size: 20px;
-}
-
-.contact-form button {
-    font-family: 'Silkscreen';
-    color: #32363A;
-    font-size: 20px;
-    background-color: #BABCBF;
-    border-left: 3px solid #EAEAEA;
-    border-top: 3px solid #EAEAEA;
-    border-right: 3px solid #777E87;
-    border-bottom: 3px solid #777E87;
-}
-
-.form-top {
-    display: flex;
-    justify-content: space-between;
-    padding: 0 25px;
-}
-
-.identifiant-ext {
-    border-right: 2px solid #EAEAEA;
-    border-bottom: 2px solid #EAEAEA;
-    border-left: 2px solid #777E87;
-    border-top: 2px solid #777E87;
-}
-
-.identifiant {
-    display: flex;
-    flex-direction: column;
-    padding: 10px;
-    border-left: 2px solid #EAEAEA;
-    border-top: 2px solid #EAEAEA;
-    border-right: 2px solid #777E87;
-    border-bottom: 2px solid #777E87;
-    border-radius: 1px;
-}
-
-.identifiant input {
-    border-left: 2px solid #777E87;
-    border-top: 2px solid #777E87;
-    border-right: 2px solid #EAEAEA;
-    border-bottom: 2px solid #EAEAEA;
-}
-
-.form-btn {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-top: 10px;
-}
-
-.form-message {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    /* occuper tout l'espace restant */
-    margin: 20px;
-}
-
-.form-message textarea {
-    flex: 1;
-    resize: none;
-    /* empêche le redimensionnement manuel */
-    padding: 10px;
-}
-
-.textarea {
-    border-left: 2px solid #777E87;
-    border-top: 2px solid #777E87;
-    border-right: 2px solid #E8E8E8;
-    border-bottom: 2px solid #E8E8E8;
-}
-
-/* =========================
-   HELLO FILE CONTENT
-========================= */
-.hello-text-container {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    align-items: center;
-    padding: 0 30px;
-    margin: 15px 0 20px 0;
-}
-
-.hello-text {
-    font-family: 'LowresPixel';
-    font-size: 25px;
-    width: 100%;
-    margin: 0;
 }
 
 /* =========================

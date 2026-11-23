@@ -1,0 +1,854 @@
+/* ============================================================
+   FENÊTRES "EXPLORATEUR" (Projets, Technologies, Parcours, projet)
+   + Langues, Profil-pic, boîte de dialogue, zone de notification
+============================================================ */
+
+/* ---------- Tailles des fenêtres ---------- */
+.explorer-file {
+    width: min(1100px, 90vw);
+    height: min(760px, calc(100vh - 90px));
+}
+
+.hello-file {
+    width: min(820px, 70vw);
+    height: auto;
+    min-height: 300px;
+}
+
+.contact-file {
+    width: min(560px, 92vw);
+    height: min(520px, calc(100vh - 80px));
+}
+
+.langues-file {
+    width: 410px;
+    height: auto;
+}
+
+.pic-file {
+    width: 380px;
+    height: 340px;
+}
+
+.pic-file .file-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 5px 20px 20px;
+}
+
+.pic-file .file-content img {
+    width: auto;
+    height: 100%;
+    border: 2px solid #E4E4E4;
+    box-sizing: border-box;
+}
+
+/* ---------- Barre d'outils (précédent / adresse / GO) ---------- */
+.explorer-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px;
+    margin-top: -6px;
+    font-family: 'Silkscreen';
+    color: #32363A;
+}
+
+.tb-nav {
+    display: flex;
+    gap: 2px;
+    padding: 2px 6px;
+    border-right: 2px solid #E4E4E4;
+}
+
+.tb-btn,
+.tb-go,
+.btn98 {
+    font-family: 'Silkscreen';
+    color: #32363A;
+    background-color: #BABCBF;
+    border-left: 2px solid #EAEAEA;
+    border-top: 2px solid #EAEAEA;
+    border-right: 2px solid #777E87;
+    border-bottom: 2px solid #777E87;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.tb-btn {
+    width: 30px;
+    height: 28px;
+    font-size: 14px;
+    padding: 0;
+}
+
+.tb-btn:disabled {
+    color: #8A8F96;
+    cursor: default;
+}
+
+.tb-btn:not(:disabled):active,
+.tb-go:active,
+.btn98:active {
+    border-left-color: #777E87;
+    border-top-color: #777E87;
+    border-right-color: #EAEAEA;
+    border-bottom-color: #EAEAEA;
+}
+
+.tb-address {
+    flex: 1;
+    min-width: 0;
+    padding: 5px 12px;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    background-color: #D8D9DB;
+    border-left: 2px solid #777E87;
+    border-top: 2px solid #777E87;
+    border-right: 2px solid #EAEAEA;
+    border-bottom: 2px solid #EAEAEA;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tb-go {
+    padding: 4px 12px;
+    font-size: 16px;
+    letter-spacing: 2px;
+    white-space: nowrap;
+}
+
+/* ---------- Corps : colonne de gauche + zone principale ---------- */
+.explorer-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    margin: 0 4px 4px;
+    border-left: 2px solid #777E87;
+    border-top: 2px solid #777E87;
+    border-right: 2px solid #EAEAEA;
+    border-bottom: 2px solid #EAEAEA;
+}
+
+.explorer-side {
+    width: 240px;
+    flex-shrink: 0;
+    padding: 24px 22px;
+    background-color: #C9CACD;
+    overflow-y: auto;
+    font-family: 'Silkscreen';
+    color: #484C51;
+    box-sizing: border-box;
+}
+
+.side-title {
+    margin: 0 0 14px;
+    font-size: 17px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    line-height: 1.5;
+}
+
+.side-text {
+    margin: 0 0 10px;
+    font-family: 'LowresPixel';
+    font-size: 18px;
+}
+
+.side-list {
+    list-style: none;
+    margin: 0 0 26px;
+    padding: 0;
+}
+
+.side-list li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    font-size: 17px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+}
+
+.mini-icon {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: #32363A;
+    background-color: #EDEDED;
+    border: 2px solid #3E4B4D;
+    border-radius: 3px;
+}
+
+.explorer-main {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+    padding: 30px;
+    background-color: #B4B6B9;
+    box-sizing: border-box;
+}
+
+/* Barres de défilement pixel */
+.explorer-main::-webkit-scrollbar,
+.explorer-side::-webkit-scrollbar { width: 12px; }
+.explorer-main::-webkit-scrollbar-track,
+.explorer-side::-webkit-scrollbar-track { background: #BABCBF; }
+.explorer-main::-webkit-scrollbar-thumb,
+.explorer-side::-webkit-scrollbar-thumb {
+    background-color: #32363A;
+    border: 2px solid #EAEAEA;
+}
+
+/* ---------- Dossiers (fenêtre Projets) ---------- */
+.folder-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    align-content: start;
+    gap: 30px 16px;
+}
+
+.folder-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 6px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    user-select: none;
+    font-family: 'Silkscreen';
+    font-size: 16px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    text-align: center;
+    color: #3E4B4D;
+}
+
+.folder-svg {
+    width: 110px;
+    height: auto;
+}
+
+.folder-item.selected,
+.folder-item:focus-visible {
+    outline: none;
+    background-color: #5F9DB8;
+    border-color: #2C8CB4;
+}
+
+/* ---------- Grille des technologies ---------- */
+.techno-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    align-content: start;
+    gap: 26px 10px;
+}
+
+.techno-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Silkscreen';
+    font-size: 14px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #3E4B4D;
+    text-align: center;
+}
+
+.techno-item img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    image-rendering: auto;
+}
+
+/* ---------- Fenêtre d'un projet ---------- */
+.project-body {
+    background-color: #B4B6B9;
+}
+
+.project-visual {
+    flex: 1.3;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 20px;
+    background-color: #DADBDD;
+    overflow: hidden;
+}
+
+.project-shot {
+    max-width: 100%;
+    min-height: 0;
+    flex: 0 1 auto;
+    max-height: calc(100% - 90px);
+    object-fit: contain;
+    border: 2px solid #777E87;
+}
+
+.thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.thumb {
+    width: 96px;
+    height: 58px;
+    padding: 0;
+    background: #BABCBF;
+    border: 2px solid #8A8F96;
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+.thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.thumb:hover,
+.thumb.selected {
+    opacity: 1;
+    border-color: #091B63;
+}
+
+.project-points {
+    margin: 0 0 18px;
+    padding-left: 22px;
+    line-height: 1.3;
+}
+
+.project-points li {
+    margin-bottom: 6px;
+}
+
+.project-points li::marker {
+    content: "▪  ";
+    color: #091B63;
+}
+
+.btn-launch {
+    background-color: #091B63;
+    color: #FFFFFF;
+    border-left-color: #4A5DA8;
+    border-top-color: #4A5DA8;
+    border-right-color: #040C30;
+    border-bottom-color: #040C30;
+}
+
+/* ---------- Fenêtre "programme" (.exe) ---------- */
+.exe-file {
+    width: min(1040px, 92vw);
+    height: min(720px, calc(100vh - 70px));
+}
+
+.exe-note {
+    margin: -4px 12px 0;
+    font-family: 'LowresPixel';
+    font-size: 18px;
+    color: #32363A;
+}
+
+.exe-screen {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0 6px 6px;
+    background: #000000;
+    border-left: 2px solid #777E87;
+    border-top: 2px solid #777E87;
+    border-right: 2px solid #EAEAEA;
+    border-bottom: 2px solid #EAEAEA;
+}
+
+.exe-screen iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+
+/* Pendant un déplacement / redimensionnement, l'iframe ne capte pas la souris */
+body.dragging iframe {
+    pointer-events: none;
+}
+
+.project-placeholder .folder-svg {
+    width: 160px;
+    opacity: 0.8;
+}
+
+.project-info {
+    flex: 1;
+    min-width: 0;
+    padding: 26px;
+    overflow-y: auto;
+    font-family: 'LowresPixel';
+    font-size: 21px;
+    color: #32363A;
+}
+
+.project-info h2 {
+    margin: 0 0 16px;
+    font-family: 'Silkscreen';
+    font-size: 24px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-weight: normal;
+    color: #091B63;
+}
+
+.project-info p {
+    margin: 0 0 18px;
+    line-height: 1.35;
+}
+
+.chips {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 22px;
+    padding: 0;
+}
+
+.chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px 3px 4px;
+    font-family: 'Silkscreen';
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background-color: #C9CACD;
+    border: 2px solid #8A8F96;
+}
+
+.chip img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+}
+
+.project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.btn98 {
+    display: inline-block;
+    padding: 6px 14px;
+    font-size: 15px;
+    letter-spacing: 1px;
+}
+
+/* ---------- Parcours (frise) ---------- */
+.timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 20px;
+    border-left: 4px solid #3E4B4D;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 26px;
+    padding-left: 24px;
+}
+
+.timeline-item::before {
+    content: "";
+    position: absolute;
+    left: -34px;
+    top: 4px;
+    width: 20px;
+    height: 20px;
+    background-color: #E9C26E;
+    border: 4px solid #3E4B4D;
+    box-sizing: border-box;
+}
+
+.timeline-date {
+    display: block;
+    margin-bottom: 6px;
+    font-family: 'Silkscreen';
+    font-size: 16px;
+    letter-spacing: 3px;
+    color: #091B63;
+}
+
+.timeline-card {
+    padding: 12px 16px;
+    background-color: #C9CACD;
+    border-left: 2px solid #EAEAEA;
+    border-top: 2px solid #EAEAEA;
+    border-right: 2px solid #777E87;
+    border-bottom: 2px solid #777E87;
+    font-family: 'LowresPixel';
+    font-size: 19px;
+    color: #32363A;
+}
+
+.timeline-card h3 {
+    margin: 0 0 4px;
+    font-family: 'Silkscreen';
+    font-size: 17px;
+    font-weight: normal;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.timeline-card p {
+    margin: 0;
+}
+
+.timeline-lieu {
+    color: #5B6068;
+    margin-bottom: 6px !important;
+}
+
+/* ---------- Langues ---------- */
+.langues-list {
+    list-style: none;
+    margin: 10px 0 24px;
+    padding: 0 30px;
+    font-family: 'Silkscreen';
+    font-size: 20px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: #484C51;
+}
+
+.langues-list li {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-bottom: 16px;
+}
+
+.checkbox98 {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: #3E4B4D;
+    border: 3px solid #3E4B4D;
+    box-sizing: border-box;
+}
+
+/* ---------- Boîte de dialogue ---------- */
+.dialog-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.15);
+}
+
+.dialog98 {
+    width: min(420px, 92vw);
+    background-color: #BABCBF;
+    border-left: 2px solid #E4E4E4;
+    border-top: 2px solid #E4E4E4;
+    border-right: 2px solid #4F5863;
+    border-bottom: 2px solid #4F5863;
+    border-radius: 5px;
+    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.dialog98 .window-title {
+    font-size: 18px;
+}
+
+.dialog-body {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    font-family: 'LowresPixel';
+    font-size: 20px;
+    color: #32363A;
+}
+
+.dialog-body p {
+    margin: 0;
+}
+
+.dialog-icon {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #091B63;
+    color: #FFFFFF;
+    font-family: 'Silkscreen';
+    font-size: 20px;
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: center;
+    padding: 0 20px 18px;
+}
+
+.dialog-actions .btn98 {
+    min-width: 90px;
+}
+
+/* ---------- Formulaire de contact ---------- */
+.contact-form button:disabled {
+    color: #8A8F96;
+    cursor: wait;
+}
+
+.identifiant input {
+    font-family: 'LowresPixel';
+    font-size: 18px;
+    padding: 4px 6px;
+    background-color: #F4F4F4;
+}
+
+.form-message textarea {
+    font-family: 'LowresPixel';
+    font-size: 18px;
+    background-color: #F4F4F4;
+}
+
+/* ---------- Barre des tâches : onglets + zone de notification ---------- */
+.minimized-windows {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    margin-left: 6px !important;
+}
+
+.minimized-tab {
+    width: 200px;
+    min-width: 60px;
+    flex-shrink: 1;
+    height: 34px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+}
+
+.tray {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    margin-right: 4px;
+    padding: 0 10px;
+    border-left: 2px solid #777E87;
+    border-top: 2px solid #777E87;
+    border-right: 2px solid #EAEAEA;
+    border-bottom: 2px solid #EAEAEA;
+    font-family: 'Silkscreen';
+    font-size: 16px;
+    color: #32363A;
+}
+
+.tray-sound {
+    display: flex;
+    padding: 0;
+    background: none;
+    border: none;
+    color: #32363A;
+}
+
+.tray-sound svg {
+    width: 20px;
+    height: 20px;
+}
+
+.tray-sound .cross,
+.tray-sound.muted .wave {
+    display: none;
+}
+
+.tray-sound.muted .cross {
+    display: inline;
+}
+
+/* Projet sans capture : on affiche son logo, centré */
+.project-shot.project-logo {
+    width: min(260px, 70%);
+    height: auto;
+    margin: auto;
+    object-fit: contain;
+}
+
+/* Dossier ouvert : logo du projet en pixel art (voir openFolderHTML) */
+.folder-logo { image-rendering: pixelated; }
+
+/* ============================================================
+   DOSSIER D'UN PROJET : fichiers, Bloc-notes, visionneuse
+============================================================ */
+.file-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.file-item {
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: none;
+    word-break: normal;
+    overflow-wrap: anywhere;
+}
+.file-icon {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+}
+.file-thumb {
+    width: 100px;
+    height: 72px;
+    object-fit: cover;
+    background: #FFFFFF;
+    border: 2px solid #3E4B4D;
+    box-shadow: 3px 3px 0 #777E87;
+}
+.side-logo {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    margin-bottom: 14px;
+}
+
+/* ---------- Bloc-notes (LISEZMOI.txt) ---------- */
+.notepad-file {
+    width: min(720px, 90vw);
+    height: min(600px, calc(100vh - 90px));
+}
+.notepad-menu {
+    display: flex;
+    gap: 18px;
+    margin: -6px 10px 0;
+    font-family: 'LowresPixel';
+    font-size: 16px;
+    color: #3E4B4D;
+}
+.notepad-page {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    margin: 0 6px 6px;
+    padding: 16px 20px;
+    background: #FFFFFF;
+    border-left: 2px solid #777E87;
+    border-top: 2px solid #777E87;
+    border-right: 2px solid #EAEAEA;
+    border-bottom: 2px solid #EAEAEA;
+}
+.notepad-text {
+    margin: 0 0 12px;
+    font-family: 'LowresPixel';
+    font-size: 18px;
+    line-height: 1.45;
+    color: #1E1E1E;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* ---------- Visionneuse d'images ---------- */
+.viewer-file {
+    width: min(1000px, 92vw);
+    height: min(720px, calc(100vh - 70px));
+}
+.viewer {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 6px 6px;
+}
+.viewer-screen {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFFFFF;
+    border-left: 2px solid #777E87;
+    border-top: 2px solid #777E87;
+    border-right: 2px solid #EAEAEA;
+    border-bottom: 2px solid #EAEAEA;
+}
+.viewer-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+.viewer-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'LowresPixel';
+    font-size: 17px;
+}
+.viewer-name { flex: 1; text-align: center; }
+.viewer-count { min-width: 50px; text-align: right; }
+
+/* ---------- Vues d'une fenêtre (Projets → dossier d'un projet) ---------- */
+.explorer-view {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+.explorer-view[hidden] { display: none; }
+.explorer-view > .explorer-body { flex: 1 1 auto; min-height: 0; }
+.tb-btn:disabled { opacity: 0.45; cursor: default; }
+
+/* ---------- Captures dans le LISEZMOI ---------- */
+.readme-shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin: 4px 0 16px;
+}
+.readme-shot {
+    padding: 0;
+    border: 2px solid #3E4B4D;
+    background: #FFFFFF;
+    cursor: zoom-in;
+    line-height: 0;
+}
+.readme-shot img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+.readme-shot:hover,
+.readme-shot:focus-visible {
+    outline: 2px solid #2C8CB4;
+    outline-offset: 1px;
+}

@@ -1,0 +1,198 @@
+/* ============================================================
+   PETITS ÉCRANS (téléphone / petite tablette)
+   Les fenêtres s'ouvrent en plein écran (voir main.js),
+   les icônes passent sur une grille compacte.
+============================================================ */
+@media (max-width: 768px) {
+    main {
+        height: calc(100dvh - 40px);
+    }
+
+    .icon-grid {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        gap: 0;
+        height: auto;
+        padding: 16px;
+    }
+
+    .icons-left,
+    .icons-right {
+        display: contents;
+    }
+
+    .icon {
+        width: 33.33%;
+        height: 100px;
+        font-size: 14px;
+    }
+
+    .icon img {
+        height: 42px;
+    }
+
+    /* Fenêtres : toujours plein écran */
+    .file.fullscreen {
+        height: calc(100dvh - 40px) !important;
+        max-height: calc(100dvh - 40px);
+        border-radius: 0;
+    }
+
+    .windows-bar {
+        height: 40px;
+        flex-shrink: 0;
+    }
+
+    .window-title {
+        font-size: 16px;
+        letter-spacing: 2px;
+        padding-left: 12px;
+    }
+
+    .bar-buttons [data-action="maximize"] {
+        display: none;
+    }
+
+    /* Explorateur : la colonne de gauche passe au-dessus */
+    .explorer-body,
+    .project-body {
+        flex-direction: column;
+        overflow-y: auto;
+    }
+
+    .explorer-side {
+        width: auto;
+        padding: 14px 16px;
+        overflow: visible;
+    }
+
+    .side-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        margin-bottom: 14px;
+    }
+
+    .side-list li {
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .side-title {
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .explorer-main {
+        padding: 16px;
+        overflow: visible;
+    }
+
+    .folder-grid {
+        grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+        gap: 16px 8px;
+    }
+
+    .folder-svg {
+        width: 70px;
+    }
+
+    .folder-item {
+        font-size: 12px;
+        letter-spacing: 2px;
+    }
+
+    .techno-grid {
+        grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+        gap: 18px 6px;
+    }
+
+    .techno-item {
+        font-size: 11px;
+        letter-spacing: 1px;
+    }
+
+    .techno-item img {
+        width: 52px;
+        height: 52px;
+    }
+
+    .project-visual {
+        flex: none;
+        max-height: 40vh;
+    }
+
+    .project-info {
+        overflow: visible;
+        font-size: 18px;
+    }
+
+    /* Sur mobile, on garde seulement la flèche retour */
+    .tb-go,
+    .tb-nav [data-action="forward"],
+    .tb-nav [data-action="refresh"] {
+        display: none;
+    }
+
+    .explorer-toolbar {
+        margin-top: -4px;
+    }
+
+    .tb-address {
+        font-size: 11px;
+        letter-spacing: 1px;
+    }
+
+    .hello-text {
+        font-size: 20px;
+    }
+
+    .form-top {
+        flex-direction: column;
+        gap: 12px;
+        padding: 0 16px;
+    }
+
+    .form-btn {
+        flex-direction: row;
+        margin-top: 0;
+    }
+
+    .form-btn button {
+        flex: 1;
+    }
+
+    .identifiant input {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .form-message {
+        margin: 12px 16px 16px;
+    }
+
+    /* Barre des tâches compacte */
+    .windows-button-text {
+        display: none;
+    }
+
+    .minimized-tab {
+        width: auto;
+        max-width: 110px;
+        padding: 2px 6px;
+    }
+
+    .tray-sound {
+        display: none;
+    }
+
+    .start-menu {
+        width: min(280px, calc(100vw - 4px));
+        min-height: 0;
+    }
+
+    .resize-handle {
+        display: none;
+    }
+}
