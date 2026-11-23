@@ -112,6 +112,14 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    font: inherit;
+    font-size: 14px;
+    color: inherit;
+    border-radius: 0;
+    outline: none;
+}
+.tb-address:focus {
+    background-color: #FFFFFF;
 }
 
 .tb-go {
@@ -955,3 +963,18 @@ body.dragging iframe {
 @media (max-width: 1120px) { .techno-file.explorer-file { width: 938px; } }
 @media (max-width: 965px)  { .techno-file.explorer-file { width: 782px; } }
 @media (max-width: 810px)  { .techno-file.explorer-file { width: 96vw; } }
+
+/* ---------- Icônes pixel des boutons (◀ ▶ actualiser, GO) ---------- */
+.px-icon {
+    display: block;
+    width: 16px;
+    height: 16px;
+    margin: auto;
+}
+.tb-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.tb-go .px-icon { margin: 0; }
+.viewer-bar .btn98 { padding: 4px 10px; }

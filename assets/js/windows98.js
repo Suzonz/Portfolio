@@ -13,6 +13,9 @@ document.addEventListener('desktopReady', () => {
     // ==========================================================
     // 1. BOÎTE DE DIALOGUE (message façon Win98)
     // ==========================================================
+    // Disponible aussi pour main.js (ex. : adresse introuvable)
+    window.Desktop.showDialog = (title, message) => showDialog(title, message);
+
     function showDialog(title, message) {
         const overlay = document.createElement('div');
         overlay.className = 'dialog-overlay';
@@ -90,25 +93,23 @@ document.addEventListener('desktopReady', () => {
         overlay.querySelector('.dialog-actions [data-close]').focus();
     }
 
-    const technoGrid = document.querySelector('.techno-grid');
-    if (technoGrid) {
+    // Écoute globale : marche aussi dans une 2e fenêtre Technologies
+    {
         const isTouch = () => window.matchMedia('(hover: none)').matches;
-        const select = item => {
-            technoGrid.querySelectorAll('.techno-item.selected').forEach(i => i.classList.remove('selected'));
-            item.classList.add('selected');
-        };
-        technoGrid.addEventListener('click', e => {
-            const item = e.target.closest('.techno-item');
+        const itemOf = e => e.target.closest('.techno-grid .techno-item');
+        document.addEventListener('click', e => {
+            const item = itemOf(e);
             if (!item) return;
-            select(item);
+            item.parentElement.querySelectorAll('.techno-item.selected').forEach(i => i.classList.remove('selected'));
+            item.classList.add('selected');
             if (isTouch()) showTechnoProperties(item.dataset.techno);
         });
-        technoGrid.addEventListener('dblclick', e => {
-            const item = e.target.closest('.techno-item');
+        document.addEventListener('dblclick', e => {
+            const item = itemOf(e);
             if (item) showTechnoProperties(item.dataset.techno);
         });
-        technoGrid.addEventListener('keydown', e => {
-            const item = e.target.closest('.techno-item');
+        document.addEventListener('keydown', e => {
+            const item = itemOf(e);
             if (item && e.key === 'Enter') showTechnoProperties(item.dataset.techno);
         });
     }
@@ -334,9 +335,14 @@ document.addEventListener('desktopReady', () => {
         DIRS.forEach(dir => {
             const h = document.createElement('div');
             h.className = 'resize-handle ' + dir;
-            h.addEventListener('mousedown', e => startResize(e, file, dir));
+            h.dataset.dir = dir;
             file.appendChild(h);
         });
+    });
+    // Écoute globale : marche aussi pour les fenêtres copiées (2e fenêtre Projets…)
+    document.addEventListener('mousedown', e => {
+        const h = e.target.closest('.resize-handle');
+        if (h) startResize(e, h.closest('.file'), h.dataset.dir);
     });
 
     function startResize(e, file, dir) {

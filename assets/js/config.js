@@ -237,20 +237,29 @@ function technoImg(t) {
 }
 
 // Barre d'outils façon explorateur / navigateur
-function toolbarHTML(address, link = '') {
-    const go = link
-        ? `<a class="tb-go" href="${escapeHTML(link)}" target="_blank" rel="noopener">➜ GO</a>`
-        : `<button type="button" class="tb-go" data-action="refresh">➜ GO</button>`;
+// Petites icônes en pixel art (grille de 16 x 16) pour les boutons
+const pixelIcon = d => `<svg class="px-icon" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
+const PX = {
+    back: pixelIcon('M9 3h1v10H9v-1H8v-1H7v-1H6V9H5V7h1V6h1V5h1V4h1z'),
+    forward: pixelIcon('M6 3h1v1h1v1h1v1h1v1h1v2h-1v1H9v1H8v1H7v1H6z'),
+    // Flèche qui tourne (Actualiser)
+    refresh: pixelIcon('M5 3h4v2H5zM4 4h1v1H4zM3 5h2v2H3zM2 7h2v3H2zM3 10h2v2H3zM5 12h5v2H5zM10 10h2v2h-2zM12 7h2v3h-2zM9 1h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1H9z'),
+    go: pixelIcon('M1 7h9V4h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1V9H1z')
+};
+
+// La barre d'adresse est modifiable : Entrée ou GO emmène à l'adresse tapée (main.js)
+function toolbarHTML(address) {
     return `
-        <div class="explorer-toolbar">
+        <form class="explorer-toolbar" data-address-form>
             <div class="tb-nav">
-                <button type="button" class="tb-btn" data-action="back" title="Précédent">◀</button>
-                <button type="button" class="tb-btn" data-action="forward" title="Suivant" disabled>▶</button>
-                <button type="button" class="tb-btn" data-action="refresh" title="Actualiser">↻</button>
+                <button type="button" class="tb-btn" data-action="back" title="Précédent">${PX.back}</button>
+                <button type="button" class="tb-btn" data-action="forward" title="Suivant" disabled>${PX.forward}</button>
+                <button type="button" class="tb-btn" data-action="refresh" title="Actualiser">${PX.refresh}</button>
             </div>
-            <div class="tb-address">${escapeHTML(address)}</div>
-            ${go}
-        </div>`;
+            <input class="tb-address" type="text" name="address" value="${escapeHTML(address)}"
+                   spellcheck="false" autocomplete="off" aria-label="Adresse">
+            <button type="submit" class="tb-go" title="Aller à cette adresse">${PX.go}<span>GO</span></button>
+        </form>`;
 }
 
 // ============================================================
@@ -362,10 +371,10 @@ function viewerContent(p) {
         <div class="viewer" data-images="${list}" data-index="0">
             <div class="viewer-screen"><img class="viewer-img" src="${projectImg(p.images[0])}" alt="Capture de ${escapeHTML(p.name)}"></div>
             <div class="viewer-bar">
-                <button type="button" class="btn98" data-action="prev" title="Image précédente">◀</button>
+                <button type="button" class="btn98" data-action="prev" title="Image précédente">${PX.back}</button>
                 <span class="viewer-name">${escapeHTML(fileName(p.images[0]))}</span>
                 <span class="viewer-count"></span>
-                <button type="button" class="btn98" data-action="next" title="Image suivante">▶</button>
+                <button type="button" class="btn98" data-action="next" title="Image suivante">${PX.forward}</button>
             </div>
         </div>`;
 }

@@ -202,54 +202,244 @@ document.addEventListener('portfolioReady', () => {
     }
     document.querySelectorAll('[data-pixel-src]').forEach(pixelateLogo);
 
-    // ---------- NAVIGATION DANS UNE FENÊTRE (dossier → sous-dossier) ----------
-    // Chaque fenêtre à "vues" garde son historique, comme l'explorateur Windows
+    // ---------- HISTORIQUE ◀ ▶ (comme l'explorateur Windows) ----------
+    // Chaque fenêtre avec une barre d'outils a son historique : une liste
+    // d'emplacements { fenêtre, vue }. Quand une adresse fait passer à une
+    // autre fenêtre (ex. Technologies → Projets), l'historique la suit :
+    // ◀ ramène alors à Technologies.
+    // Un emplacement = { kind : le type de fenêtre (projects, techno…), view }.
+    // On peut avoir plusieurs fenêtres du même type (deux fenêtres Projets),
+    // comme dans Windows : ce sont des copies de la fenêtre d'origine.
     const histories = new Map();
+    const hasToolbar = file => !!file.querySelector('.explorer-toolbar');
+    const homeView = file => (file.querySelector('.explorer-view') ? 'root' : null);
+    const freshHistory = file => ({ stack: [{ kind: file.dataset.kind, view: homeView(file) }], index: 0 });
 
-    function showView(file, viewId) {
-        const view = file.querySelector(`.explorer-view[data-view="${viewId}"]`);
-        if (!view) return false;
-        file.querySelectorAll('.explorer-view').forEach(v => { v.hidden = v !== view; });
-        file.querySelector('.tb-address').textContent = view.dataset.address;
-        file.querySelector('.window-title').textContent = view.dataset.title;
-        const tab = getTab(file.dataset.file);
-        if (tab) tab.textContent = tab.title = view.dataset.title;
+    const templates = new Map();
+    document.querySelectorAll('.file').forEach(file => {
+        file.dataset.kind = file.dataset.file;
+        templates.set(file.dataset.kind, file);
+    });
+    const copies = {};
+
+    // Une fenêtre de ce type qui est fermée, ou sinon une nouvelle copie
+    function instanceFor(kind) {
+        const free = [...document.querySelectorAll(`.file[data-kind="${kind}"].hidden`)][0];
+        if (free) return free;
+        copies[kind] = (copies[kind] || 1) + 1;
+        const copy = templates.get(kind).cloneNode(true);
+        copy.dataset.file = `${kind}~${copies[kind]}`;
+        copy.className = copy.className.replace(/\b(active|fullscreen)\b/g, '').trim();
+        copy.classList.add('hidden');
+        copy.removeAttribute('style');
+        delete copy.dataset.placed;
+        copy.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
+        windowsContainer.appendChild(copy);
+        histories.set(copy, freshHistory(copy));
+        showView(copy, homeView(copy));
+        return copy;
+    }
+
+    function updateNavButtons(file) {
         const h = histories.get(file);
+        if (!h) return;
         file.querySelector('[data-action="back"]').disabled = h.index === 0;
         file.querySelector('[data-action="forward"]').disabled = h.index === h.stack.length - 1;
-        view.querySelector('.folder-item')?.focus({ preventScroll: true });
+    }
+
+    function showView(file, viewId) {
+        if (viewId) {
+            const view = file.querySelector(`.explorer-view[data-view="${viewId}"]`);
+            if (!view) return false;
+            file.querySelectorAll('.explorer-view').forEach(v => { v.hidden = v !== view; });
+            file.querySelector('.tb-address').value = plainAddress(view.dataset.address);
+            file.querySelector('.window-title').textContent = view.dataset.title;
+            const tab = getTab(file.dataset.file);
+            if (tab) tab.textContent = tab.title = view.dataset.title;
+            view.querySelector('.folder-item')?.focus({ preventScroll: true });
+        }
+        updateNavButtons(file);
         return true;
+    }
+
+    // Ajoute un emplacement à l'historique (on efface ce qui était "en avant")
+    function pushHistory(h, entry) {
+        const cur = h.stack[h.index];
+        if (cur && cur.kind === entry.kind && cur.view === entry.view) return;
+        h.stack = h.stack.slice(0, h.index + 1).concat(entry);
+        h.index = h.stack.length - 1;
     }
 
     function navigate(file, viewId) {
         if (!file || !file.querySelector('.explorer-view')) return;
-        const h = histories.get(file) || { stack: ['root'], index: 0 };
-        histories.set(file, h);
-        if (h.stack[h.index] === viewId) return showView(file, viewId);
-        h.stack = h.stack.slice(0, h.index + 1).concat(viewId);
-        h.index = h.stack.length - 1;
+        if (!histories.has(file)) histories.set(file, freshHistory(file));
+        pushHistory(histories.get(file), { kind: file.dataset.kind, view: viewId });
         showView(file, viewId);
+    }
+
+    // Va à un emplacement qui peut être d'un autre type de fenêtre :
+    // une fenêtre de ce type prend alors la place de l'actuelle, avec son
+    // historique (une copie si ce type est déjà ouvert ailleurs).
+    // Renvoie la fenêtre affichée.
+    function showEntry(file, entry, h) {
+        if (entry.kind === file.dataset.kind) {
+            showView(file, entry.view);
+            return file;
+        }
+        const target = instanceFor(entry.kind);
+        moveTo(file, target);
+        histories.set(target, h);
+        showView(target, entry.view);
+        return target;
     }
 
     function goHistory(file, step) {
         const h = histories.get(file);
         if (!h || !h.stack[h.index + step]) return;
         h.index += step;
-        showView(file, h.stack[h.index]);
+        showEntry(file, h.stack[h.index], h);
     }
 
     // À la fermeture, la fenêtre revient à son dossier de départ
     windowsContainer.addEventListener('window:close', e => {
         const file = e.target;
-        if (!file.querySelector?.('.explorer-view')) return;
-        histories.set(file, { stack: ['root'], index: 0 });
-        showView(file, 'root');
+        if (!hasToolbar(file)) return;
+        histories.set(file, freshHistory(file));
+        showView(file, homeView(file));
     }, true);
     document.querySelectorAll('.file').forEach(file => {
-        if (file.querySelector('.explorer-view')) {
-            histories.set(file, { stack: ['root'], index: 0 });
-            showView(file, 'root');
+        if (!hasToolbar(file)) return;
+        histories.set(file, freshHistory(file));
+        showView(file, homeView(file));
+    });
+
+    // ---------- BARRE D'ADRESSE ----------
+    // On peut taper une adresse (C:\Mes Documents\Projets\Cat Invader,
+    // …\Technologies, …\Cat Invader\LISEZMOI.txt, ou un lien https://)
+    // puis Entrée ou GO : on y va, comme dans l'explorateur Windows.
+
+    // Les polices pixel n'ont pas les lettres accentuées : adresse sans accents
+    function plainAddress(text) {
+        return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+    // Clé de comparaison : sans accents, sans majuscules, avec des \
+    function addressKey(text) {
+        let k = plainAddress(text).toLowerCase().trim()
+            .replace(/\//g, '\\').replace(/\s*\\\s*/g, '\\').replace(/\s+/g, ' ').replace(/\\+$/, '');
+        if (!/^[a-z]:/.test(k)) k = 'c:\\mes documents\\' + k.replace(/^\\/, '');
+        return k;
+    }
+
+    // Toutes les adresses connues, construites à partir des fenêtres
+    const routes = new Map();
+    templates.forEach((file, kind) => {
+        const views = file.querySelectorAll('.explorer-view');
+        if (views.length) {
+            views.forEach(view => {
+                routes.set(addressKey(view.dataset.address), { kind, view: view.dataset.view });
+                // Les fichiers de ce dossier : …\Cat Invader\LISEZMOI.txt
+                view.querySelectorAll('.folder-item').forEach((item, index) => {
+                    const name = item.querySelector('.item-label')?.textContent;
+                    if (name) routes.set(addressKey(`${view.dataset.address}\\${name}`),
+                        { kind, view: view.dataset.view, item: index });
+                });
+            });
+        } else {
+            const input = file.querySelector('.tb-address');
+            if (input) routes.set(addressKey(input.value), { kind, view: null });
         }
+    });
+
+    function goToAddress(file, text) {
+        const input = file.querySelector('.tb-address');
+        const raw = text.trim();
+        if (/^(https?:\/\/|www\.)/i.test(raw)) {
+            window.open(/^www\./i.test(raw) ? `https://${raw}` : raw, '_blank', 'noopener');
+            return resetAddress(file);
+        }
+        const route = routes.get(addressKey(raw));
+        if (!route) {
+            window.Desktop.showDialog?.('Adresse',
+                `Impossible de trouver « ${raw} ». Vérifiez l'orthographe et réessayez.`);
+            return resetAddress(file);
+        }
+        // Emplacement à atteindre (pour un fichier : le dossier qui le contient)
+        const h = histories.get(file);
+        pushHistory(h, { kind: route.kind, view: route.view });
+        input.blur();
+        const shown = showEntry(file, h.stack[h.index], h);
+        if (route.item !== undefined) {
+            const items = shown.querySelectorAll(`.explorer-view[data-view="${route.view}"] .folder-item`);
+            if (items[route.item]) openItem(items[route.item]);
+        }
+    }
+
+    // Ouvre "target" à l'endroit où était "from", puis ferme "from"
+    // On fait comme si c'était la même fenêtre : même place, même taille,
+    // même état plein écran, même position dans la barre des tâches
+    function moveTo(from, target) {
+        const wasFullscreen = from.classList.contains('fullscreen');
+        if (!isSmallScreen()) {
+            const r = from.getBoundingClientRect();
+            target.style.transform = 'none';
+            target.style.left = `${Math.max(0, r.left)}px`;
+            target.style.top = `${Math.max(0, r.top)}px`;
+            target.style.width = `${r.width}px`;
+            target.style.height = `${r.height}px`;
+            target.dataset.placed = '1';
+            if (wasFullscreen) {
+                // Taille d'avant le plein écran, pour quand on le quitte
+                target.style.left = from.style.left;
+                target.style.top = from.style.top;
+                target.style.width = from.style.width;
+                target.style.height = from.style.height;
+                if (!from.style.left) target.style.transform = '';
+            }
+        }
+        target.classList.toggle('fullscreen', wasFullscreen || isSmallScreen());
+        const nextTab = getTab(from.dataset.file)?.nextSibling || null;
+        resetAddress(from);
+        closeWindow(from);
+        openWindow(target.dataset.file);
+        const tab = getTab(target.dataset.file);
+        if (tab) tabsBar.insertBefore(tab, nextTab);
+    }
+
+    function resetAddress(file) {
+        const input = file.querySelector('.tb-address');
+        const view = file.querySelector('.explorer-view:not([hidden])');
+        input.value = plainAddress(view ? view.dataset.address : input.defaultValue);
+    }
+
+    windowsContainer.addEventListener('submit', e => {
+        const form = e.target.closest('[data-address-form]');
+        if (!form) return;
+        e.preventDefault();
+        goToAddress(form.closest('.file'), form.elements.address.value);
+    });
+    windowsContainer.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && e.target.matches('.tb-address')) {
+            resetAddress(e.target.closest('.file'));
+            e.target.blur();
+        }
+    });
+    // Un clic dans l'adresse la sélectionne en entier, prête à être remplacée
+    windowsContainer.addEventListener('focusin', e => {
+        if (e.target.matches('.tb-address')) e.target.select();
+    });
+    // Cliquer sur GO ne doit pas faire perdre le texte tapé (Safari notamment)
+    windowsContainer.addEventListener('mousedown', e => {
+        if (e.target.closest('.tb-go') && document.activeElement?.matches('.tb-address')) e.preventDefault();
+    });
+    // Texte tapé puis abandonné (clic ailleurs) : on remet l'adresse actuelle
+    windowsContainer.addEventListener('focusout', e => {
+        // (sauf si on vient de cliquer sur GO : l'adresse tapée doit être utilisée)
+        if (e.target.matches('.tb-address') && !e.relatedTarget?.matches('.tb-go')) {
+            resetAddress(e.target.closest('.file'));
+        }
+    });
+    document.querySelectorAll('.tb-address').forEach(input => {
+        input.defaultValue = input.value = plainAddress(input.value);
     });
 
     // ---------- DOSSIERS ET FICHIERS DANS LES FENÊTRES ----------
