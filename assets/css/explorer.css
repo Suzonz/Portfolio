@@ -234,7 +234,8 @@
     display: grid;
     /* Cases de même largeur, collées les unes aux autres (comme l'explorateur Windows) */
     grid-template-columns: repeat(auto-fill, 156px);
-    justify-content: start;
+    justify-content: center;
+    padding: 24px 20px;
     align-content: start;
     gap: 6px 0;
 }
@@ -946,3 +947,11 @@ body.dragging iframe {
     border-color: var(--select-border);
     color: #FFFFFF;
 }
+
+/* Fenêtre Technologies : juste la largeur de ses colonnes (156 px chacune),
+   5 si l'écran le permet, sinon 4 ou 3 — pas de grand vide à droite.
+   Largeur = panneau (240) + bords (16) + défilement (16) + marges (40) + colonnes */
+.techno-file.explorer-file { width: 1094px; }
+@media (max-width: 1120px) { .techno-file.explorer-file { width: 938px; } }
+@media (max-width: 965px)  { .techno-file.explorer-file { width: 782px; } }
+@media (max-width: 810px)  { .techno-file.explorer-file { width: 96vw; } }
