@@ -28,7 +28,7 @@
         <div class="taskbar">
             <button type="button" class="windows-button" aria-label="Menu Démarrer">
                 <img src="./assets/images/icone-windows.png" alt="" class="logo-demarrer">
-                <span class="windows-button-text">DÉMARRER</span>
+                <span class="windows-button-text">DEMARRER</span>
             </button>
             <div class="minimized-windows"></div>
             <div class="tray">
@@ -44,10 +44,29 @@
         </div>
     </footer>
 
-    <script src="./assets/js/config.js"></script>
+    <!-- Contenu (le seul fichier à modifier) -->
+    <script src="./assets/js/data/config.js"></script>
+    <!-- Outils et rendu HTML -->
+    <script src="./assets/js/core/utils.js"></script>
+    <script src="./assets/js/render/assets.js"></script>
+    <script src="./assets/js/render/windows.js"></script>
+    <!-- Bureau -->
+    <script src="./assets/js/shell/dialogs.js"></script>
+    <script src="./assets/js/desktop/windows.js"></script>
+    <script src="./assets/js/desktop/explorer.js"></script>
+    <script src="./assets/js/desktop/icons.js"></script>
+    <!-- Applications -->
+    <script src="./assets/js/apps/viewer.js"></script>
+    <script src="./assets/js/apps/notepad.js"></script>
+    <script src="./assets/js/apps/wizard.js"></script>
+    <script src="./assets/js/apps/techno.js"></script>
+    <script src="./assets/js/apps/contact.js"></script>
+    <!-- Barre des tâches et menus -->
+    <script src="./assets/js/shell/tray.js"></script>
+    <script src="./assets/js/shell/start-menu.js"></script>
+    <script src="./assets/js/shell/context-menu.js"></script>
+    <!-- Démarrage -->
     <script src="./assets/js/main.js"></script>
-    <script src="./assets/js/windows98.js"></script>
-    <script src="./assets/js/fonts.js"></script>
 </body>
 
 </html>

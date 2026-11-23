@@ -1,0 +1,309 @@
+// ============================================================
+//  GESTIONNAIRE DE FENÊTRES
+//  Ouvrir, fermer, réduire, agrandir, mettre au premier plan,
+//  déplacer, redimensionner ; onglets de la barre des tâches.
+//
+//  Événements émis :
+//   - "window:opened" sur document (detail = la fenêtre)
+//   - "window:close"  sur la fenêtre qui se ferme
+// ============================================================
+Portfolio.windows = (() => {
+    const { isSmallScreen, isTouch, closest } = Portfolio.utils;
+
+    const TASKBAR_HEIGHT = 44;
+    const MIN_WIDTH = 240;
+    const MIN_HEIGHT = 140;
+    const RESIZE_DIRS = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
+
+    let container, tabsBar;
+    let topZ = 100;
+
+    const get = id => document.querySelector(`.file[data-file="${id}"]`);
+    const getTab = id => tabsBar.querySelector(`.minimized-tab[data-file="${id}"]`);
+    const isOpen = file => !file.classList.contains('hidden');
+
+    // ---------- Premier plan / fenêtre active ----------
+    function deactivateAll() {
+        document.querySelectorAll('.file.active, .minimized-tab.active').forEach(el => el.classList.remove('active'));
+    }
+
+    /** La fenêtre visible la plus haute devient active (barre bleue, onglet enfoncé). */
+    function updateActive() {
+        deactivateAll();
+        const visibles = [...document.querySelectorAll('.file:not(.hidden)')];
+        if (!visibles.length) return;
+        const top = visibles.reduce((a, b) => (Number(b.style.zIndex) || 0) > (Number(a.style.zIndex) || 0) ? b : a);
+        top.classList.add('active');
+        getTab(top.dataset.file)?.classList.add('active');
+    }
+
+    function bringToFront(file) {
+        file.style.zIndex = ++topZ;
+        updateActive();
+    }
+
+    // ---------- Agrandir / restaurer ----------
+    function setFullscreen(file, on) {
+        file.classList.toggle('fullscreen', on);
+        const btn = file.querySelector(':scope > .windows-bar [data-action="maximize"]');
+        if (btn) btn.title = on ? 'Restaurer' : 'Agrandir';
+    }
+
+    function toggleMaximize(file) {
+        setFullscreen(file, !file.classList.contains('fullscreen'));
+        bringToFront(file);
+    }
+
+    // ---------- Onglets de la barre des tâches ----------
+    function createTab(file) {
+        const tab = document.createElement('button');
+        tab.type = 'button';
+        tab.className = 'minimized-tab';
+        tab.dataset.file = file.dataset.file;
+        tab.innerHTML = '<img class="tab-icon" alt=""><span class="tab-label"></span>';
+        tab.querySelector('.tab-icon').src = file.dataset.icon || '';
+        tabsBar.appendChild(tab);
+        setLabel(file, file.dataset.label || file.dataset.file);
+        return tab;
+    }
+
+    /** Change le nom affiché dans l'onglet (ex. : l'explorateur change de dossier). */
+    function setLabel(file, text) {
+        const tab = getTab(file.dataset.file);
+        if (!tab) return;
+        tab.querySelector('.tab-label').textContent = text;
+        tab.title = text;
+    }
+
+    // ---------- Ouvrir / fermer / réduire ----------
+    /** Première ouverture : légère cascade par rapport aux fenêtres déjà ouvertes. */
+    function placeFirstTime(file) {
+        if (file.dataset.placed || isSmallScreen()) return;
+        file.dataset.placed = '1';
+        const n = document.querySelectorAll('.file:not(.hidden)').length;
+        if (!n || file.style.transform === 'none') return;
+        file.style.left = `calc(50% + ${n * 32}px)`;
+        file.style.top = `calc(50% + ${n * 28}px)`;
+    }
+
+    /** La cascade ne doit jamais pousser une fenêtre sous la barre des tâches. */
+    function undoCascadeIfOffscreen(file) {
+        if (!file.style.left.startsWith('calc')) return;
+        const r = file.getBoundingClientRect();
+        if (r.bottom > window.innerHeight - TASKBAR_HEIGHT || r.right > window.innerWidth) {
+            file.style.left = '';
+            file.style.top = '';
+        }
+    }
+
+    function open(id) {
+        const file = get(id);
+        if (!file) return null;
+        if (!isOpen(file)) placeFirstTime(file);
+        file.classList.remove('hidden');
+        undoCascadeIfOffscreen(file);
+        if (isSmallScreen()) setFullscreen(file, true);
+
+        // Programme (.exe) : chargé seulement à l'ouverture, et pas sur écran
+        // tactile (le jeu se joue au clavier ; un message l'explique)
+        const frame = file.querySelector('iframe[data-src]');
+        if (frame && !frame.getAttribute('src') && !isTouch()) {
+            frame.src = frame.dataset.src;
+            frame.addEventListener('load', () => frame.focus(), { once: true });
+        }
+
+        if (!getTab(id)) createTab(file);
+        bringToFront(file);
+        document.dispatchEvent(new CustomEvent('window:opened', { detail: file }));
+        return file;
+    }
+
+    function close(file) {
+        file.classList.add('hidden');
+        setFullscreen(file, false);
+        file.dispatchEvent(new Event('window:close'));
+        // Fermer un programme l'arrête vraiment (plus de son en fond)
+        file.querySelector('iframe[data-src]')?.removeAttribute('src');
+        getTab(file.dataset.file)?.remove();
+        updateActive();
+    }
+
+    function minimize(file) {
+        file.classList.add('hidden');
+        updateActive();
+    }
+
+    /**
+     * Ouvre `target` à la place de `from` (même endroit, même taille, même
+     * plein écran, même place dans la barre des tâches), puis ferme `from`.
+     * Sert quand l'explorateur « change de dossier » vers une autre fenêtre.
+     */
+    function replace(from, target) {
+        const wasFullscreen = from.classList.contains('fullscreen');
+        if (!isSmallScreen()) {
+            const r = from.getBoundingClientRect();
+            Object.assign(target.style, wasFullscreen
+                ? { transform: from.style.left ? 'none' : '', left: from.style.left, top: from.style.top,
+                    width: from.style.width, height: from.style.height }
+                : { transform: 'none', left: `${Math.max(0, r.left)}px`, top: `${Math.max(0, r.top)}px`,
+                    width: `${r.width}px`, height: `${r.height}px` });
+            target.dataset.placed = '1';
+        }
+        setFullscreen(target, wasFullscreen || isSmallScreen());
+        const nextTab = getTab(from.dataset.file)?.nextSibling || null;
+        close(from);
+        open(target.dataset.file);
+        const tab = getTab(target.dataset.file);
+        if (tab) tabsBar.insertBefore(tab, nextTab);
+    }
+
+    // ---------- Déplacer une fenêtre (par sa barre de titre) ----------
+    function startMove(e, file) {
+        const rect = file.getBoundingClientRect();
+        // On remplace le centrage (transform) par une position fixe
+        Object.assign(file.style, {
+            transform: 'none', left: `${rect.left}px`, top: `${rect.top}px`,
+            width: `${rect.width}px`, height: `${rect.height}px`
+        });
+        const startX = e.clientX, startY = e.clientY;
+        dragSession(ev => {
+            // On garde toujours un bout de la barre de titre visible
+            const maxTop = window.innerHeight - TASKBAR_HEIGHT - 30;
+            file.style.left = `${Math.min(window.innerWidth - 60, Math.max(60 - rect.width, rect.left + ev.clientX - startX))}px`;
+            file.style.top = `${Math.min(maxTop, Math.max(0, rect.top + ev.clientY - startY))}px`;
+        });
+    }
+
+    // ---------- Redimensionner une fenêtre (par ses bords) ----------
+    function startResize(e, file, dir) {
+        if (file.classList.contains('fullscreen')) return;
+        e.preventDefault();
+        const rect = file.getBoundingClientRect();
+        Object.assign(file.style, {
+            transform: 'none', left: `${rect.left}px`, top: `${rect.top}px`,
+            width: `${rect.width}px`, height: `${rect.height}px`, maxWidth: 'none', maxHeight: 'none'
+        });
+        const sx = e.clientX, sy = e.clientY;
+        dragSession(ev => {
+            let { width: w, height: h, left: l, top: t } = rect;
+            const dx = ev.clientX - sx, dy = ev.clientY - sy;
+            if (dir.includes('e')) w = Math.max(MIN_WIDTH, rect.width + dx);
+            if (dir.includes('s')) h = Math.max(MIN_HEIGHT, rect.height + dy);
+            if (dir.includes('w')) { w = Math.max(MIN_WIDTH, rect.width - dx); l = rect.left + rect.width - w; }
+            if (dir.includes('n')) { h = Math.max(MIN_HEIGHT, rect.height - dy); t = rect.top + rect.height - h; }
+            Object.assign(file.style, { width: `${w}px`, height: `${h}px`, left: `${l}px`, top: `${t}px` });
+        });
+    }
+
+    /** Suit la souris jusqu'au relâchement (sans sélectionner de texte). */
+    function dragSession(onMove) {
+        document.body.style.userSelect = 'none';
+        document.body.classList.add('dragging'); // l'iframe d'un programme ne « vole » pas la souris
+        const onUp = () => {
+            document.body.style.userSelect = '';
+            document.body.classList.remove('dragging');
+            document.removeEventListener('mousemove', move);
+            document.removeEventListener('mouseup', onUp);
+        };
+        const move = ev => (ev.buttons === 0 ? onUp() : onMove(ev));
+        document.addEventListener('mousemove', move);
+        document.addEventListener('mouseup', onUp);
+    }
+
+    // ---------- Le navigateur change de taille ----------
+    // Aucune fenêtre ne doit sortir de l'écran : on la ramène (et on la
+    // rétrécit si elle est devenue plus grande que l'écran).
+    function keepInScreen() {
+        if (isSmallScreen()) return;
+        const maxH = window.innerHeight - TASKBAR_HEIGHT;
+        document.querySelectorAll('.file:not(.hidden):not(.fullscreen)').forEach(file => {
+            const r = file.getBoundingClientRect();
+            if (r.width > window.innerWidth) file.style.width = `${window.innerWidth}px`;
+            if (r.height > maxH) file.style.height = `${maxH}px`;
+            if (file.style.transform !== 'none') return; // encore centrée : le CSS s'en charge
+            const { width, height } = file.getBoundingClientRect();
+            file.style.left = `${Math.min(Math.max(0, r.left), Math.max(0, window.innerWidth - width))}px`;
+            file.style.top = `${Math.min(Math.max(0, r.top), Math.max(0, maxH - height))}px`;
+        });
+    }
+
+    // ---------- Écouteurs ----------
+    function init() {
+        container = document.getElementById('windows-container');
+        tabsBar = document.querySelector('.minimized-windows');
+
+        // Poignées de redimensionnement sur chaque fenêtre
+        document.querySelectorAll('.file').forEach(file => RESIZE_DIRS.forEach(dir => {
+            const handle = document.createElement('div');
+            handle.className = `resize-handle ${dir}`;
+            handle.dataset.dir = dir;
+            file.appendChild(handle);
+        }));
+
+        // Boutons de la barre de titre
+        container.addEventListener('click', e => {
+            const btn = e.target.closest('[data-action]');
+            const file = e.target.closest('.file');
+            if (!btn || !file) return;
+            if (btn.dataset.action === 'close') close(file);
+            else if (btn.dataset.action === 'minimize') minimize(file);
+            else if (btn.dataset.action === 'maximize') toggleMaximize(file);
+        });
+
+        // Double-clic sur la barre de titre = agrandir / restaurer
+        container.addEventListener('dblclick', e => {
+            const bar = e.target.closest('.windows-bar');
+            if (bar && !e.target.closest('.bar-buttons')) toggleMaximize(bar.closest('.file'));
+        });
+
+        // Appuyer dans une fenêtre la met devant ; sur sa barre, on la déplace ;
+        // sur un bord, on la redimensionne
+        container.addEventListener('mousedown', e => {
+            const file = e.target.closest('.file');
+            if (!file) return;
+            bringToFront(file);
+            if (e.button !== 0) return;
+            const handle = e.target.closest('.resize-handle');
+            if (handle) return startResize(e, file, handle.dataset.dir);
+            const bar = e.target.closest('.windows-bar');
+            if (bar && !e.target.closest('.bar-buttons') && !file.classList.contains('fullscreen')) startMove(e, file);
+        });
+
+        // Clic sur le bureau : c'est le bureau qui a la main, plus aucune fenêtre
+        // n'est active (comme sous Windows 98)
+        document.addEventListener('mousedown', e => {
+            if (!closest(e.target, '.file, .taskbar, .start-menu, .context-menu, .dialog-overlay')) deactivateAll();
+        });
+
+        // Onglet : restaure / met devant, ou réduit si la fenêtre est déjà devant
+        tabsBar.addEventListener('click', e => {
+            const tab = e.target.closest('.minimized-tab');
+            const file = tab && get(tab.dataset.file);
+            if (!file) return;
+            if (isOpen(file) && file.classList.contains('active')) return minimize(file);
+            file.classList.remove('hidden');
+            bringToFront(file);
+        });
+
+        // Le glisser-déposer natif du navigateur (images, liens) se battait avec
+        // nos propres déplacements : on le coupe dans tout le bureau
+        document.addEventListener('dragstart', e => {
+            if (closest(e.target, '.icon, .file, .taskbar, .start-menu')) e.preventDefault();
+        });
+
+        // Alt + F4 : ferme la fenêtre active
+        document.addEventListener('keydown', e => {
+            if (!e.altKey || e.key !== 'F4') return;
+            const active = document.querySelector('.file.active:not(.hidden)');
+            if (active) { e.preventDefault(); close(active); }
+        });
+
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(keepInScreen, 100);
+        });
+    }
+
+    return { init, get, open, close, minimize, replace, bringToFront, setLabel, isOpen };
+})();
