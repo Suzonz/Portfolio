@@ -25,10 +25,6 @@
     height: 400px;
 }
 
-.hello-file {
-    width: 600px;
-    height: 300px;
-}
 
 /* =========================
    WINDOWS BAR (title bar for windows)
@@ -78,39 +74,9 @@
     min-width: 0;
 }
 
-/* =========================
-   FILE CONTENT
-========================= */
-.file-content {
-    margin: 5px 50px 15px 50px;
-}
 
-.file-content img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    display: block;
-    margin: auto;
-}
 
-/* =========================
-   HELLO FILE CONTENT
-========================= */
-.hello-text-container {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    align-items: center;
-    padding: 0 30px;
-    margin: 15px 0 20px 0;
-}
 
-.hello-text {
-    font-family: 'LowresPixel';
-    font-size: 25px;
-    width: 100%;
-    margin: 0;
-}
 
 /* =========================
    CONTACT FORM
@@ -194,99 +160,4 @@
     border-bottom: 2px solid #E8E8E8;
 }
 
-/* =========================
-   WINDOWS DIMENSIONS
-========================= */
-.cv-file {
-    width: 600px;
-    height: 80vh;
-    max-height: calc(100vh - 60px);
-}
 
-/* =========================
-   ZOOM CONTROLS
-========================= */
-.zoom-controls-bottom {
-    position: absolute;
-    bottom: 10px;
-    right: 10px;
-    display: flex;
-    gap: 3px;
-    align-items: center;
-    z-index: 100;
-    background-color: rgba(186, 188, 191, 0.95);
-    padding: 5px;
-    border-left: 2px solid #EAEAEA;
-    border-top: 2px solid #EAEAEA;
-    border-right: 2px solid #777E87;
-    border-bottom: 2px solid #777E87;
-    border-radius: 2px;
-}
-
-.zoom-btn {
-    font-family: 'Silkscreen';
-    font-size: 14px;
-    background-color: #BABCBF;
-    border-left: 2px solid #EAEAEA;
-    border-top: 2px solid #EAEAEA;
-    border-right: 2px solid #777E87;
-    border-bottom: 2px solid #777E87;
-    color: #32363A;
-    padding: 4px 10px;
-    cursor: pointer;
-    min-width: 30px;
-    height: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.zoom-btn:hover {
-    background-color: #C8C9CA;
-}
-
-.zoom-btn:active {
-    border-left: 2px solid #777E87;
-    border-top: 2px solid #777E87;
-    border-right: 2px solid #EAEAEA;
-    border-bottom: 2px solid #EAEAEA;
-    padding: 5px 9px 3px 11px;
-}
-
-.zoom-reset {
-    min-width: 50px;
-    font-size: 12px;
-}
-
-/* =========================
-   CV FILE CONTENT
-========================= */
-.cv-file .file-content {
-    margin: 0;
-    padding: 10px 10px 20px 10px; /* padding-bottom = espace en bas */
-    display: block; /* ne pas utiliser flex pour que l'image ne s'étire pas */
-    overflow-y: auto; /* scroll vertical si nécessaire */
-    overflow-x: hidden;
-
-}
-
-.cv-file .file-content img {
-    width: 100%;
-    height: auto;        /* conserver proportions */
-    object-fit: contain;
-    transform-origin: top;
-    transform: scale(1);
-    transition: transform 0.2s ease;
-    cursor: default;
-    display: block;
-    margin-bottom: 10px; /* espace entre l'image et le bas du conteneur */
-}
-
-
-
-
-.cv-file {
-    width: auto;
-    max-width: 90vw;
-    height: 80vh;
-}

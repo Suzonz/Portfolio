@@ -48,13 +48,23 @@ document.addEventListener('desktopReady', () => {
             ? `<ul class="props-projects">${projects.map(p => `
                 <li><button type="button" class="props-link" data-project="${p.id}">${escapeHTML(p.name)}</button></li>`).join('')}</ul>`
             : `<p class="props-value">Pas encore de projet dans ce portfolio.</p>`;
+        showProperties({
+            name: t.label,
+            icon: `./assets/images/techno/${t.id}.${t.svg ? 'svg?v=11' : 'png'}`,
+            rows: [['Type', t.type], ['Description', t.info]],
+            extra: `<p class="props-label">Utilisé dans ${projects.length ? `${projects.length} projet(s) ` : ''}:</p>${used}`
+        });
+    }
 
+    // Fenêtre "Propriétés" générique, façon Windows 98
+    // { name, icon, rows: [[intitulé, valeur]], extra: HTML en plus }
+    function showProperties({ name, icon, rows, extra = '' }) {
         const overlay = document.createElement('div');
         overlay.className = 'dialog-overlay';
         overlay.innerHTML = `
-            <div class="dialog98 props98" role="dialog" aria-modal="true" aria-label="Propriétés de ${escapeHTML(t.label)}">
+            <div class="dialog98 props98" role="dialog" aria-modal="true" aria-label="Propriétés de ${escapeHTML(name)}">
                 <div class="windows-bar">
-                    <p class="window-title">Propriétés de ${escapeHTML(t.label)}</p>
+                    <p class="window-title">Propriétés de ${escapeHTML(name)}</p>
                     <div class="bar-buttons">
                         <button type="button" data-close title="Fermer"><img class="bar-button" src="./assets/images/close.png" alt="Fermer"></button>
                     </div>
@@ -62,17 +72,14 @@ document.addEventListener('desktopReady', () => {
                 <div class="props-tabs"><span class="props-tab">Général</span></div>
                 <div class="props-panel">
                     <div class="props-head">
-                        <img src="./assets/images/techno/${t.id}.${t.svg ? 'svg?v=11' : 'png'}" alt="">
-                        <p class="props-name">${escapeHTML(t.label)}</p>
+                        <img src="${escapeHTML(icon)}" alt="">
+                        <p class="props-name">${escapeHTML(name)}</p>
                     </div>
                     <hr class="props-sep">
                     <dl class="props-rows">
-                        <dt>Type :</dt><dd>${escapeHTML(t.type || '')}</dd>
-                        <dt>Description :</dt><dd>${escapeHTML(t.info || '')}</dd>
+                        ${rows.map(([k, v]) => `<dt>${escapeHTML(k)} :</dt><dd>${escapeHTML(v || '')}</dd>`).join('')}
                     </dl>
-                    <hr class="props-sep">
-                    <p class="props-label">Utilisé dans ${projects.length ? `${projects.length} projet(s) ` : ''}:</p>
-                    ${used}
+                    ${extra ? `<hr class="props-sep">${extra}` : ''}
                 </div>
                 <div class="dialog-actions">
                     <button type="button" class="btn98" data-close>OK</button>
@@ -96,7 +103,7 @@ document.addEventListener('desktopReady', () => {
     // Écoute globale : marche aussi dans une 2e fenêtre Technologies
     {
         const isTouch = () => window.matchMedia('(hover: none)').matches;
-        const itemOf = e => e.target.closest('.techno-grid .techno-item');
+        const itemOf = e => (e.target instanceof Element ? e.target.closest('.techno-grid .techno-item') : null);
         document.addEventListener('click', e => {
             const item = itemOf(e);
             if (!item) return;
@@ -256,12 +263,13 @@ document.addEventListener('desktopReady', () => {
         buildCtx(icon ? [
             { label: 'Ouvrir', action: () => openWindow(icon.dataset.file) },
             { sep: true },
-            { label: 'Propriétés', disabled: true }
+            { label: 'Propriétés', action: () => showIconProperties(icon) }
         ] : [
+            { label: 'Réorganiser les icônes', action: () => window.Desktop.arrangeIcons() },
             { label: 'Actualiser', action: refreshDesktop },
             { label: nuit ? 'Fond d\'écran : jour' : 'Fond d\'écran : nuit', action: toggleTheme },
             { sep: true },
-            { label: 'Propriétés', disabled: true }
+            { label: 'Propriétés', action: showDesktopProperties }
         ]);
         showCtx(e.clientX, e.clientY);
     });
@@ -269,6 +277,48 @@ document.addEventListener('desktopReady', () => {
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape') { hideCtx(); closeStart(); }
     });
+
+    // Propriétés d'une icône du bureau : de vraies infos… et un petit clin d'œil
+    function showIconProperties(icon) {
+        const cfg = portfolioConfig;
+        const where = ['Emplacement', 'C:\\WINDOWS\\Bureau'];
+        const info = {
+            projects: [['Type', 'Dossier de fichiers'], ['Contenu', `${cfg.projects.length} projets`], where,
+                       ['Remarque', 'Tous faits main. Aucun copier-coller (enfin… presque).']],
+            techno: [['Type', 'Dossier de fichiers'], ['Contenu', `${cfg.technos.length} technologies`], where,
+                     ['Remarque', 'Attention : ce dossier grossit tout seul.']],
+            parcours: [['Type', 'Dossier de fichiers'], ['Contenu', `${cfg.parcours.length} étapes`], where,
+                       ['Remarque', 'De la réception au code : un joli changement de poste.']],
+            cv: [['Type', 'Image JPEG'], ['Taille', '310 Ko'], where, ['Remarque', 'À imprimer sans modération.']],
+            contact: [['Type', 'Raccourci vers la messagerie'], ['Cible', cfg.contact.email], where,
+                      ['Remarque', 'Réponse plus rapide qu\'un fax. Promis.']],
+            hello_world: [['Type', 'Document texte'], ['Taille', '1 Ko'], where,
+                          ['Remarque', 'Le tout premier programme de chaque développeur.']],
+            langues: [['Type', 'Document texte'], ['Taille', '1 Ko'], where, ['Remarque', 'Hello ! Bonjour ! (Et miaou.)']],
+            'profil-pic': [['Type', 'Image JPEG'], ['Taille', '23 Ko'], where, ['Remarque', 'Photo non retouchée.']]
+        }[icon.dataset.file] || [['Type', 'Fichier'], where];
+        showProperties({
+            name: icon.querySelector('p').textContent,
+            icon: icon.querySelector('img').src,
+            rows: info
+        });
+    }
+
+    // Propriétés du bureau (easter egg)
+    function showDesktopProperties() {
+        showProperties({
+            name: 'Système',
+            icon: './assets/images/icone-windows.png',
+            rows: [
+                ['Système', 'Portfolio 98'],
+                ['Enregistré au nom de', 'Suzon Robin'],
+                ['Processeur', 'Café, double cœur (et un chat)'],
+                ['Mémoire', '640 Ko, ça devrait suffire'],
+                ['Fond d\'écran', document.body.classList.contains('nuit') ? 'Nuit' : 'Jour'],
+                ['Bugs connus', 'Aucun. Ce sont des fonctionnalités.']
+            ]
+        });
+    }
 
     function refreshDesktop() {
         document.querySelectorAll('.img-wrapper.selected, .icon p.selected')
@@ -341,7 +391,7 @@ document.addEventListener('desktopReady', () => {
     });
     // Écoute globale : marche aussi pour les fenêtres copiées (2e fenêtre Projets…)
     document.addEventListener('mousedown', e => {
-        const h = e.target.closest('.resize-handle');
+        const h = e.target instanceof Element && e.target.closest('.resize-handle');
         if (h) startResize(e, h.closest('.file'), h.dataset.dir);
     });
 

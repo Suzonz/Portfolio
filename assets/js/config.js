@@ -13,7 +13,7 @@ const portfolioConfig = {
     // vers l'adresse `email` ci-dessous.
     contact: {
         formspreeId: '',
-        email: ''
+        email: 'suzonz.dev@gmail.com'
     },
 
     // ---------- PROJETS (dossiers de la fenêtre "Projets") ----------
@@ -97,25 +97,7 @@ const portfolioConfig = {
             demo: '',
             images: ['chrono-exe/today.png', 'chrono-exe/history-week.png', 'chrono-exe/history-month.png', 'chrono-exe/settings-categories.png', 'chrono-exe/extension-popup.png'],
             icon: 'projets/chrono-exe/icon.png'
-        },
-        {
-            id: 'tic-tac-toe',
-            name: 'Tic-Tac-Toe',
-            description: 'Description à compléter.',
-            technos: ['html', 'css', 'javascript'],
-            github: '',
-            demo: '',
-            image: ''
-        },
-        {
-            id: 'site-ecole',
-            name: 'Site École',
-            description: 'No-Cat Academy : le site d\'une école (fictive) qui apprend à résister à l\'irrésistible… les chats ! Projet réalisé en binôme avec Florian.',
-            technos: [],
-            github: 'https://github.com/floxde99/no_cat_academy',
-            demo: '',
-            image: ''
-        },
+        }
     ],
 
     // ---------- TECHNOLOGIES (icônes dans assets/images/techno/) ----------
@@ -163,15 +145,33 @@ const portfolioConfig = {
     // ---------- PARCOURS (du plus récent au plus ancien) ----------
     parcours: [
         {
-            periode: 'Année',
-            titre: 'Intitulé de la formation / du poste',
-            lieu: 'Établissement / entreprise',
-            description: 'À compléter dans assets/js/config.js'
+            periode: 'Depuis janvier 2026',
+            titre: 'Développeuse web et mobile en alternance',
+            lieu: 'Proximity',
+            description: "Application mobile publiée sur l'App Store et Google Play, qui relie les habitants aux commerces de leur quartier. Développement avec React Native, Expo, Node.js, Express et Prisma."
+        },
+        {
+            periode: '2025',
+            titre: 'Formation Développeur Web et Web Mobile',
+            lieu: 'École Ri7, Aubagne',
+            description: "Projets réalisés : un site pédagogique responsive et accessible (HTML, CSS), PotiChat, un jeu narratif interactif avec statistiques en temps réel et ambiance sonore (JavaScript), et une application de gestion d'utilisateurs (PHP, MySQL)."
+        },
+        {
+            periode: '2018 – 2024',
+            titre: 'Réceptionniste, puis cheffe de réception',
+            lieu: 'Différents établissements',
+            description: "Coordination d'équipe, gestion des plannings et des imprévus, accueil d'une clientèle française et internationale. Un poste qui demande rigueur, organisation, réactivité et autonomie."
+        },
+        {
+            periode: '2015 – 2016',
+            titre: 'Fille au pair',
+            lieu: 'AupairCare, Baltimore (États-Unis)',
+            description: 'Immersion linguistique, adaptation rapide à un nouvel environnement et autonomie dans la gestion des responsabilités du quotidien.'
         }
     ],
 
     // ---------- LANGUES ----------
-    langues: ['Français', 'Anglais'],
+    langues: ['Français : langue maternelle', 'Anglais : bilingue'],
 
     // ---------- ICÔNES DU BUREAU ----------
     iconsLeft: [
@@ -183,15 +183,12 @@ const portfolioConfig = {
     ],
     iconsRight: [
         { id: 'hello_world', label: 'Hello_world', image: 'icone-txt.png' },
+        { id: 'langues', label: 'Langues', image: 'icone-txt.png' },
         { id: 'profil-pic', label: 'Profil-pic', image: 'icone-img.png' }
     ],
 
     // Entrées du menu Démarrer (dans l'ordre)
-    startMenu: ['projects', 'techno', 'parcours', 'cv', 'contact'],
-
-    // Fenêtres ouvertes au chargement (sur grand écran) ; vide = bureau vide
-    // ex. : ['hello_world', 'langues', 'profil-pic']
-    startupWindows: []
+    startMenu: ['projects', 'techno', 'parcours', 'cv', 'contact']
 };
 
 // ============================================================
@@ -341,7 +338,35 @@ function projectView(p) {
         </div>`;
 }
 
-// LISEZMOI.txt : ouvert dans un Bloc-notes
+// ---------- BLOC-NOTES ----------
+// Menus du Bloc-notes : seulement des actions qui marchent vraiment
+const NOTEPAD_MENU = `
+        <div class="notepad-menu" role="menubar">
+            <div class="menu98">
+                <button type="button" class="menu98-title">Fichier</button>
+                <div class="menu98-list" role="menu">
+                    <button type="button" role="menuitem" data-action="close">Fermer</button>
+                </div>
+            </div>
+            <div class="menu98">
+                <button type="button" class="menu98-title">Édition</button>
+                <div class="menu98-list" role="menu">
+                    <button type="button" role="menuitem" data-np="select">Tout sélectionner</button>
+                    <button type="button" role="menuitem" data-np="copy">Copier</button>
+                </div>
+            </div>
+            <div class="menu98">
+                <button type="button" class="menu98-title">?</button>
+                <div class="menu98-list" role="menu">
+                    <button type="button" role="menuitem" data-np="about">À propos du Bloc-notes</button>
+                </div>
+            </div>
+        </div>`;
+
+const notepadContent = inner => `${NOTEPAD_MENU}
+        <div class="notepad-page" tabindex="0">${inner}</div>`;
+
+// LISEZMOI.txt d'un projet
 function txtContent(p) {
     const technos = (p.technos || []).map(technoById).filter(Boolean);
     const title = `${p.name.toUpperCase()}\n${'='.repeat(p.name.length)}`;
@@ -353,28 +378,33 @@ function txtContent(p) {
     const points = (p.points || []).map(pt => `- ${pt}`).join('\n');
     const chips = technos.map(t =>
         `<li class="chip">${technoImg(t)}<span>${escapeHTML(t.label)}</span></li>`).join('');
-    return `
-        <div class="notepad-menu"><span>Fichier</span><span>Édition</span><span>Recherche</span><span>?</span></div>
-        <div class="notepad-page" tabindex="0">
+    return notepadContent(`
             <pre class="notepad-text">${escapeHTML(title)}</pre>
             <p class="notepad-text">${escapeHTML(p.description)}</p>
             ${shots ? `<div class="readme-shots">${shots}</div>` : ''}
             ${points ? `<pre class="notepad-text">CE QUE MONTRE LE PROJET\n${escapeHTML(points)}</pre>` : ''}
-            ${chips ? `<p class="notepad-text">TECHNOS</p><ul class="chips">${chips}</ul>` : ''}
-        </div>`;
+            ${chips ? `<p class="notepad-text">TECHNOS</p><ul class="chips">${chips}</ul>` : ''}`);
 }
 
-// Visionneuse d'images (les captures du projet)
-function viewerContent(p) {
-    const list = (p.images || []).map(img => projectImg(img)).join('|');
+// ---------- VISIONNEUSE D'IMAGES ----------
+// images : [{ src, name }] ; ◀ ▶ si plusieurs images ; zoom − 100 % +
+function viewerContent(images, alt) {
+    const list = images.map(i => i.src).join('|');
+    const names = images.map(i => i.name).join('|');
     return `
-        <div class="viewer" data-images="${list}" data-index="0">
-            <div class="viewer-screen"><img class="viewer-img" src="${projectImg(p.images[0])}" alt="Capture de ${escapeHTML(p.name)}"></div>
+        <div class="viewer" data-images="${escapeHTML(list)}" data-names="${escapeHTML(names)}" data-index="0" data-zoom="1"
+             ${images.length < 2 ? 'data-single' : ''}>
+            <div class="viewer-screen"><img class="viewer-img" src="${escapeHTML(images[0].src)}" alt="${escapeHTML(alt)}"></div>
             <div class="viewer-bar">
-                <button type="button" class="btn98" data-action="prev" title="Image précédente">${PX.back}</button>
-                <span class="viewer-name">${escapeHTML(fileName(p.images[0]))}</span>
+                <button type="button" class="btn98 viewer-nav" data-action="prev" title="Image précédente">${PX.back}</button>
+                <span class="viewer-name">${escapeHTML(images[0].name)}</span>
                 <span class="viewer-count"></span>
-                <button type="button" class="btn98" data-action="next" title="Image suivante">${PX.forward}</button>
+                <button type="button" class="btn98 viewer-nav" data-action="next" title="Image suivante">${PX.forward}</button>
+                <span class="viewer-zoom">
+                    <button type="button" class="btn98" data-zoom="-1" title="Zoom arrière">−</button>
+                    <button type="button" class="btn98 viewer-zoom-level" data-zoom="0" title="Taille de la fenêtre">100%</button>
+                    <button type="button" class="btn98" data-zoom="1" title="Zoom avant">+</button>
+                </span>
             </div>
         </div>`;
 }
@@ -384,6 +414,7 @@ function viewerContent(p) {
 function exeContent(p) {
     return `
         ${p.exe.note ? `<p class="exe-note">${escapeHTML(p.exe.note)}</p>` : ''}
+        <p class="exe-mobile">${escapeHTML(p.exe.file)} se joue au clavier : ouvre le portfolio sur un ordinateur pour y jouer.</p>
         <div class="exe-screen">
             <iframe data-src="${escapeHTML(p.exe.url)}" title="${escapeHTML(p.exe.file)}"
                     allow="autoplay; fullscreen" loading="lazy"></iframe>
@@ -427,13 +458,6 @@ function parcoursContent() {
         </div>`;
 }
 
-function languesContent() {
-    return `
-        <ul class="langues-list">
-            ${portfolioConfig.langues.map(l => `<li><span class="checkbox98" aria-hidden="true">✓</span>${escapeHTML(l)}</li>`).join('')}
-        </ul>`;
-}
-
 const contactContent = `
     <form class="contact-form" novalidate>
         <div class="form-top">
@@ -458,36 +482,44 @@ const contactContent = `
 
 // ============================================================
 //  LISTE DE TOUTES LES FENÊTRES
+//  icon : petite icône à gauche du titre et dans la barre des tâches
 // ============================================================
 function buildWindows() {
+    const hello = [
+        'HELLO WORLD !',
+        '=============',
+        '',
+        'Je suis Suzon, passionnée par l\'informatique (et les chats).',
+        '',
+        'Développeuse en herbe, je partage ici mon parcours, mes projets et l\'évolution de mes compétences au fil de mon apprentissage.'
+    ].join('\n');
+    const langues = ['LANGUES', '=======', '', ...portfolioConfig.langues.map(l => `- ${l}`)].join('\n');
+    const txt = text => notepadContent(`<pre class="notepad-text">${escapeHTML(text)}</pre>`);
+
     const windows = [
-        { id: 'projects', label: 'Projets', title: 'Projets', size: 'explorer', content: projectsContent() },
-        { id: 'techno', label: 'Technologies', title: 'Technologies apprises', size: 'explorer', content: technoContent() },
-        { id: 'parcours', label: 'Parcours', title: 'Parcours', size: 'explorer', content: parcoursContent() },
-        { id: 'cv', label: 'CV', title: 'CV.jpg', size: 'cv', zoom: true,
-          content: `<div class="file-content"><img src="./assets/images/CV.jpg" alt="CV"></div>` },
-        { id: 'contact', label: 'Contact', title: 'Contact', size: 'contact', content: contactContent },
-        { id: 'hello_world', label: 'Hello_world', title: 'Hello_world.txt', size: 'hello', content: `
-            <div class="hello-text-container">
-                <p class="hello-text">Je suis Suzon, passionnée par l'informatique (et les chats).</p>
-                <p class="hello-text">Développeuse en herbe, je partage ici mon parcours, mes projets et l'évolution de mes compétences au fil de mon apprentissage.</p>
-            </div>` },
-        { id: 'profil-pic', label: 'Profil-pic', title: 'Profil-pic.jpg', size: 'pic',
-          content: `<div class="file-content"><img src="./assets/images/ìmg-grandma.webp" alt="Photo de profil"></div>` },
-        { id: 'langues', label: 'Langues', title: 'Langues', size: 'langues', content: languesContent() }
+        { id: 'projects', label: 'Projets', title: 'Projets', size: 'explorer', icon: 'icone-projet.png', content: projectsContent() },
+        { id: 'techno', label: 'Technologies', title: 'Technologies apprises', size: 'explorer', icon: 'icone-techno.png', content: technoContent() },
+        { id: 'parcours', label: 'Parcours', title: 'Parcours', size: 'explorer', icon: 'icone-parcours.svg', content: parcoursContent() },
+        { id: 'cv', label: 'CV.jpg', title: 'CV.jpg - Visionneuse', size: 'cv', icon: 'icone-cv.png',
+          content: viewerContent([{ src: './assets/images/CV.jpg', name: 'CV.jpg' }], 'CV de Suzon Robin') },
+        { id: 'contact', label: 'Contact', title: 'Contact', size: 'contact', icon: 'icone-contact.png', content: contactContent },
+        { id: 'hello_world', label: 'Hello_world.txt', title: 'Hello_world.txt - Bloc-notes', size: 'notepad-small', icon: 'icone-txt.png', content: txt(hello) },
+        { id: 'langues', label: 'Langues.txt', title: 'Langues.txt - Bloc-notes', size: 'notepad-small', icon: 'icone-txt.png', content: txt(langues) },
+        { id: 'profil-pic', label: 'Profil-pic.jpg', title: 'Profil-pic.jpg - Visionneuse', size: 'pic', icon: 'icone-img.png',
+          content: viewerContent([{ src: './assets/images/profil.webp', name: 'Profil-pic.jpg' }], 'Photo de profil') }
     ];
 
     portfolioConfig.projects.forEach(p => {
         windows.push({
-            id: `txt-${p.id}`, label: 'LISEZMOI.txt', title: `LISEZMOI.txt - Bloc-notes`, size: 'notepad',
-            content: txtContent(p)
+            id: `txt-${p.id}`, label: `LISEZMOI.txt (${p.name})`, title: `LISEZMOI.txt (${p.name}) - Bloc-notes`,
+            size: 'notepad', icon: 'icone-txt.png', content: txtContent(p)
         });
         if (p.images && p.images.length) windows.push({
-            id: `img-${p.id}`, label: `Captures ${p.name}`, title: `Captures - ${p.name}`, size: 'viewer',
-            content: viewerContent(p)
+            id: `img-${p.id}`, label: `Captures ${p.name}`, title: `Captures ${p.name} - Visionneuse`, size: 'viewer', icon: 'icone-img.png',
+            content: viewerContent(p.images.map(img => ({ src: projectImg(img), name: fileName(img) })), `Capture de ${p.name}`)
         });
         if (p.exe) windows.push({
-            id: `exe-${p.id}`, label: p.exe.file, title: p.exe.file, size: 'exe',
+            id: `exe-${p.id}`, label: p.exe.file, title: p.exe.file, size: 'exe', icon: p.icon || 'icone-windows.png',
             content: exeContent(p)
         });
     });
@@ -508,27 +540,23 @@ function createIconHTML(data) {
 }
 
 function createWindowHTML(data) {
-    const zoomButtons = data.zoom ? `
-        <div class="zoom-controls-bottom">
-            <button type="button" class="zoom-btn zoom-out" title="Dézoomer">−</button>
-            <button type="button" class="zoom-btn zoom-reset" title="Réinitialiser">100%</button>
-            <button type="button" class="zoom-btn zoom-in" title="Zoomer">+</button>
-        </div>` : '';
-
     return `
         <div class="${data.id}-file ${data.size}-file file hidden" data-file="${data.id}"
-             data-label="${escapeHTML(data.label)}" ${data.parent ? `data-parent="${data.parent}"` : ''}
+             data-label="${escapeHTML(data.label)}" data-icon="./assets/images/${escapeHTML(data.icon)}"
              role="dialog" aria-label="${escapeHTML(data.title)}">
             <div class="windows-bar">
+                <img class="title-icon" src="./assets/images/${escapeHTML(data.icon)}" alt="">
                 <p class="window-title">${escapeHTML(data.title)}</p>
                 <div class="bar-buttons">
                     <button type="button" data-action="minimize" title="Réduire"><img class="bar-button" src="./assets/images/reduce.png" alt="Réduire"></button>
-                    <button type="button" data-action="maximize" title="Agrandir"><img class="bar-button" src="./assets/images/enlarge.png" alt="Agrandir"></button>
+                    <button type="button" data-action="maximize" title="Agrandir">
+                        <img class="bar-button btn-enlarge" src="./assets/images/enlarge.png" alt="Agrandir">
+                        <img class="bar-button btn-restore" src="./assets/images/restore.png" alt="Restaurer">
+                    </button>
                     <button type="button" data-action="close" title="Fermer"><img class="bar-button" src="./assets/images/close.png" alt="Fermer"></button>
                 </div>
             </div>
             ${data.content || ''}
-            ${zoomButtons}
         </div>`;
 }
 
@@ -545,32 +573,8 @@ function initializePortfolio() {
     windowsContainer.innerHTML = buildWindows().map(createWindowHTML).join('');
 }
 
-function initializeZoom() {
-    document.querySelectorAll('.file').forEach(fileWindow => {
-        const img = fileWindow.querySelector('.file-content img');
-        const resetBtn = fileWindow.querySelector('.zoom-reset');
-        if (!img || !resetBtn) return;
-
-        let currentZoom = 1;
-        const step = 0.25, min = 1, max = 2;
-
-        function updateZoom(zoom) {
-            currentZoom = Math.max(min, Math.min(max, zoom));
-            img.style.transform = `scale(${currentZoom})`;
-            resetBtn.textContent = `${Math.round(currentZoom * 100)}%`;
-        }
-
-        fileWindow.querySelector('.zoom-in').addEventListener('click', () => updateZoom(currentZoom + step));
-        fileWindow.querySelector('.zoom-out').addEventListener('click', () => updateZoom(currentZoom - step));
-        resetBtn.addEventListener('click', () => updateZoom(1));
-        // Remet le zoom à 100 % quand la fenêtre est fermée
-        fileWindow.addEventListener('window:close', () => updateZoom(1));
-    });
-}
-
 function initializePortfolioApp() {
     initializePortfolio();
-    initializeZoom();
     document.dispatchEvent(new Event('portfolioReady'));
 }
 

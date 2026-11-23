@@ -55,8 +55,7 @@
     }
 
     /* Explorateur : la colonne de gauche passe au-dessus */
-    .explorer-body,
-    .project-body {
+    .explorer-body {
         flex-direction: column;
         overflow-y: auto;
     }
@@ -120,15 +119,7 @@
         height: 52px;
     }
 
-    .project-visual {
-        flex: none;
-        max-height: 40vh;
-    }
 
-    .project-info {
-        overflow: visible;
-        font-size: 18px;
-    }
 
     /* Sur mobile, on garde seulement la flèche retour */
     .tb-go,
@@ -146,9 +137,6 @@
         letter-spacing: 1px;
     }
 
-    .hello-text {
-        font-size: 20px;
-    }
 
     .form-top {
         flex-direction: column;

@@ -205,21 +205,7 @@
     display: none;
 }
 
-/* =========================
-   FIX : contenu qui déborde de la fenêtre
-   (le contenu se contient et défile au lieu de sortir du cadre)
-========================= */
-.hello-text-container {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-}
 
-.file:not(.cv-file) > .file-content {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: auto;
-}
 
 /* =========================
    ÉCRAN "ARRÊTER"

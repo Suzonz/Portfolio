@@ -9,39 +9,25 @@
     height: min(760px, calc(100vh - 90px));
 }
 
-.hello-file {
-    width: min(820px, 70vw);
-    height: auto;
-    min-height: 300px;
+/* Petits Bloc-notes (Hello_world.txt, Langues.txt) */
+.notepad-small-file {
+    width: min(640px, 92vw);
+    height: min(340px, calc(100vh - 80px));
+}
+
+/* Visionneuses : CV (portrait) et photo de profil */
+.cv-file {
+    width: min(760px, 94vw);
+    height: calc(100vh - 100px);
+}
+.pic-file {
+    width: min(460px, 92vw);
+    height: min(560px, calc(100vh - 80px));
 }
 
 .contact-file {
     width: min(560px, 92vw);
     height: min(520px, calc(100vh - 80px));
-}
-
-.langues-file {
-    width: 410px;
-    height: auto;
-}
-
-.pic-file {
-    width: 380px;
-    height: 340px;
-}
-
-.pic-file .file-content {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 5px 20px 20px;
-}
-
-.pic-file .file-content img {
-    width: auto;
-    height: 100%;
-    border: 2px solid #E4E4E4;
-    box-sizing: border-box;
 }
 
 /* ---------- Barre d'outils (précédent / adresse / GO) ---------- */
@@ -217,14 +203,15 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
+    gap: 2px;
+    line-height: 1.2;
     padding: 14px 6px;
     border: 2px solid transparent;
     cursor: pointer;
     user-select: none;
     font-family: 'Silkscreen';
-    font-size: 16px;
-    letter-spacing: 3px;
+    font-size: 18px;
+    letter-spacing: 2px;
     text-transform: uppercase;
     text-align: center;
     color: #3E4B4D;
@@ -234,8 +221,6 @@
     width: 110px;
     height: auto;
 }
-
-
 
 /* ---------- Grille des technologies ---------- */
 .techno-grid {
@@ -267,87 +252,6 @@
     height: 72px;
     object-fit: contain;
     image-rendering: auto;
-}
-
-/* ---------- Fenêtre d'un projet ---------- */
-.project-body {
-    background-color: #B4B6B9;
-}
-
-.project-visual {
-    flex: 1.3;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    padding: 20px;
-    background-color: #DADBDD;
-    overflow: hidden;
-}
-
-.project-shot {
-    max-width: 100%;
-    min-height: 0;
-    flex: 0 1 auto;
-    max-height: calc(100% - 90px);
-    object-fit: contain;
-    border: 2px solid #777E87;
-}
-
-.thumbs {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-}
-
-.thumb {
-    width: 96px;
-    height: 58px;
-    padding: 0;
-    background: #BABCBF;
-    border: 2px solid #8A8F96;
-    cursor: pointer;
-    opacity: 0.7;
-}
-
-.thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
-
-.thumb:hover,
-.thumb.selected {
-    opacity: 1;
-    border-color: #091B63;
-}
-
-.project-points {
-    margin: 0 0 18px;
-    padding-left: 22px;
-    line-height: 1.3;
-}
-
-.project-points li {
-    margin-bottom: 6px;
-}
-
-.project-points li::marker {
-    content: "▪  ";
-    color: #091B63;
-}
-
-.btn-launch {
-    background-color: #091B63;
-    color: #FFFFFF;
-    border-left-color: #4A5DA8;
-    border-top-color: #4A5DA8;
-    border-right-color: #040C30;
-    border-bottom-color: #040C30;
 }
 
 /* ---------- Fenêtre "programme" (.exe) ---------- */
@@ -386,36 +290,6 @@ body.dragging iframe {
     pointer-events: none;
 }
 
-.project-placeholder .folder-svg {
-    width: 160px;
-    opacity: 0.8;
-}
-
-.project-info {
-    flex: 1;
-    min-width: 0;
-    padding: 26px;
-    overflow-y: auto;
-    font-family: 'LowresPixel';
-    font-size: 21px;
-    color: #32363A;
-}
-
-.project-info h2 {
-    margin: 0 0 16px;
-    font-family: 'Silkscreen';
-    font-size: 24px;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    font-weight: normal;
-    color: #091B63;
-}
-
-.project-info p {
-    margin: 0 0 18px;
-    line-height: 1.35;
-}
-
 .chips {
     list-style: none;
     display: flex;
@@ -442,12 +316,6 @@ body.dragging iframe {
     width: 22px;
     height: 22px;
     object-fit: contain;
-}
-
-.project-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
 }
 
 .btn98 {
@@ -520,37 +388,6 @@ body.dragging iframe {
 .timeline-lieu {
     color: #5B6068;
     margin-bottom: 6px !important;
-}
-
-/* ---------- Langues ---------- */
-.langues-list {
-    list-style: none;
-    margin: 10px 0 24px;
-    padding: 0 30px;
-    font-family: 'Silkscreen';
-    font-size: 20px;
-    letter-spacing: 4px;
-    text-transform: uppercase;
-    color: #484C51;
-}
-
-.langues-list li {
-    display: flex;
-    align-items: center;
-    gap: 22px;
-    margin-bottom: 16px;
-}
-
-.checkbox98 {
-    width: 30px;
-    height: 30px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
-    color: #3E4B4D;
-    border: 3px solid #3E4B4D;
-    box-sizing: border-box;
 }
 
 /* ---------- Boîte de dialogue ---------- */
@@ -694,8 +531,7 @@ body.dragging iframe {
     display: inline;
 }
 
-/* Projet sans capture : on affiche son logo, centré */
-.project-shot.project-logo {
+/* Projet sans capture : on affiche son logo {
     width: min(260px, 70%);
     height: auto;
     margin: auto;
@@ -712,8 +548,8 @@ body.dragging iframe {
     grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
 }
 .file-item {
-    font-size: 16px;
-    letter-spacing: 1px;
+    font-size: 18px;
+    letter-spacing: 2px;
     text-transform: none;
     word-break: normal;
     overflow-wrap: anywhere;
@@ -857,7 +693,6 @@ body.dragging iframe {
     user-select: none;
 }
 
-
 .props98 { width: min(440px, 94vw); }
 .props98 .windows-bar { display: flex; align-items: center; justify-content: space-between; }
 .props-tabs {
@@ -956,13 +791,13 @@ body.dragging iframe {
     color: #FFFFFF;
 }
 
-/* Fenêtre Technologies : juste la largeur de ses colonnes (156 px chacune),
-   5 si l'écran le permet, sinon 4 ou 3 — pas de grand vide à droite.
+/* Fenêtres explorateur (Projets, Technologies, Parcours) : toutes la même largeur,
+   celle des colonnes de technos (156 px chacune) : 5 si l'écran le permet, sinon 4 ou 3.
    Largeur = panneau (240) + bords (16) + défilement (16) + marges (40) + colonnes */
-.techno-file.explorer-file { width: 1094px; }
-@media (max-width: 1120px) { .techno-file.explorer-file { width: 938px; } }
-@media (max-width: 965px)  { .techno-file.explorer-file { width: 782px; } }
-@media (max-width: 810px)  { .techno-file.explorer-file { width: 96vw; } }
+.explorer-file { width: 1094px; }
+@media (max-width: 1120px) { .explorer-file { width: 938px; } }
+@media (max-width: 965px)  { .explorer-file { width: 782px; } }
+@media (max-width: 810px)  { .explorer-file { width: 96vw; } }
 
 /* ---------- Icônes pixel des boutons (◀ ▶ actualiser, GO) ---------- */
 .px-icon {
@@ -978,3 +813,136 @@ body.dragging iframe {
 }
 .tb-go .px-icon { margin: 0; }
 .viewer-bar .btn98 { padding: 4px 10px; }
+
+/* ============================================================
+   COMME DANS WINDOWS 98
+============================================================ */
+
+/* Petite icône à gauche du titre */
+.windows-bar .title-icon {
+    width: 22px;
+    height: 22px;
+    margin-left: 10px;
+    align-self: center;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+.windows-bar .title-icon + .window-title {
+    padding-left: 10px;
+    margin-right: auto;
+}
+
+/* Agrandir ⇄ Restaurer */
+.bar-button.btn-restore,
+.file.fullscreen .bar-button.btn-enlarge { display: none; }
+.file.fullscreen .bar-button.btn-restore { display: inline; }
+
+/* Fenêtre inactive : barre de titre grise */
+.file:not(.active) > .windows-bar { background-color: #7F8287; }
+.file:not(.active) > .windows-bar .window-title { color: #C9CACD; }
+
+/* Icône dans les onglets de la barre des tâches */
+.minimized-tab { gap: 8px; }
+.minimized-tab .tab-icon {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+.minimized-tab .tab-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ---------- Menus du Bloc-notes (Fichier, Édition, ?) ---------- */
+.notepad-menu { gap: 0; position: relative; z-index: 2; }
+.menu98 { position: relative; }
+.menu98-title {
+    padding: 2px 10px;
+    border: 1px solid transparent;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: default;
+}
+.menu98-title:hover,
+.menu98.open .menu98-title {
+    border-color: #FFFFFF #777E87 #777E87 #FFFFFF;
+}
+.menu98.open .menu98-title {
+    border-color: #777E87 #FFFFFF #FFFFFF #777E87;
+}
+.menu98-list {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 100%;
+    min-width: 200px;
+    padding: 2px;
+    background: #BABCBF;
+    border: 2px solid;
+    border-color: #EAEAEA #4F5863 #4F5863 #EAEAEA;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25);
+}
+.menu98.open .menu98-list { display: block; }
+.menu98-list button {
+    display: block;
+    width: 100%;
+    padding: 4px 22px;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: #1E1E1E;
+    text-align: left;
+    cursor: default;
+    white-space: nowrap;
+}
+.menu98-list button:hover,
+.menu98-list button:focus-visible {
+    outline: none;
+    background: #091B63;
+    color: #FFFFFF;
+}
+
+/* ---------- Visionneuse : une seule image, zoom ---------- */
+.viewer[data-single] .viewer-nav,
+.viewer[data-single] .viewer-count { display: none; }
+.viewer-zoom { display: inline-flex; gap: 4px; margin-left: auto; }
+.viewer-zoom .btn98 { padding: 4px 8px; font-size: 14px; min-width: 34px; }
+.viewer-screen { overflow: auto; }
+.viewer-img { margin: auto; }
+.viewer.zoomed .viewer-img { max-width: none; max-height: none; }
+.viewer.zoomed .viewer-screen { display: block; }
+.viewer-name { flex: 0 1 auto; }
+
+/* ---------- Programme : message sur écran tactile ---------- */
+.exe-mobile { display: none; }
+@media (hover: none) {
+    .exe-note, .exe-screen { display: none; }
+    .exe-mobile {
+        display: block;
+        margin: 20px;
+        padding: 16px;
+        font-family: 'LowresPixel';
+        font-size: 18px;
+        line-height: 1.4;
+        background: #FFFFFF;
+        border: 2px solid;
+        border-color: #777E87 #EAEAEA #EAEAEA #777E87;
+    }
+}
+
+/* ---------- Icônes du bureau déplacées librement ---------- */
+.icon-grid.free .icon { position: absolute; }
+.icon.moving { opacity: 0.75; z-index: 5; }
+
+/* ---------- Même taille d'icône dans toutes les fenêtres ---------- */
+.folder-grid .folder-svg,
+.folder-open,
+.file-grid .file-icon,
+.techno-item img {
+    width: 80px;
+}
+.folder-open .folder-svg { width: 100%; }
+.file-grid .file-icon,
+.techno-item img { height: 80px; }

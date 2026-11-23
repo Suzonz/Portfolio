@@ -66,8 +66,9 @@ document.addEventListener('portfolioReady', () => {
         if (isSmallScreen()) file.classList.add('fullscreen');
 
         // Programme (.exe) : on charge le projet seulement à l'ouverture
+        // (pas sur écran tactile : le jeu se joue au clavier, un message l'explique)
         const frame = file.querySelector('iframe[data-src]');
-        if (frame && !frame.getAttribute('src')) {
+        if (frame && !frame.getAttribute('src') && !isTouch()) {
             frame.src = frame.dataset.src;
             frame.addEventListener('load', () => frame.focus(), { once: true });
         }
@@ -77,7 +78,8 @@ document.addEventListener('portfolioReady', () => {
             tab.type = 'button';
             tab.className = 'minimized-tab';
             tab.dataset.file = id;
-            tab.textContent = file.dataset.label || id;
+            tab.innerHTML = `<img class="tab-icon" src="${file.dataset.icon || ''}" alt=""><span class="tab-label"></span>`;
+            tab.querySelector('.tab-label').textContent = file.dataset.label || id;
             tab.title = file.dataset.label || id;
             tabsBar.appendChild(tab);
         }
@@ -101,10 +103,15 @@ document.addEventListener('portfolioReady', () => {
         updateActive();
     }
 
+    // Agrandir ⇄ Restaurer (le bouton change d'icône en CSS avec .fullscreen)
     function toggleMaximize(file) {
         file.classList.toggle('fullscreen');
         bringToFront(file);
     }
+    new MutationObserver(mutations => mutations.forEach(m => {
+        const btn = m.target.querySelector?.(':scope > .windows-bar [data-action="maximize"]');
+        if (btn) btn.title = m.target.classList.contains('fullscreen') ? 'Restaurer' : 'Agrandir';
+    })).observe(windowsContainer, { attributes: true, attributeFilter: ['class'], subtree: true });
 
     // Clic sur un onglet : restaure, met devant, ou réduit si déjà devant
     tabsBar.addEventListener('click', e => {
@@ -202,6 +209,15 @@ document.addEventListener('portfolioReady', () => {
     }
     document.querySelectorAll('[data-pixel-src]').forEach(pixelateLogo);
 
+    // ---------- SÉLECTION DANS LES FENÊTRES ----------
+    // Le panneau de gauche retrouve son texte d'origine quand plus rien n'est sélectionné
+    document.querySelectorAll('.side-selection').forEach(p => { p.dataset.default = p.textContent; });
+    function clearSelection(scope) {
+        scope.querySelectorAll('.folder-item.selected, .techno-item.selected')
+            .forEach(el => el.classList.remove('selected'));
+        scope.querySelectorAll('.side-selection').forEach(p => { p.textContent = p.dataset.default; });
+    }
+
     // ---------- HISTORIQUE ◀ ▶ (comme l'explorateur Windows) ----------
     // Chaque fenêtre avec une barre d'outils a son historique : une liste
     // d'emplacements { fenêtre, vue }. Quand une adresse fait passer à une
@@ -255,8 +271,9 @@ document.addEventListener('portfolioReady', () => {
             file.querySelector('.tb-address').value = plainAddress(view.dataset.address);
             file.querySelector('.window-title').textContent = view.dataset.title;
             const tab = getTab(file.dataset.file);
-            if (tab) tab.textContent = tab.title = view.dataset.title;
-            view.querySelector('.folder-item')?.focus({ preventScroll: true });
+            if (tab) { tab.querySelector(".tab-label").textContent = view.dataset.title; tab.title = view.dataset.title; }
+            // On arrive dans un dossier : rien n'est sélectionné
+            clearSelection(view);
         }
         updateNavButtons(file);
         return true;
@@ -475,10 +492,7 @@ document.addEventListener('portfolioReady', () => {
         if (!item) {
             // Clic dans le vide d'une fenêtre : on désélectionne (dossiers, fichiers, technos)
             const file = e.target.closest('.file');
-            if (file && !e.target.closest('.techno-item, button, a, input, textarea')) {
-                file.querySelectorAll('.folder-item.selected, .techno-item.selected')
-                    .forEach(el => el.classList.remove('selected'));
-            }
+            if (file && !e.target.closest('.techno-item, button, a, input, textarea')) clearSelection(file);
             return;
         }
         selectOnly(item, item.parentElement);
@@ -505,26 +519,106 @@ document.addEventListener('portfolioReady', () => {
     });
 
     // ---------- VISIONNEUSE D'IMAGES ----------
+    // ◀ ▶ (ou flèches du clavier) pour changer d'image, − 100 % + pour zoomer
+    const ZOOMS = [1, 1.5, 2, 3];
     function showShot(viewer, index) {
         const list = viewer.dataset.images.split('|');
+        const names = (viewer.dataset.names || '').split('|');
         const i = (index + list.length) % list.length;
         viewer.dataset.index = i;
         viewer.querySelector('.viewer-img').src = list[i];
-        viewer.querySelector('.viewer-name').textContent = list[i].split('/').pop();
-        viewer.querySelector('.viewer-count').textContent = `${i + 1} / ${list.length}`;
+        viewer.querySelector('.viewer-name').textContent = names[i] || list[i].split('/').pop();
+        viewer.querySelector('.viewer-count').textContent = list.length > 1 ? `${i + 1} / ${list.length}` : '';
+        setZoom(viewer, 1);
+    }
+    function setZoom(viewer, zoom) {
+        viewer.dataset.zoom = zoom;
+        const img = viewer.querySelector('.viewer-img');
+        const screen = viewer.querySelector('.viewer-screen');
+        viewer.classList.toggle('zoomed', zoom > 1);
+        // 100 % = l'image entière dans la fenêtre ; au-delà, on la grossit et on peut défiler
+        img.style.width = zoom > 1 ? `${Math.round(screen.clientWidth * zoom)}px` : '';
+        viewer.querySelector('.viewer-zoom-level').textContent = `${Math.round(zoom * 100)}%`;
     }
     windowsContainer.addEventListener('click', e => {
-        const btn = e.target.closest('.viewer [data-action]');
-        if (!btn) return;
-        const viewer = btn.closest('.viewer');
-        showShot(viewer, Number(viewer.dataset.index) + (btn.dataset.action === 'next' ? 1 : -1));
+        const viewer = e.target.closest('.viewer');
+        if (!viewer) return;
+        const nav = e.target.closest('[data-action="prev"], [data-action="next"]');
+        if (nav) showShot(viewer, Number(viewer.dataset.index) + (nav.dataset.action === 'next' ? 1 : -1));
+        const zoomBtn = e.target.closest('[data-zoom]');
+        if (zoomBtn && zoomBtn !== viewer) {
+            const step = Number(zoomBtn.dataset.zoom);
+            const cur = ZOOMS.indexOf(Number(viewer.dataset.zoom));
+            setZoom(viewer, step === 0 ? 1 : ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, cur + step))]);
+        }
     });
     windowsContainer.addEventListener('keydown', e => {
         const viewer = e.target.closest('.file')?.querySelector('.viewer');
-        if (!viewer || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+        if (!viewer || viewer.hasAttribute('data-single') || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
         showShot(viewer, Number(viewer.dataset.index) + (e.key === 'ArrowRight' ? 1 : -1));
     });
+    // À la fermeture, la visionneuse revient à 100 %
+    windowsContainer.addEventListener('window:close', e => {
+        const viewer = e.target.querySelector?.('.viewer');
+        if (viewer) setZoom(viewer, 1);
+    }, true);
     document.querySelectorAll('.viewer').forEach(v => showShot(v, 0));
+
+    // ---------- MENUS DU BLOC-NOTES ----------
+    // Clic sur "Fichier", "Édition", "?" : ouvre la liste ; un clic ailleurs la ferme
+    function closeMenus(except) {
+        document.querySelectorAll('.menu98.open').forEach(m => { if (m !== except) m.classList.remove('open'); });
+    }
+    document.addEventListener('click', e => {
+        const title = (e.target instanceof Element && e.target.closest('.menu98-title'));
+        if (title) {
+            const menu = title.parentElement;
+            closeMenus(menu);
+            menu.classList.toggle('open');
+            return;
+        }
+        // Survoler un autre menu quand l'un est ouvert l'ouvre à sa place (comme Windows)
+        const item = e.target instanceof Element && e.target.closest('.menu98-list button');
+        closeMenus();
+        if (!item) return;
+        const page = item.closest('.file').querySelector('.notepad-page');
+        switch (item.dataset.np) {
+            case 'select': {
+                const range = document.createRange();
+                range.selectNodeContents(page);
+                const sel = window.getSelection();
+                sel.removeAllRanges();
+                sel.addRange(range);
+                break;
+            }
+            case 'copy': {
+                const text = window.getSelection().toString() || page.innerText;
+                navigator.clipboard?.writeText(text).catch(() => {});
+                break;
+            }
+            case 'about':
+                window.Desktop.showDialog?.('À propos du Bloc-notes',
+                    'Bloc-notes pour Portfolio 98. Écrit avec beaucoup de café… et sous la haute surveillance d\'un chat.');
+                break;
+        }
+    });
+    document.addEventListener('mouseover', e => {
+        const title = (e.target instanceof Element && e.target.closest('.menu98-title'));
+        const open = document.querySelector('.menu98.open');
+        if (title && open && open !== title.parentElement && open.parentElement === title.parentElement.parentElement) {
+            open.classList.remove('open');
+            title.parentElement.classList.add('open');
+        }
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus(); });
+
+    // ---------- ALT + F4 : ferme la fenêtre active ----------
+    document.addEventListener('keydown', e => {
+        if (e.altKey && e.key === 'F4') {
+            const active = document.querySelector('.file.active:not(.hidden)');
+            if (active) { e.preventDefault(); closeWindow(active); }
+        }
+    });
 
     // ---------- ICÔNES DU BUREAU ----------
     const icons = document.querySelectorAll('.icon');
@@ -557,6 +651,89 @@ document.addEventListener('portfolioReady', () => {
 
     // Clic dans le vide : on désélectionne tout
     document.addEventListener('click', clearIconSelection);
+
+    // ---------- DÉPLACER LES ICÔNES DU BUREAU ----------
+    // Glisser une icône la pose où on veut (comme sous Windows). Les positions
+    // sont retenues dans ce navigateur ; "Réorganiser les icônes" (clic droit
+    // sur le bureau) les remet en colonnes.
+    const grid = document.querySelector('.icon-grid');
+    const ICONS_KEY = 'portfolio-icons';
+    const homes = [...icons].map(icon => [icon, icon.parentElement]);
+
+    function freeIcons() {
+        if (grid.classList.contains('free')) return;
+        const g = grid.getBoundingClientRect();
+        const pos = [...icons].map(i => { const r = i.getBoundingClientRect(); return [i, r.left - g.left, r.top - g.top]; });
+        grid.classList.add('free');
+        pos.forEach(([i, l, t]) => { grid.appendChild(i); i.style.left = `${l}px`; i.style.top = `${t}px`; });
+    }
+    function clampIcons() {
+        const g = grid.getBoundingClientRect();
+        icons.forEach(i => {
+            const l = Math.max(0, Math.min(g.width - i.offsetWidth, parseInt(i.style.left) || 0));
+            const t = Math.max(0, Math.min(g.height - i.offsetHeight - 44, parseInt(i.style.top) || 0));
+            i.style.left = `${l}px`;
+            i.style.top = `${t}px`;
+        });
+    }
+    function saveIcons() {
+        try {
+            const data = Object.fromEntries([...icons].map(i => [i.dataset.file, [parseInt(i.style.left), parseInt(i.style.top)]]));
+            localStorage.setItem(ICONS_KEY, JSON.stringify(data));
+        } catch { /* stockage indisponible : tant pis, on ne retient pas */ }
+    }
+    function arrangeIcons() {
+        grid.classList.remove('free');
+        homes.forEach(([icon, home]) => { icon.style.left = icon.style.top = ''; home.appendChild(icon); });
+        try { localStorage.removeItem(ICONS_KEY); } catch { /* rien */ }
+    }
+    (function restoreIcons() {
+        if (isSmallScreen()) return;
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(ICONS_KEY)); } catch { /* rien */ }
+        if (!saved) return;
+        freeIcons();
+        icons.forEach(i => {
+            const p = saved[i.dataset.file];
+            if (p) { i.style.left = `${p[0]}px`; i.style.top = `${p[1]}px`; }
+        });
+        clampIcons();
+    })();
+
+    icons.forEach(icon => icon.addEventListener('mousedown', e => {
+        if (e.button !== 0 || isTouch() || isSmallScreen()) return;
+        const sx = e.clientX, sy = e.clientY;
+        let moving = false, start;
+        function onMove(ev) {
+            if (!moving) {
+                if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 5) return; // un simple clic
+                moving = true;
+                freeIcons();
+                start = [parseInt(icon.style.left), parseInt(icon.style.top)];
+                icon.classList.add('moving');
+                document.body.style.userSelect = 'none';
+                clearIconSelection();
+                setIconSelected(icon, true);
+            }
+            icon.style.left = `${start[0] + ev.clientX - sx}px`;
+            icon.style.top = `${start[1] + ev.clientY - sy}px`;
+        }
+        function onUp() {
+            document.removeEventListener('mousemove', onMove);
+            document.removeEventListener('mouseup', onUp);
+            if (!moving) return;
+            icon.classList.remove('moving');
+            document.body.style.userSelect = '';
+            clampIcons();
+            saveIcons();
+        }
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+    }));
+    window.addEventListener('resize', () => {
+        if (isSmallScreen()) arrangeIcons();
+        else if (grid.classList.contains('free')) clampIcons();
+    });
 
     // ---------- DÉPLACEMENT DES FENÊTRES ----------
     windowsContainer.addEventListener('mousedown', e => {
@@ -596,38 +773,31 @@ document.addEventListener('portfolioReady', () => {
         document.addEventListener('mouseup', onUp);
     });
 
-    // ---------- FENÊTRE CV : largeur adaptée à l'image ----------
-    const cvImg = document.querySelector('.cv-file .file-content img');
-    if (cvImg) {
-        const fit = () => {
-            const win = cvImg.closest('.file');
-            win.style.width = `${Math.min(cvImg.naturalWidth, window.innerWidth * 0.9, 900)}px`;
-        };
-        cvImg.complete ? fit() : cvImg.addEventListener('load', fit);
-    }
-
-    // ---------- FENÊTRES OUVERTES AU DÉMARRAGE ----------
-    // Placement inspiré de la maquette (en % de l'écran)
-    const startupLayout = {
-        hello_world: { left: 30, top: 15 },
-        langues: { left: 35, top: 62 },
-        'profil-pic': { left: 63, top: 57 }
-    };
-    if (!isSmallScreen() && window.innerWidth > 1000) {
-        portfolioConfig.startupWindows.forEach(id => {
-            const file = getWindow(id);
-            const pos = startupLayout[id];
-            if (!file) return;
-            if (pos) {
-                file.style.transform = 'none';
-                file.style.left = pos.left + 'vw';
-                file.style.top = pos.top + 'vh';
-            }
-            openWindow(id);
+    // ---------- LE NAVIGATEUR CHANGE DE TAILLE ----------
+    // Aucune fenêtre ne doit se retrouver hors de l'écran : on la ramène,
+    // et on la rétrécit si elle est devenue plus grande que l'écran.
+    function keepInScreen() {
+        if (isSmallScreen()) return;
+        const maxH = window.innerHeight - 44; // au-dessus de la barre des tâches
+        document.querySelectorAll('.file:not(.hidden):not(.fullscreen)').forEach(file => {
+            const r = file.getBoundingClientRect();
+            if (r.width > window.innerWidth) file.style.width = `${window.innerWidth}px`;
+            if (r.height > maxH) file.style.height = `${maxH}px`;
+            if (file.style.transform !== 'none') return; // encore centrée : le CSS s'en charge
+            const { width: w, height: h } = file.getBoundingClientRect();
+            const left = Math.min(Math.max(0, r.left), Math.max(0, window.innerWidth - w));
+            const top = Math.min(Math.max(0, r.top), Math.max(0, maxH - h));
+            file.style.left = `${left}px`;
+            file.style.top = `${top}px`;
         });
     }
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(keepInScreen, 100);
+    });
 
     // ---------- API PARTAGÉE ----------
-    window.Desktop = { openWindow, closeWindow, bringToFront, getWindow };
+    window.Desktop = { openWindow, closeWindow, bringToFront, getWindow, arrangeIcons };
     document.dispatchEvent(new Event('desktopReady'));
 });
