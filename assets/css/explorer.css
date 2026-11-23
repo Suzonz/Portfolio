@@ -197,17 +197,6 @@
     box-sizing: border-box;
 }
 
-/* Barres de défilement pixel */
-.explorer-main::-webkit-scrollbar,
-.explorer-side::-webkit-scrollbar { width: 12px; }
-.explorer-main::-webkit-scrollbar-track,
-.explorer-side::-webkit-scrollbar-track { background: #BABCBF; }
-.explorer-main::-webkit-scrollbar-thumb,
-.explorer-side::-webkit-scrollbar-thumb {
-    background-color: #32363A;
-    border: 2px solid #EAEAEA;
-}
-
 /* ---------- Dossiers (fenêtre Projets) ---------- */
 .folder-grid {
     display: grid;
@@ -238,29 +227,27 @@
     height: auto;
 }
 
-.folder-item.selected,
-.folder-item:focus-visible {
-    outline: none;
-    background-color: #5F9DB8;
-    border-color: #2C8CB4;
-}
+
 
 /* ---------- Grille des technologies ---------- */
 .techno-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    /* Cases de même largeur, collées les unes aux autres (comme l'explorateur Windows) */
+    grid-template-columns: repeat(auto-fill, 156px);
+    justify-content: start;
     align-content: start;
-    gap: 26px 10px;
+    gap: 6px 0;
 }
 
 .techno-item {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: 2px;
+    line-height: 1.2;
     font-family: 'Silkscreen';
-    font-size: 14px;
-    letter-spacing: 3px;
+    font-size: 18px;
+    letter-spacing: 2px;
     text-transform: uppercase;
     color: #3E4B4D;
     text-align: center;
@@ -713,10 +700,10 @@ body.dragging iframe {
    DOSSIER D'UN PROJET : fichiers, Bloc-notes, visionneuse
 ============================================================ */
 .file-grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
 }
 .file-item {
-    font-size: 13px;
+    font-size: 16px;
     letter-spacing: 1px;
     text-transform: none;
     word-break: normal;
@@ -851,4 +838,111 @@ body.dragging iframe {
 .readme-shot:focus-visible {
     outline: 2px solid #2C8CB4;
     outline-offset: 1px;
+}
+
+/* ---------- Technos : sélection + fenêtre "Propriétés" ---------- */
+.techno-item {
+    padding: 8px 4px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    user-select: none;
+}
+
+
+.props98 { width: min(440px, 94vw); }
+.props98 .windows-bar { display: flex; align-items: center; justify-content: space-between; }
+.props-tabs {
+    display: flex;
+    margin: 10px 10px 0;
+}
+.props-tab {
+    position: relative;
+    top: 2px;
+    padding: 4px 14px;
+    font-family: 'LowresPixel';
+    font-size: 17px;
+    background: #BABCBF;
+    border-left: 2px solid #FFFFFF;
+    border-top: 2px solid #FFFFFF;
+    border-right: 2px solid #4F5863;
+    border-radius: 3px 3px 0 0;
+}
+.props-panel {
+    margin: 0 10px 14px;
+    padding: 16px;
+    border-left: 2px solid #FFFFFF;
+    border-top: 2px solid #FFFFFF;
+    border-right: 2px solid #4F5863;
+    border-bottom: 2px solid #4F5863;
+    font-family: 'LowresPixel';
+    font-size: 17px;
+    color: #1E1E1E;
+}
+.props-head {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+.props-head img { width: 48px; height: 48px; object-fit: contain; }
+.props-name { margin: 0; font-size: 20px; }
+.props-sep {
+    margin: 14px 0;
+    border: 0;
+    border-top: 1px solid #777E87;
+    border-bottom: 1px solid #FFFFFF;
+}
+.props-rows {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 14px;
+    margin: 0;
+}
+.props-rows dd { margin: 0; }
+.props-label, .props-value { margin: 0 0 8px; }
+.props-projects {
+    margin: 0;
+    padding-left: 18px;
+}
+.props-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: #0000AA;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.props-link:hover, .props-link:focus-visible { color: #2C8CB4; }
+.props98 .dialog-actions { gap: 10px; }
+
+/* ---------- Sélection : même style que les icônes du bureau ----------
+   un encadré bleu sur l'icône, un autre sur le nom (voir style.css) */
+.folder-item,
+.techno-item {
+    border: 0;
+    outline: none;
+}
+.item-icon {
+    position: relative;
+    display: inline-block;
+    line-height: 0;
+}
+.item-label {
+    margin-top: 4px;
+    padding: 0 4px;
+    border: 2px solid transparent;
+}
+.folder-item.selected .item-icon > *,
+.folder-item:focus-visible .item-icon > *,
+.techno-item.selected .item-icon > *,
+.techno-item:focus-visible .item-icon > * {
+    filter: var(--select-tint);
+}
+.folder-item.selected .item-label,
+.folder-item:focus-visible .item-label,
+.techno-item.selected .item-label,
+.techno-item:focus-visible .item-label {
+    background-color: var(--select-bg);
+    border-color: var(--select-border);
+    color: #FFFFFF;
 }

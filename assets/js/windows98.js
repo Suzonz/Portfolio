@@ -33,6 +33,86 @@ document.addEventListener('desktopReady', () => {
         ok.focus();
     }
 
+    // ----------------------------------------------------------
+    // Fenêtre "Propriétés" d'une techno (double-clic dans Technologies)
+    // Les projets qui l'utilisent sont retrouvés dans portfolioConfig.projects
+    // ----------------------------------------------------------
+    function showTechnoProperties(id) {
+        const t = portfolioConfig.technos.find(x => x.id === id);
+        if (!t) return;
+        const projects = portfolioConfig.projects.filter(p => (p.technos || []).includes(id));
+        const used = projects.length
+            ? `<ul class="props-projects">${projects.map(p => `
+                <li><button type="button" class="props-link" data-project="${p.id}">${escapeHTML(p.name)}</button></li>`).join('')}</ul>`
+            : `<p class="props-value">Pas encore de projet dans ce portfolio.</p>`;
+
+        const overlay = document.createElement('div');
+        overlay.className = 'dialog-overlay';
+        overlay.innerHTML = `
+            <div class="dialog98 props98" role="dialog" aria-modal="true" aria-label="Propriétés de ${escapeHTML(t.label)}">
+                <div class="windows-bar">
+                    <p class="window-title">Propriétés de ${escapeHTML(t.label)}</p>
+                    <div class="bar-buttons">
+                        <button type="button" data-close title="Fermer"><img class="bar-button" src="./assets/images/close.png" alt="Fermer"></button>
+                    </div>
+                </div>
+                <div class="props-tabs"><span class="props-tab">Général</span></div>
+                <div class="props-panel">
+                    <div class="props-head">
+                        <img src="./assets/images/techno/${t.id}.${t.svg ? 'svg?v=11' : 'png'}" alt="">
+                        <p class="props-name">${escapeHTML(t.label)}</p>
+                    </div>
+                    <hr class="props-sep">
+                    <dl class="props-rows">
+                        <dt>Type :</dt><dd>${escapeHTML(t.type || '')}</dd>
+                        <dt>Description :</dt><dd>${escapeHTML(t.info || '')}</dd>
+                    </dl>
+                    <hr class="props-sep">
+                    <p class="props-label">Utilisé dans ${projects.length ? `${projects.length} projet(s) ` : ''}:</p>
+                    ${used}
+                </div>
+                <div class="dialog-actions">
+                    <button type="button" class="btn98" data-close>OK</button>
+                    <button type="button" class="btn98" data-close>Annuler</button>
+                </div>
+            </div>`;
+        const close = () => overlay.remove();
+        overlay.addEventListener('click', e => {
+            if (e.target === overlay || e.target.closest('[data-close]')) close();
+            const link = e.target.closest('[data-project]');
+            if (link) {
+                close();
+                window.Desktop.openWindow(`projet-${link.dataset.project}`);
+            }
+        });
+        overlay.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+        document.body.appendChild(overlay);
+        overlay.querySelector('.dialog-actions [data-close]').focus();
+    }
+
+    const technoGrid = document.querySelector('.techno-grid');
+    if (technoGrid) {
+        const isTouch = () => window.matchMedia('(hover: none)').matches;
+        const select = item => {
+            technoGrid.querySelectorAll('.techno-item.selected').forEach(i => i.classList.remove('selected'));
+            item.classList.add('selected');
+        };
+        technoGrid.addEventListener('click', e => {
+            const item = e.target.closest('.techno-item');
+            if (!item) return;
+            select(item);
+            if (isTouch()) showTechnoProperties(item.dataset.techno);
+        });
+        technoGrid.addEventListener('dblclick', e => {
+            const item = e.target.closest('.techno-item');
+            if (item) showTechnoProperties(item.dataset.techno);
+        });
+        technoGrid.addEventListener('keydown', e => {
+            const item = e.target.closest('.techno-item');
+            if (item && e.key === 'Enter') showTechnoProperties(item.dataset.techno);
+        });
+    }
+
     // ==========================================================
     // 2. MENU DÉMARRER
     // ==========================================================

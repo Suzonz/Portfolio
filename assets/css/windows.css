@@ -282,26 +282,7 @@
     margin-bottom: 10px; /* espace entre l'image et le bas du conteneur */
 }
 
-/* Chrome, Edge, Safari */
-.cv-file .file-content::-webkit-scrollbar {
-    width: 12px;
-}
 
-.cv-file .file-content::-webkit-scrollbar-track {
-    background: #BABCBF;   /* rail */
-}
-
-.cv-file .file-content::-webkit-scrollbar-thumb {
-    background-color: #32363A; /* curseur */
-    border: 2px solid #EAEAEA; /* effet bloc pixel */
-    border-radius: 0;           /* pas d’arrondi = pixel style */
-}
-
-.cv-file .file-content::-webkit-scrollbar-thumb:hover {
-    background-color: #484C51;
-    border: 2px solid #EAEAEA;
-    border-radius: 0; /* maintien style carré */
-}
 
 
 .cv-file {

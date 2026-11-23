@@ -119,30 +119,33 @@ const portfolioConfig = {
     ],
 
     // ---------- TECHNOLOGIES (icônes dans assets/images/techno/) ----------
+    // type : affiché dans la fenêtre "Propriétés" (double-clic sur une techno)
+    // svg  : l'icône est un .svg au lieu d'un .png
+    // Les projets liés sont retrouvés tout seuls à partir des projets plus haut.
     technos: [
-        { id: 'html', label: 'HTML' },
-        { id: 'css', label: 'CSS' },
-        { id: 'javascript', label: 'JavaScript' },
-        { id: 'php', label: 'PHP' },
-        { id: 'sql', label: 'SQL' },
-        { id: 'mysql', label: 'MySQL' },
-        { id: 'mongodb', label: 'Mongo DB' },
-        { id: 'express', label: 'Express' },
-        { id: 'symfony', label: 'Symfony' },
-        { id: 'twig', label: 'Twig' },
-        { id: 'prisma', label: 'Prisma' },
-        { id: 'mongoose', label: 'Mongoose' },
-        { id: 'nodejs', label: 'Node JS' },
-        { id: 'typescript', label: 'TypeScript' },
-        { id: 'react', label: 'React' },
-        { id: 'nextjs', label: 'Next.js' },
-        { id: 'react-native', label: 'React Native' },
-        { id: 'expo', label: 'Expo' },
-        { id: 'figma', label: 'Figma' },
-        { id: 'git', label: 'Git' },
-        { id: 'jest', label: 'Jest' },
-        { id: 'bootstrap', label: 'Bootstrap' },
-        { id: 'tailwind', label: 'Tailwind' }
+        { id: 'html', label: 'HTML', type: 'Langage (front-end)', info: 'La structure des pages web.' },
+        { id: 'css', label: 'CSS', type: 'Langage (front-end)', info: 'La mise en forme des pages web.' },
+        { id: 'javascript', label: 'JavaScript', type: 'Langage', info: 'Le langage du navigateur, et du serveur avec Node.js.' },
+        { id: 'php', label: 'PHP', type: 'Langage (back-end)', info: 'Langage côté serveur.' },
+        { id: 'sql', label: 'SQL', type: 'Base de données', info: 'Le langage des bases de données relationnelles.' },
+        { id: 'mysql', label: 'MySQL', type: 'Base de données', info: 'Base de données relationnelle.' },
+        { id: 'mongodb', label: 'Mongo DB', type: 'Base de données', info: 'Base de données NoSQL, orientée documents.' },
+        { id: 'express', label: 'Express', type: 'Framework (back-end)', info: 'Framework pour créer des API avec Node.js.' },
+        { id: 'symfony', label: 'Symfony', type: 'Framework (back-end)', info: 'Framework PHP.', svg: true },
+        { id: 'twig', label: 'Twig', type: 'Moteur de templates', info: 'Les gabarits HTML de Symfony.' },
+        { id: 'prisma', label: 'Prisma', type: 'ORM', info: 'Accès à la base de données depuis Node.js / TypeScript.' },
+        { id: 'mongoose', label: 'Mongoose', type: 'ODM', info: 'Accès à MongoDB depuis Node.js.' },
+        { id: 'nodejs', label: 'Node JS', type: 'Environnement (back-end)', info: 'JavaScript côté serveur.' },
+        { id: 'typescript', label: 'TypeScript', type: 'Langage', info: 'JavaScript avec des types.', svg: true },
+        { id: 'react', label: 'React', type: 'Bibliothèque (front-end)', info: 'Interfaces web en composants.', svg: true },
+        { id: 'nextjs', label: 'Next.js', type: 'Framework (full-stack)', info: 'Framework React : pages et API dans le même projet.', svg: true },
+        { id: 'react-native', label: 'React Native', type: 'Framework (mobile)', info: 'Applications iOS et Android avec React.', svg: true },
+        { id: 'expo', label: 'Expo', type: 'Outil (mobile)', info: 'Développer, tester et publier une app React Native.', svg: true },
+        { id: 'figma', label: 'Figma', type: 'Outil (design)', info: 'Maquettes et prototypes d\'interfaces.' },
+        { id: 'git', label: 'Git', type: 'Outil', info: 'Gestion de versions du code, avec GitHub.' },
+        { id: 'jest', label: 'Jest', type: 'Outil (tests)', info: 'Tests automatisés en JavaScript.' },
+        { id: 'bootstrap', label: 'Bootstrap', type: 'Framework CSS', info: 'Composants et grille CSS prêts à l\'emploi.' },
+        { id: 'tailwind', label: 'Tailwind', type: 'Framework CSS', info: 'CSS en classes utilitaires (NativeWind sur mobile).' }
     ],
 
     // Colonne de gauche de la fenêtre Technologies
@@ -186,8 +189,9 @@ const portfolioConfig = {
     // Entrées du menu Démarrer (dans l'ordre)
     startMenu: ['projects', 'techno', 'parcours', 'cv', 'contact'],
 
-    // Fenêtres ouvertes au chargement (sur grand écran)
-    startupWindows: ['hello_world', 'langues', 'profil-pic']
+    // Fenêtres ouvertes au chargement (sur grand écran) ; vide = bureau vide
+    // ex. : ['hello_world', 'langues', 'profil-pic']
+    startupWindows: []
 };
 
 // ============================================================
@@ -229,7 +233,7 @@ function technoById(id) {
 }
 
 function technoImg(t) {
-    return `<img src="./assets/images/techno/${t.id}.png" alt="" loading="lazy">`;
+    return `<img src="./assets/images/techno/${t.id}.${t.svg ? 'svg?v=11' : 'png'}" alt="" loading="lazy">`;
 }
 
 // Barre d'outils façon explorateur / navigateur
@@ -255,8 +259,8 @@ function toolbarHTML(address, link = '') {
 function projectsContent() {
     const folders = portfolioConfig.projects.map(p => `
         <div class="folder-item" data-nav="${p.id}" data-type="Dossier de fichiers" tabindex="0">
-            ${p.icon ? openFolderHTML(p.icon) : ICON_FOLDER}
-            <span>${escapeHTML(p.name)}</span>
+            <span class="item-icon">${p.icon ? openFolderHTML(p.icon) : ICON_FOLDER}</span>
+            <span class="item-label">${escapeHTML(p.name)}</span>
         </div>`).join('');
     // Une "vue" pour le dossier Projets, puis une vue par projet :
     // on navigue de l'une à l'autre dans la même fenêtre (flèches ◀ ▶)
@@ -310,8 +314,8 @@ function projectView(p) {
     const items = files.map(f => `
         <div class="folder-item file-item" tabindex="0" data-type="${escapeHTML(f.type)}"
              ${f.open ? `data-open="${f.open}"` : ''} ${f.href ? `data-href="${escapeHTML(f.href)}"` : ''}>
-            ${f.icon}
-            <span>${escapeHTML(f.name)}</span>
+            <span class="item-icon">${f.icon}</span>
+            <span class="item-label">${escapeHTML(f.name)}</span>
         </div>`).join('');
     return `
         <div class="explorer-view" data-view="${p.id}" data-title="${escapeHTML(p.name)}"
@@ -384,7 +388,7 @@ function technoContent() {
             ${groupe.items.map(i => `<li><span class="mini-icon">${escapeHTML(i.glyph)}</span>${escapeHTML(i.label)}</li>`).join('')}
         </ul>`).join('');
     const grid = portfolioConfig.technos.map(t => `
-        <div class="techno-item">${technoImg(t)}<span>${escapeHTML(t.label)}</span></div>`).join('');
+        <div class="techno-item" data-techno="${t.id}" tabindex="0" title="Double-clique pour voir les propriétés"><span class="item-icon">${technoImg(t)}</span><span class="item-label">${escapeHTML(t.label)}</span></div>`).join('');
     return `
         ${toolbarHTML('C:\\Mes Documents\\Technologies')}
         <div class="explorer-body">

@@ -282,7 +282,15 @@ document.addEventListener('portfolioReady', () => {
     }
     windowsContainer.addEventListener('click', e => {
         const item = e.target.closest('.folder-item');
-        if (!item) return;
+        if (!item) {
+            // Clic dans le vide d'une fenêtre : on désélectionne (dossiers, fichiers, technos)
+            const file = e.target.closest('.file');
+            if (file && !e.target.closest('.techno-item, button, a, input, textarea')) {
+                file.querySelectorAll('.folder-item.selected, .techno-item.selected')
+                    .forEach(el => el.classList.remove('selected'));
+            }
+            return;
+        }
         selectOnly(item, item.parentElement);
         if (isTouch()) openItem(item);
     });
