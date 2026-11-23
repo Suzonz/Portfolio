@@ -312,7 +312,7 @@ document.addEventListener('desktopReady', () => {
             rows: [
                 ['Système', 'Portfolio 98'],
                 ['Enregistré au nom de', 'Suzon Robin'],
-                ['Processeur', 'Café, double cœur (et un chat)'],
+                ['Processeur', 'Thé, double cœur (et un chat)'],
                 ['Mémoire', '640 Ko, ça devrait suffire'],
                 ['Fond d\'écran', document.body.classList.contains('nuit') ? 'Nuit' : 'Jour'],
                 ['Bugs connus', 'Aucun. Ce sont des fonctionnalités.']
