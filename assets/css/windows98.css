@@ -114,6 +114,7 @@
 
 /* Bouton DÉMARRER enfoncé quand le menu est ouvert */
 .windows-button.active {
+    background-color: #E4E4E4; /* même gris clair qu'un onglet enfoncé */
     border-top: 3px solid #4F5863;
     border-left: 3px solid #4F5863;
     border-bottom: 3px solid #E4E4E4;
@@ -276,4 +277,16 @@
 /* Firefox : pas de boutons possibles, on garde au moins les couleurs */
 @supports (-moz-appearance: none) {
     * { scrollbar-color: #BABCBF #E4E4E4; }
+}
+
+/* Menu Démarrer ouvert : comme sous Windows 98, plus aucune fenêtre n'est active
+   (barre de titre grise, onglet de la barre des tâches relâché) */
+body.start-open .file.active > .windows-bar { background-color: #7F8287; }
+body.start-open .file.active > .windows-bar .window-title { color: #C9CACD; }
+body.start-open .minimized-tab.active {
+    background-color: #BABCBF;
+    border-top: 3px solid #E4E4E4;
+    border-left: 3px solid #E4E4E4;
+    border-bottom: 3px solid #4F5863;
+    border-right: 3px solid #4F5863;
 }

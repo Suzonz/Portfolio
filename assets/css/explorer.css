@@ -326,50 +326,6 @@ body.dragging iframe {
 }
 
 /* ---------- Parcours (frise) ---------- */
-/* Date : en pixel, mais peu espacée pour se lire d'un coup d'œil */
-.timeline-date {
-    display: block;
-    margin: 0 0 8px;
-    font-family: 'Silkscreen';
-    font-size: 17px;
-    letter-spacing: 1px;
-    color: #091B63;
-}
-
-/* Carte : fond clair et texte foncé pour un bon contraste (comme le Bloc-notes) */
-.timeline-card {
-    padding: 16px 20px;
-    background-color: #F2F2F3;
-    border-left: 2px solid #777E87;
-    border-top: 2px solid #777E87;
-    border-right: 2px solid #FFFFFF;
-    border-bottom: 2px solid #FFFFFF;
-    font-family: 'LowresPixel';
-    font-size: 20px;
-    line-height: 1.5;
-    letter-spacing: 0.5px;
-    color: #1E1E1E;
-}
-
-.timeline-card h3 {
-    margin: 0 0 6px;
-    font-family: 'Silkscreen';
-    font-size: 18px;
-    font-weight: normal;
-    line-height: 1.4;
-    letter-spacing: 1px;
-    color: #091B63;
-}
-
-.timeline-card p {
-    margin: 0;
-}
-
-.timeline-lieu {
-    margin-bottom: 10px !important;
-    color: #4A4F57;
-}
-
 /* ---------- Boîte de dialogue ---------- */
 .dialog-overlay {
     position: fixed;
@@ -927,94 +883,6 @@ body.dragging iframe {
 .file-grid .file-icon,
 .techno-item img { height: 80px; }
 
-/* ---------- Parcours : une étape à la fois ---------- */
-.parcours {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-    outline: none;
-}
-
-/* Frise des dates (cliquable) */
-.parcours-steps {
-    position: relative;
-    display: flex;
-    justify-content: space-between;
-    max-width: 760px;
-    width: 100%;
-    margin: 0 auto;
-    padding: 0;
-    list-style: none;
-}
-.parcours-steps::before {
-    content: "";
-    position: absolute;
-    left: 10px;
-    right: 10px;
-    top: 9px;
-    height: 4px;
-    background: #3E4B4D;
-}
-.parcours-step {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    padding: 0 2px;
-    border: 0;
-    background: none;
-    font-family: 'Silkscreen';
-    font-size: 13px;
-    letter-spacing: 1px;
-    color: #4A4F57;
-    cursor: pointer;
-    text-align: center;
-}
-.parcours-dot {
-    width: 22px;
-    height: 22px;
-    background: #BABCBF;
-    border: 4px solid #3E4B4D;
-    box-sizing: border-box;
-}
-.parcours-step.current { color: #091B63; }
-.parcours-step.current .parcours-dot,
-.parcours-step:hover .parcours-dot { background: #E9C26E; }
-
-/* La carte, entre les deux flèches */
-.parcours-stage {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    max-width: 860px;
-    width: 100%;
-    margin: 0 auto;
-}
-.parcours-cards { flex: 1; min-width: 0; }
-.parcours-card { min-height: 220px; }
-.parcours-nav {
-    flex-shrink: 0;
-    width: 40px;
-    height: 60px;
-    padding: 0;
-}
-.parcours-nav:disabled { color: #8A8F96; cursor: default; }
-.parcours-count {
-    margin: 0;
-    text-align: center;
-    font-family: 'Silkscreen';
-    font-size: 14px;
-    letter-spacing: 2px;
-    color: #4A4F57;
-}
-
-@media (max-width: 768px) {
-    .parcours-step { font-size: 10px; letter-spacing: 0; }
-    .parcours-stage { gap: 6px; }
-    .parcours-nav { width: 30px; }
-}
-
 /* ---------- Captures de téléphone (en hauteur) ---------- */
 .readme-shots.phone {
     grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
@@ -1025,4 +893,215 @@ body.dragging iframe {
 .viewer-phone-file {
     width: min(520px, 92vw);
     height: calc(100vh - 100px);
+}
+
+/* ============================================================
+   ASSISTANT PARCOURS (comme les assistants de Windows 98)
+============================================================ */
+.wizard-file {
+    width: min(820px, 94vw);
+    height: min(560px, calc(100vh - 90px));
+}
+.wizard {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    outline: none;
+}
+.wizard-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    gap: 22px;
+    padding: 14px 18px 16px;
+}
+
+/* À gauche : l'image de l'assistant (fond bleu tramé) et les dates */
+.wizard-side {
+    flex: 0 0 210px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 12px;
+    overflow-y: auto;
+    background:
+        repeating-conic-gradient(rgba(255, 255, 255, 0.07) 0 25%, transparent 0 50%) 0 0 / 4px 4px,
+        linear-gradient(#0E2A86, #091B63);
+    border: 2px solid;
+    border-color: #4F5863 #EAEAEA #EAEAEA #4F5863;
+}
+.wizard-art {
+    width: 96px;
+    height: 96px;
+    image-rendering: pixelated;
+    filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.35));
+}
+.parcours-steps {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.parcours-step {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    background: none;
+    font-family: 'Silkscreen';
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: #C9D3F5;
+    text-align: left;
+    cursor: pointer;
+}
+.parcours-dot {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    background: #091B63;
+    border: 3px solid #C9D3F5;
+    box-sizing: border-box;
+}
+.parcours-step:hover { color: #FFFFFF; }
+.parcours-step.current {
+    color: #FFFFFF;
+    border: 1px dotted #FFFFFF;
+}
+.parcours-step.current .parcours-dot {
+    background: #E9C26E;
+    border-color: #FFFFFF;
+}
+
+/* À droite : le texte de l'étape */
+.wizard-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    font-family: 'LowresPixel';
+    font-size: 20px;
+    line-height: 1.5;
+    color: #1E1E1E;
+}
+/* Page d'accueil de l'Assistant */
+.parcours-card.wizard-welcome h3 { font-size: 22px; margin-bottom: 18px; }
+.parcours-card.wizard-welcome p { margin: 0 0 14px; }
+.parcours-cards { flex: 1; }
+.parcours-card p { margin: 0; }
+.parcours-card .timeline-date {
+    margin-bottom: 6px;
+    font-family: 'Silkscreen';
+    font-size: 15px;
+    letter-spacing: 1px;
+    color: #091B63;
+}
+.parcours-card h3 {
+    margin: 0 0 4px;
+    font-family: 'Silkscreen';
+    font-size: 19px;
+    font-weight: normal;
+    line-height: 1.35;
+    letter-spacing: 1px;
+    color: #091B63;
+}
+.parcours-card .timeline-lieu {
+    margin-bottom: 12px;
+    color: #4A4F57;
+}
+.parcours-count {
+    margin: 0;
+    font-family: 'Silkscreen';
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: #4A4F57;
+}
+
+/* En bas : trait gravé puis < Précédent  Suivant >  Annuler */
+.wizard-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0 18px;
+    padding: 12px 0 14px;
+    border-top: 2px solid;
+    border-image: linear-gradient(#777E87 50%, #FFFFFF 50%) 1;
+}
+.wizard-buttons .btn98 {
+    min-width: 120px;
+    padding: 6px 12px;
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+.wizard-buttons .btn98:disabled { color: #8A8F96; cursor: default; }
+
+@media (max-width: 768px) {
+    .wizard-body { flex-direction: column; gap: 12px; padding: 10px; }
+    .wizard-side { flex: 0 0 auto; flex-direction: row; padding: 10px; }
+    .wizard-art { width: 48px; height: 48px; }
+    .parcours-step { font-size: 10px; padding: 4px; }
+    .wizard-buttons { margin: 0 10px; }
+    .wizard-buttons .btn98 { min-width: 0; flex: 1; font-size: 11px; padding: 6px 4px; }
+}
+
+/* ---------- Barre de la visionneuse : même style que la barre d'adresse ---------- */
+.viewer-bar {
+    gap: 10px;
+    min-height: 36px;
+    padding: 2px 0 4px;
+}
+.viewer-bar .btn98 {
+    height: 32px;
+    min-width: 40px;
+    padding: 0 10px;
+    font-size: 16px;
+}
+.viewer-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-family: 'Silkscreen';
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background-color: #D8D9DB;
+    border-left: 2px solid #777E87;
+    border-top: 2px solid #777E87;
+    border-right: 2px solid #EAEAEA;
+    border-bottom: 2px solid #EAEAEA;
+}
+.viewer-count {
+    font-family: 'Silkscreen';
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+.viewer-zoom { margin-left: 0; gap: 6px; }
+.viewer-zoom .btn98 { font-size: 16px; min-width: 40px; }
+.viewer-zoom .viewer-zoom-level { min-width: 76px; font-size: 14px; }
+
+/* Les barres fixes ne doivent jamais se faire écraser par un contenu trop grand :
+   c'est le contenu qui défile, pas la barre de titre qui rétrécit */
+.windows-bar,
+.explorer-toolbar,
+.notepad-menu,
+.viewer-bar,
+.wizard-buttons,
+.exe-note {
+    flex-shrink: 0;
 }

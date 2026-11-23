@@ -40,7 +40,7 @@ body {
     overflow: hidden;
 }
 
-/* Fond d'écran de nuit (classe ajoutée par windows98.js) */
+/* Fond d'écran de nuit (classe ajoutée par assets/js/shell/tray.js) */
 body.nuit {
     background-color: #2B2A5C;
     background-image: url("../images/nuit.webp");

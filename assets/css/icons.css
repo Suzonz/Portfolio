@@ -96,3 +96,8 @@
 .file:active {
     cursor: grabbing;
 }
+/* Images des icônes : pas de glisser-déposer ni de sélection par le navigateur */
+.icon img {
+    -webkit-user-drag: none;
+    user-select: none;
+}
