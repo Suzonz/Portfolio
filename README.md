@@ -1,0 +1,52 @@
+# Portfolio 98
+
+Le portfolio de Suzon Robin, développeuse web et mobile, présenté comme un bureau Windows 98 : on ouvre des dossiers, on double-clique sur des fichiers, on lance des programmes.
+
+## Ce qu'on y trouve
+
+- **Projets** : un dossier par projet (Proximity, La Hotte, Cat Invader, Chrono.exe). Chacun contient un `LISEZMOI.txt` avec la description et les captures, les liens GitHub et le site en ligne, et parfois le programme `.exe` à lancer.
+- **Technologies** : les langages et outils utilisés. Un double-clic ouvre leurs *Propriétés*, avec les projets où ils servent.
+- **Parcours.exe** : un assistant à la Windows 98 qui déroule le parcours étape par étape.
+- **CV**, **Contact**, **Poste de travail**, **Corbeille**… et quelques clins d'œil à trouver (clic droit > *Propriétés*).
+
+## Comme un vrai Windows 98
+
+- Fenêtres déplaçables, redimensionnables, réduites dans la barre des tâches, agrandies par un double-clic sur leur barre de titre.
+- Menu système : clic sur l'icône du titre, clic droit sur la barre de titre ou sur l'onglet, `Alt + Espace`. Un double-clic sur l'icône ferme la fenêtre, `Alt + F4` aussi.
+- Explorateur avec barre de menus, historique (◀ ▶), dossier parent, barre d'adresse modifiable (`C:\Mes Documents\Projets`, `parcours`, `poste de travail`…) et barre d'état.
+- Icônes du bureau déplaçables (positions retenues), sélection au lasso, `Ctrl + clic`, flèches du clavier et `Entrée`.
+- Boîtes de dialogue modales avec leurs sons, boîte *Arrêt de Windows*, thème jour / nuit.
+- Sur téléphone, les fenêtres s'ouvrent en plein écran et un simple appui suffit.
+
+## Technique
+
+HTML, CSS et JavaScript, sans framework ni étape de compilation. Les sons sont synthétisés avec la Web Audio API, les petites icônes sont dessinées en SVG pixel par pixel.
+
+```
+index.html
+assets/
+  css/                 styles (bureau, fenêtres, explorateur, mobile)
+  js/
+    data/config.js     tout le contenu : projets, technos, parcours, contact
+    core/utils.js      outils communs
+    render/            HTML des fenêtres et dessins pixel
+    desktop/           fenêtres, explorateur, icônes du bureau
+    apps/              visionneuse, Bloc-notes, Assistant, Technologies, Contact
+    shell/             sons, boîtes de dialogue, menus, menu Démarrer, barre des tâches
+    main.js            démarrage
+  images/  font/  cursor/
+```
+
+Pour changer le contenu, il suffit de modifier `assets/js/data/config.js`.
+
+## Lancer en local
+
+Le site est statique : n'importe quel petit serveur suffit, par exemple :
+
+```bash
+npx serve .
+```
+
+puis ouvrir l'adresse affichée.
+
+Le formulaire de contact ouvre la messagerie du visiteur. Pour un envoi direct, renseigner un identifiant [Formspree](https://formspree.io) dans `contact.formspreeId` (fichier `config.js`).
