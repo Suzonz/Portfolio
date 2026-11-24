@@ -8,6 +8,8 @@
         Portfolio.render.renderDesktop();
 
         Portfolio.tray.init();        // thème jour / nuit avant tout affichage
+        Portfolio.sound.init();
+        Portfolio.menubar.init();     // menus Fichier / Édition… (avant les modules qui y ajoutent leurs commandes)
         Portfolio.windows.init();     // fenêtres, onglets, déplacement
         Portfolio.explorer.init();    // dossiers, historique, adresse
         Portfolio.icons.init();       // icônes du bureau

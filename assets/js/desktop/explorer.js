@@ -1,14 +1,20 @@
 // ============================================================
-//  EXPLORATEUR (Projets, Technologies)
+//  EXPLORATEUR (Poste de travail, Projets, Technologies, Corbeille)
 //  - dossiers et sous-dossiers dans la même fenêtre (vues)
-//  - historique ◀ ▶ qui suit le passage d'une fenêtre à l'autre
+//  - historique ◀ ▶ et dossier parent, qui suivent le passage d'une
+//    fenêtre à l'autre (Poste de travail → Mes Documents → Projets…)
 //  - barre d'adresse modifiable
 //  - plusieurs fenêtres du même dossier (copies), comme sous Windows
-//  - sélection des éléments et panneau de gauche
+//  - sélection (clic, Ctrl + clic, Ctrl + A, flèches), panneau de gauche
+//    et barre d'état
 // ============================================================
 Portfolio.explorer = (() => {
-    const { plain, isTouch, closest } = Portfolio.utils;
+    const { plain, isTouch, closest, isArrow, nearestInDirection } = Portfolio.utils;
     const win = Portfolio.windows;
+
+    const ITEMS = '.folder-item, .techno-item';
+    const COMPUTER = 'poste de travail';      // adresses sans lecteur
+    const ROOTS = [COMPUTER, 'corbeille'];
 
     let container;
     const templates = new Map(); // type de fenêtre → fenêtre d'origine
@@ -19,6 +25,14 @@ Portfolio.explorer = (() => {
     const hasToolbar = file => !!file.querySelector('.explorer-toolbar');
     const homeView = file => (file.querySelector('.explorer-view') ? 'root' : null);
     const freshHistory = file => ({ stack: [{ kind: file.dataset.kind, view: homeView(file) }], index: 0 });
+
+    // Messages de Windows pour les éléments qui ne s'ouvrent pas (data-say)
+    const MESSAGES = {
+        'drive-a': { title: 'A:\\', icon: 'error', text: "A:\\ n'est pas accessible. Le périphérique n'est pas prêt.", retry: true },
+        'drive-d': { title: 'D:\\', icon: 'error', text: 'Insérez un disque dans le lecteur D:.', retry: true },
+        windows: { title: 'Windows', icon: 'warning',
+                   text: "Ce dossier contient les fichiers qui font marcher l'ordinateur (et la sieste du chat). Mieux vaut ne pas y toucher." }
+    };
 
     // ============================================================
     //  LOGOS DES DOSSIERS EN PIXEL ART
@@ -73,21 +87,59 @@ Portfolio.explorer = (() => {
     }
 
     // ============================================================
-    //  SÉLECTION
+    //  SÉLECTION ET BARRE D'ÉTAT
     // ============================================================
-    function clearSelection(scope) {
-        scope.querySelectorAll('.folder-item.selected, .techno-item.selected').forEach(el => el.classList.remove('selected'));
-        scope.querySelectorAll('.side-selection').forEach(p => { p.textContent = p.dataset.default; });
+    /** Partie visible d'une fenêtre : son dossier affiché (ou toute la fenêtre). */
+    const scopeOf = file => file.querySelector('.explorer-view:not([hidden])') || file;
+    const itemsOf = file => [...scopeOf(file).querySelectorAll(ITEMS)];
+
+    /** « 4 objet(s) » ou « 1 objet(s) sélectionné(s) », comme sous Windows 98. */
+    function updateStatus(file) {
+        const status = file?.querySelector('.status-count');
+        if (!status) return;
+        const items = itemsOf(file);
+        const selected = items.filter(i => i.classList.contains('selected')).length;
+        status.textContent = plain(selected ? `${selected} objet(s) sélectionné(s)` : `${items.length} objet(s)`);
     }
 
-    /** Sélectionne un élément ; le panneau de gauche décrit son type (comme Windows 98). */
-    function select(item) {
-        item.parentElement.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
-        item.classList.add('selected');
-        const info = item.closest('.explorer-body')?.querySelector('.side-selection');
-        if (info && item.dataset.type) {
-            info.textContent = `${item.querySelector('.item-label').textContent} : ${item.dataset.type}`;
+    /** Le panneau de gauche décrit la sélection (nom et type), comme Windows 98. */
+    function describeSelection(scope) {
+        const info = scope.querySelector('.side-selection');
+        if (!info) return;
+        const selected = [...scope.querySelectorAll(`${ITEMS.split(', ').map(s => `${s}.selected`).join(', ')}`)];
+        if (selected.length === 1 && selected[0].dataset.type) {
+            info.textContent = `${selected[0].querySelector('.item-label').textContent} : ${selected[0].dataset.type}`;
+        } else if (selected.length > 1) {
+            info.textContent = `${selected.length} objets sélectionnés.`;
+        } else {
+            info.textContent = info.dataset.default;
         }
+    }
+
+    function refreshSelectionInfo(file) {
+        describeSelection(scopeOf(file));
+        updateStatus(file);
+    }
+
+    function clearSelection(file) {
+        scopeOf(file).querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
+        refreshSelectionInfo(file);
+    }
+
+    /** Sélectionne un élément ; avec `add` (Ctrl + clic), l'ajoute ou le retire. */
+    function select(item, { add = false } = {}) {
+        const file = item.closest('.file');
+        if (add) item.classList.toggle('selected');
+        else {
+            item.parentElement.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
+            item.classList.add('selected');
+        }
+        refreshSelectionInfo(file);
+    }
+
+    function selectAll(file) {
+        itemsOf(file).forEach(i => i.classList.add('selected'));
+        refreshSelectionInfo(file);
     }
 
     // ============================================================
@@ -110,11 +162,19 @@ Portfolio.explorer = (() => {
         return copy;
     }
 
+    const currentAddress = file => {
+        const view = file.querySelector('.explorer-view:not([hidden])');
+        return view ? view.dataset.address : file.querySelector('.tb-address').defaultValue;
+    };
+
     function updateNavButtons(file) {
         const h = histories.get(file);
         if (!h) return;
-        file.querySelector('[data-action="back"]').disabled = h.index === 0;
-        file.querySelector('[data-action="forward"]').disabled = h.index === h.stack.length - 1;
+        // Boutons de la barre d'outils et du menu « Aller à »
+        const disable = (action, off) => file.querySelectorAll(`[data-action="${action}"]`).forEach(b => { b.disabled = off; });
+        disable('back', h.index === 0);
+        disable('forward', h.index === h.stack.length - 1);
+        disable('up', !parentRoute(file));
     }
 
     function showView(file, viewId) {
@@ -125,8 +185,8 @@ Portfolio.explorer = (() => {
             file.querySelector('.tb-address').value = plain(view.dataset.address);
             file.querySelector('.window-title').textContent = plain(view.dataset.title);
             win.setLabel(file, plain(view.dataset.title));
-            clearSelection(view); // on arrive dans un dossier : rien n'est sélectionné
         }
+        clearSelection(file); // on arrive dans un dossier : rien n'est sélectionné
         updateNavButtons(file);
     }
 
@@ -169,17 +229,37 @@ Portfolio.explorer = (() => {
         showEntry(file, h.stack[h.index], h);
     }
 
+    /** Va à un emplacement (dans cette fenêtre ou une autre) et l'ajoute à l'historique. */
+    function goTo(file, route) {
+        const h = histories.get(file);
+        pushHistory(h, { kind: route.kind, view: route.view });
+        return showEntry(file, h.stack[h.index], h);
+    }
+
     // ============================================================
-    //  BARRE D'ADRESSE
+    //  ADRESSES
     //  C:\Mes Documents\Projets\Cat Invader, …\Cat Invader\LISEZMOI.txt,
-    //  « parcours », un lien https://… : Entrée ou GO pour y aller.
+    //  « parcours », « Poste de travail », un lien https://…
     // ============================================================
     /** Clé de comparaison : sans accents ni majuscules, avec des \, chemin complet. */
     function addressKey(text) {
         let key = plain(text).toLowerCase().trim()
             .replace(/\//g, '\\').replace(/\s*\\\s*/g, '\\').replace(/\s+/g, ' ').replace(/\\+$/, '');
-        if (!/^[a-z]:/.test(key)) key = `c:\\mes documents\\${key.replace(/^\\/, '')}`;
+        if (!/^[a-z]:/.test(key) && !ROOTS.includes(key)) key = `c:\\mes documents\\${key.replace(/^\\/, '')}`;
         return key;
+    }
+
+    /** Dossier parent : C:\Mes Documents\Projets → C:\Mes Documents → C: → Poste de travail. */
+    function parentRoute(file) {
+        const key = addressKey(currentAddress(file));
+        if (ROOTS.includes(key)) return null;
+        const parent = /^[a-z]:$/.test(key) ? COMPUTER : key.slice(0, key.lastIndexOf('\\'));
+        return routes.get(parent) || null;
+    }
+
+    function goUp(file) {
+        const route = parentRoute(file);
+        if (route) goTo(file, route);
     }
 
     function buildRoutes() {
@@ -205,9 +285,7 @@ Portfolio.explorer = (() => {
     }
 
     function resetAddress(file) {
-        const input = file.querySelector('.tb-address');
-        const view = file.querySelector('.explorer-view:not([hidden])');
-        input.value = plain(view ? view.dataset.address : input.defaultValue);
+        file.querySelector('.tb-address').value = plain(currentAddress(file));
     }
 
     function goToAddress(file, text) {
@@ -221,16 +299,14 @@ Portfolio.explorer = (() => {
         }
         const route = routes.get(addressKey(raw));
         if (!route) {
-            Portfolio.dialogs.message('Adresse', `Impossible de trouver « ${raw} ». Vérifiez l'orthographe et réessayez.`);
-            return resetAddress(file);
+            resetAddress(file);
+            return Portfolio.dialogs.message('Adresse', `Impossible de trouver « ${raw} ». Vérifiez l'orthographe et réessayez.`, { icon: 'error' });
         }
         if (route.program) {
             resetAddress(file);
             return win.open(route.kind);
         }
-        const h = histories.get(file);
-        pushHistory(h, { kind: route.kind, view: route.view });
-        const shown = showEntry(file, h.stack[h.index], h);
+        const shown = goTo(file, route);
         if (route.item !== undefined) {
             const items = shown.querySelectorAll(`.explorer-view[data-view="${route.view}"] .folder-item`);
             if (items[route.item]) openItem(items[route.item]);
@@ -239,12 +315,25 @@ Portfolio.explorer = (() => {
 
     // ============================================================
     //  OUVRIR UN ÉLÉMENT
-    //  data-nav : sous-dossier ; data-href : lien ; data-open : fenêtre
+    //  data-nav : sous-dossier ; data-go : dossier d'une autre fenêtre ;
+    //  data-href : lien ; data-say : message ; data-open : fenêtre
     //  (+ data-shot : image précise de la visionneuse)
     // ============================================================
+    async function say(id) {
+        const m = MESSAGES[id];
+        const buttons = m.retry
+            ? [{ label: 'Réessayer', value: 'retry', isDefault: true }, { label: 'Annuler' }]
+            : [{ label: 'OK', value: 'ok' }];
+        // « Réessayer » : comme sous Windows, le lecteur est toujours vide…
+        while (await Portfolio.dialogs.box({ title: m.title, icon: m.icon, text: m.text, buttons }) === 'retry');
+    }
+
     function openItem(item) {
-        if (item.dataset.nav) return navigate(item.closest('.file'), item.dataset.nav);
+        const file = item.closest('.file');
+        if (item.dataset.nav) return navigate(file, item.dataset.nav);
+        if (item.dataset.go) return goTo(file, { kind: item.dataset.go, view: homeView(templates.get(item.dataset.go)) });
         if (item.dataset.href) return window.open(item.dataset.href, '_blank', 'noopener');
+        if (item.dataset.say) return say(item.dataset.say);
         if (item.dataset.shot !== undefined) {
             const viewer = win.get(item.dataset.open)?.querySelector('.viewer');
             if (viewer) Portfolio.viewer.show(viewer, Number(item.dataset.shot));
@@ -259,33 +348,66 @@ Portfolio.explorer = (() => {
     }
 
     // ============================================================
+    //  CLAVIER : Entrée, flèches, Ctrl + A, Retour arrière, Échap
+    // ============================================================
+    function onKeydown(e) {
+        const file = e.target.closest('.file');
+        if (!file || !histories.has(file)) return;
+        const item = e.target.closest(ITEMS);
+
+        if (item && isArrow(e.key)) {
+            e.preventDefault();
+            const next = nearestInDirection(item, itemsOf(file), e.key);
+            if (next) { next.focus(); select(next); }
+            return;
+        }
+        if (item?.matches('.folder-item') && e.key === 'Enter') return openItem(item);
+        if (e.ctrlKey && e.key.toLowerCase() === 'a' && !e.target.matches('input, textarea')) {
+            e.preventDefault();
+            return selectAll(file);
+        }
+        // Retour arrière = dossier précédent (comme dans l'explorateur)
+        if (e.key === 'Backspace' && !e.target.matches('input, textarea')) {
+            e.preventDefault();
+            return goHistory(file, -1);
+        }
+        if (e.key === 'Escape' && e.target.matches('.tb-address')) {
+            resetAddress(file);
+            e.target.blur();
+        }
+    }
+
+    // ============================================================
     //  INITIALISATION
     // ============================================================
     function init() {
         container = document.getElementById('windows-container');
 
+        document.querySelectorAll('.side-selection').forEach(p => { p.dataset.default = p.textContent; });
+        document.querySelectorAll('.tb-address').forEach(input => { input.defaultValue = input.value; });
         document.querySelectorAll('.file').forEach(file => {
             file.dataset.kind = file.dataset.file;
             templates.set(file.dataset.kind, file);
-            if (hasToolbar(file)) {
-                histories.set(file, freshHistory(file));
-                showView(file, homeView(file));
-            }
         });
-        document.querySelectorAll('.side-selection').forEach(p => { p.dataset.default = p.textContent; });
-        document.querySelectorAll('.tb-address').forEach(input => { input.defaultValue = input.value; });
-        document.querySelectorAll('[data-pixel-src]').forEach(pixelateLogo);
         buildRoutes();
+        templates.forEach(file => {
+            if (!hasToolbar(file)) return;
+            histories.set(file, freshHistory(file));
+            showView(file, homeView(file));
+        });
+        document.querySelectorAll('[data-pixel-src]').forEach(pixelateLogo);
 
-        // ◀ ▶ ↻
+        // ◀ ▶ ↑ ↻ (boutons et menu « Aller à »)
         container.addEventListener('click', e => {
-            const btn = e.target.closest('[data-action="back"], [data-action="forward"], [data-action="refresh"]');
+            const btn = e.target.closest('[data-action="back"], [data-action="forward"], [data-action="up"], [data-action="refresh"]');
             const file = btn?.closest('.file');
-            if (!file) return;
-            if (btn.dataset.action === 'back') goHistory(file, -1);
-            else if (btn.dataset.action === 'forward') goHistory(file, 1);
+            if (!file || !histories.has(file)) return;
+            const action = btn.dataset.action;
+            if (action === 'back') goHistory(file, -1);
+            else if (action === 'forward') goHistory(file, 1);
+            else if (action === 'up') goUp(file);
             else {
-                const body = file.querySelector('.explorer-view:not([hidden]) .explorer-body, :scope > .explorer-body');
+                const body = scopeOf(file).querySelector('.explorer-body');
                 if (!body) return;
                 body.style.visibility = 'hidden';
                 setTimeout(() => { body.style.visibility = ''; }, 120);
@@ -294,15 +416,15 @@ Portfolio.explorer = (() => {
 
         // Sélection, ouverture (double-clic, Entrée, ou simple tap sur écran tactile)
         container.addEventListener('click', e => {
-            const item = e.target.closest('.folder-item');
+            const item = e.target.closest(ITEMS);
             if (item) {
-                select(item);
-                if (isTouch()) openItem(item);
+                select(item, { add: e.ctrlKey });
+                if (isTouch() && item.matches('.folder-item')) openItem(item);
                 return;
             }
-            // Clic dans le vide d'une fenêtre : on désélectionne
+            // Clic dans le vide d'un dossier : on désélectionne
             const file = e.target.closest('.file');
-            if (file && !e.target.closest('.techno-item, button, a, input, textarea')) clearSelection(file);
+            if (file && histories.has(file) && e.target.closest('.explorer-main')) clearSelection(file);
         });
         container.addEventListener('dblclick', e => {
             const item = e.target.closest('.folder-item');
@@ -312,19 +434,7 @@ Portfolio.explorer = (() => {
             const shot = e.target.closest('.readme-shot'); // capture dans un LISEZMOI
             if (shot) openItem(shot);
         });
-        container.addEventListener('keydown', e => {
-            const item = e.target.closest('.folder-item');
-            if (item && e.key === 'Enter') openItem(item);
-            // Retour arrière = dossier précédent (comme dans l'explorateur)
-            if (e.key === 'Backspace' && !e.target.matches('input, textarea')) {
-                const file = e.target.closest('.file');
-                if (file && histories.has(file)) { e.preventDefault(); goHistory(file, -1); }
-            }
-            if (e.key === 'Escape' && e.target.matches('.tb-address')) {
-                resetAddress(e.target.closest('.file'));
-                e.target.blur();
-            }
-        });
+        container.addEventListener('keydown', onKeydown);
 
         // Barre d'adresse
         container.addEventListener('submit', e => {
@@ -350,10 +460,17 @@ Portfolio.explorer = (() => {
         container.addEventListener('window:close', e => {
             const file = e.target;
             if (!hasToolbar(file)) return;
-            resetAddress(file);
             histories.set(file, freshHistory(file));
             showView(file, homeView(file));
+            resetAddress(file);
         }, true);
+
+        // Menus des fenêtres
+        const { on } = Portfolio.menubar;
+        on('explorer-select-all', (item, file) => selectAll(file));
+        on('explorer-computer', (item, file) => goTo(file, routes.get(COMPUTER)));
+        on('about-system', () => Portfolio.dialogs.message('À propos de Portfolio 98',
+            'Portfolio 98, version Suzon. Construit en HTML, CSS et JavaScript, sans framework (et sans écran bleu).'));
     }
 
     return { init, openProject };

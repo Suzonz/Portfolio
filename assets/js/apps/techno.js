@@ -1,5 +1,5 @@
 // ============================================================
-//  TECHNOLOGIES : sélection et fenêtre « Propriétés »
+//  TECHNOLOGIES : fenêtre « Propriétés »
 //  (double-clic, Entrée, ou simple tap sur écran tactile)
 //  Les projets qui utilisent la techno sont retrouvés dans la config.
 // ============================================================
@@ -33,12 +33,10 @@ Portfolio.techno = (() => {
         // Écoute globale : marche aussi dans une 2e fenêtre Technologies
         const itemOf = e => closest(e.target, '.techno-grid .techno-item');
 
+        // (la sélection elle-même est gérée par desktop/explorer.js)
         document.addEventListener('click', e => {
             const item = itemOf(e);
-            if (!item) return;
-            item.parentElement.querySelectorAll('.techno-item.selected').forEach(i => i.classList.remove('selected'));
-            item.classList.add('selected');
-            if (isTouch()) showProperties(item.dataset.techno);
+            if (item && isTouch()) showProperties(item.dataset.techno);
         });
         document.addEventListener('dblclick', e => {
             const item = itemOf(e);

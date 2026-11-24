@@ -1,63 +1,30 @@
 // ============================================================
-//  BLOC-NOTES : menus Fichier / Édition / ?
-//  Un clic ouvre un menu ; survoler un autre titre l'ouvre à sa place
-//  (comme sous Windows) ; un clic ailleurs ou Échap les referme.
-//  « Fichier > Fermer » utilise data-action="close" (desktop/windows.js).
+//  BLOC-NOTES : commandes des menus Édition et ?
+//  (« Fichier > Fermer » est une action de fenêtre : desktop/windows.js ;
+//  l'ouverture des menus : shell/menubar.js)
 // ============================================================
 Portfolio.notepad = (() => {
-    const { closest } = Portfolio.utils;
+    const pageOf = file => file.querySelector('.notepad-page');
 
-    function closeMenus(except) {
-        document.querySelectorAll('.menu98.open').forEach(m => { if (m !== except) m.classList.remove('open'); });
-    }
-
-    function selectAll(page) {
+    function selectAll(file) {
         const range = document.createRange();
-        range.selectNodeContents(page);
+        range.selectNodeContents(pageOf(file));
         const selection = window.getSelection();
         selection.removeAllRanges();
         selection.addRange(range);
     }
 
-    function copy(page) {
-        const text = window.getSelection().toString() || page.innerText;
+    function copy(file) {
+        const text = window.getSelection().toString() || pageOf(file).innerText;
         navigator.clipboard?.writeText(text).catch(() => { /* copie refusée : rien à faire */ });
     }
 
-    function runCommand(item) {
-        const page = item.closest('.file').querySelector('.notepad-page');
-        switch (item.dataset.np) {
-            case 'select': return selectAll(page);
-            case 'copy': return copy(page);
-            case 'about':
-                return Portfolio.dialogs.message('À propos du Bloc-notes',
-                    "Bloc-notes pour Portfolio 98. Écrit avec beaucoup de thé et sous la haute surveillance d'un chat.");
-        }
-    }
-
     function init() {
-        document.addEventListener('click', e => {
-            const title = closest(e.target, '.menu98-title');
-            if (title) {
-                closeMenus(title.parentElement);
-                title.parentElement.classList.toggle('open');
-                return;
-            }
-            const item = closest(e.target, '.menu98-list button');
-            closeMenus();
-            if (item) runCommand(item);
-        });
-
-        document.addEventListener('mouseover', e => {
-            const title = closest(e.target, '.menu98-title');
-            const open = document.querySelector('.menu98.open');
-            if (title && open && open !== title.parentElement && open.parentElement === title.parentElement.parentElement) {
-                open.classList.remove('open');
-                title.parentElement.classList.add('open');
-            }
-        });
-
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus(); });
+        const { on } = Portfolio.menubar;
+        on('notepad-select', (item, file) => selectAll(file));
+        on('notepad-copy', (item, file) => copy(file));
+        on('notepad-about', () => Portfolio.dialogs.message('À propos du Bloc-notes',
+            "Bloc-notes pour Portfolio 98. Écrit avec beaucoup de thé et sous la haute surveillance d'un chat."));
     }
 
     return { init };

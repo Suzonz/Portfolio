@@ -1,6 +1,6 @@
 // ============================================================
 //  PETITS DESSINS EN PIXEL ART (SVG)
-//  Flèches des boutons, dossiers, raccourci Internet.
+//  Flèches des boutons, lecteurs, dossiers, raccourci Internet.
 // ============================================================
 Portfolio.assets = (() => {
     const { escapeHTML } = Portfolio.utils;
@@ -13,7 +13,38 @@ Portfolio.assets = (() => {
         back: pixelIcon('M9 3h1v10H9v-1H8v-1H7v-1H6V9H5V7h1V6h1V5h1V4h1z'),
         forward: pixelIcon('M6 3h1v1h1v1h1v1h1v1h1v2h-1v1H9v1H8v1H7v1H6z'),
         refresh: pixelIcon('M5 3h4v2H5zM4 4h1v1H4zM3 5h2v2H3zM2 7h2v3H2zM3 10h2v2H3zM5 12h5v2H5zM10 10h2v2h-2zM12 7h2v3h-2zM9 1h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1H9z'),
+        up: pixelIcon('M7 3h2v1h1v1h1v1h1v1h1v2h-3v4H6V9H3V7h1V6h1V5h1V4h1z'),
         go: pixelIcon('M1 7h9V4h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1V9H1z')
+    };
+
+    /** Lecteurs du Poste de travail : disquette (A:), disque dur (C:), CD-ROM (D:). */
+    const DRIVES = {
+        a: `
+<svg class="file-icon" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="#3E4B4D" d="M3 3h16l2 2v16H3z"/>
+    <path fill="#5A6E8C" d="M4 4h14l2 2v14H4z"/>
+    <path fill="#3E4B4D" d="M7 4h9v6H7z"/>
+    <path fill="#C9CACD" d="M8 4h7v5H8z"/>
+    <path fill="#3E4B4D" d="M12 5h2v3h-2z"/>
+    <path fill="#FFFFFF" d="M6 13h12v7H6z"/>
+    <path fill="#8A8F96" d="M7 15h10v1H7zM7 17h8v1H7z"/>
+</svg>`,
+        c: `
+<svg class="file-icon" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="#3E4B4D" d="M1 8h22v10H1z"/>
+    <path fill="#D9DADC" d="M2 9h20v8H2z"/>
+    <path fill="#A9ABAE" d="M2 15h20v2H2z"/>
+    <path fill="#3E4B4D" d="M4 11h9v2H4z"/>
+    <path fill="#5FBF5F" d="M18 12h2v1h-2z"/>
+</svg>`,
+        d: `
+<svg class="file-icon" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
+    <path fill="#3E4B4D" d="M1 8h22v10H1z"/>
+    <path fill="#D9DADC" d="M2 9h20v8H2z"/>
+    <path fill="#3E4B4D" d="M4 12h12v2H4z"/>
+    <path fill="#A9ABAE" d="M5 13h10v1H5z"/>
+    <path fill="#3E4B4D" d="M18 12h2v2h-2z"/>
+</svg>`
     };
 
     /** Dossier fermé. */
@@ -51,5 +82,5 @@ Portfolio.assets = (() => {
     <path fill="#3E4B4D" d="M5 17h2v2H5zM3 19h2v2H3zM4 18h2v2H4z"/>
 </svg>`;
 
-    return { PX, FOLDER, openFolder, LINK };
+    return { PX, DRIVES, FOLDER, openFolder, LINK };
 })();

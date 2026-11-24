@@ -6,7 +6,7 @@
 // ============================================================
 Portfolio.render = (() => {
     const { escapeHTML, pixel } = Portfolio.utils;
-    const { PX, FOLDER, openFolder, LINK } = Portfolio.assets;
+    const { PX, DRIVES, FOLDER, openFolder, LINK } = Portfolio.assets;
     const config = portfolioConfig;
 
     const IMAGES = './assets/images/';
@@ -23,6 +23,7 @@ Portfolio.render = (() => {
             <div class="tb-nav">
                 <button type="button" class="tb-btn" data-action="back" title="Précédent">${PX.back}</button>
                 <button type="button" class="tb-btn" data-action="forward" title="Suivant" disabled>${PX.forward}</button>
+                <button type="button" class="tb-btn" data-action="up" title="Dossier parent">${PX.up}</button>
                 <button type="button" class="tb-btn" data-action="refresh" title="Actualiser">${PX.refresh}</button>
             </div>
             <input class="tb-address" type="text" name="address" value="${pixel(address)}"
@@ -30,6 +31,50 @@ Portfolio.render = (() => {
             <button type="submit" class="tb-go" title="Aller à cette adresse">${PX.go}<span>GO</span></button>
         </form>`;
     }
+
+    // ---------- Barre de menus et barre d'état ----------
+    /**
+     * menus : [{ title, items: [{ label, action | cmd } | 'sep'] }]
+     * action : action de fenêtre (close, back, refresh…) ; cmd : commande
+     * enregistrée par un module (voir shell/menubar.js).
+     */
+    function menuBar(menus) {
+        const entry = it => it === 'sep'
+            ? '<hr class="menu98-sep">'
+            : `<button type="button" role="menuitem" ${it.action ? `data-action="${it.action}"` : `data-cmd="${it.cmd}"`}>${pixel(it.label)}</button>`;
+        return `
+        <div class="menubar98" role="menubar">
+            ${menus.map(m => `
+            <div class="menu98">
+                <button type="button" class="menu98-title">${pixel(m.title)}</button>
+                <div class="menu98-list" role="menu">${m.items.map(entry).join('')}</div>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    const EXPLORER_MENU = menuBar([
+        { title: 'Fichier', items: [{ label: 'Fermer', action: 'close' }] },
+        { title: 'Édition', items: [{ label: 'Tout sélectionner', cmd: 'explorer-select-all' }] },
+        { title: 'Affichage', items: [{ label: 'Actualiser', action: 'refresh' }] },
+        { title: 'Aller à', items: [
+            { label: 'Précédent', action: 'back' },
+            { label: 'Suivant', action: 'forward' },
+            { label: 'Dossier parent', action: 'up' },
+            'sep',
+            { label: 'Poste de travail', cmd: 'explorer-computer' }
+        ] },
+        { title: '?', items: [{ label: 'À propos de Portfolio 98', cmd: 'about-system' }] }
+    ]);
+
+    /** Barre d'état : nombre d'objets (rempli par desktop/explorer.js) et emplacement. */
+    const STATUS_BAR = `
+        <div class="statusbar98">
+            <span class="status-count"></span>
+            <span class="status-zone"><img src="${IMAGES}icone-poste.svg" alt="">${pixel('Poste de travail')}</span>
+        </div>`;
+
+    /** Fenêtre d'explorateur complète : menus, barre d'outils, vues, barre d'état. */
+    const explorerWindow = (address, views) => EXPLORER_MENU + toolbar(address) + views + STATUS_BAR;
 
     /** Un élément de dossier (dossier, fichier ou techno) : icône + nom. */
     function item({ className, attrs = '', icon, label }) {
@@ -84,7 +129,6 @@ Portfolio.render = (() => {
             side: `
                 ${p.icon ? `<img class="side-logo" src="${IMAGES}${escapeHTML(p.icon)}" alt="">` : ''}
                 <p class="side-title">${pixel(p.name)}</p>
-                <p class="side-text">${files.length} élément(s)</p>
                 <p class="side-text side-selection">Double-clique sur un fichier pour l'ouvrir.</p>`,
             main: { className: 'folder-grid file-grid', html: items }
         });
@@ -103,11 +147,10 @@ Portfolio.render = (() => {
             address: 'C:\\Mes Documents\\Projets',
             side: `
                 <p class="side-title">Projets</p>
-                <p class="side-text">${config.projects.length} élément(s)</p>
                 <p class="side-text side-selection">Double-clique sur un dossier pour l'ouvrir.</p>`,
             main: { className: 'folder-grid', html: folders }
         });
-        return toolbar('C:\\Mes Documents\\Projets') + root + config.projects.map(projectView).join('');
+        return explorerWindow('C:\\Mes Documents\\Projets', root + config.projects.map(projectView).join(''));
     }
 
     // ---------- TECHNOLOGIES ----------
@@ -123,38 +166,91 @@ Portfolio.render = (() => {
             icon: technoImg(t),
             label: t.label
         })).join('');
-        return `
-            ${toolbar('C:\\Mes Documents\\Technologies')}
+        return explorerWindow('C:\\Mes Documents\\Technologies', `
             <div class="explorer-body">
                 <aside class="explorer-side">${side}</aside>
                 <div class="explorer-main techno-grid">${grid}</div>
-            </div>`;
+            </div>`);
+    }
+
+    // ---------- POSTE DE TRAVAIL (lecteurs → C:\ → Mes Documents) ----------
+    // data-go : dossier d'une autre fenêtre, ouvert à la place (avec l'historique) ;
+    // data-say : message de Windows (lecteur vide…), voir desktop/explorer.js
+    const MY_DOCUMENTS = [
+        { name: 'Projets', type: 'Dossier de fichiers', attrs: 'data-go="projects"' },
+        { name: 'Technologies', type: 'Dossier de fichiers', attrs: 'data-go="techno"' },
+        { name: 'Parcours.exe', type: 'Application', attrs: 'data-open="parcours"', image: 'icone-parcours.svg' },
+        { name: 'CV.jpg', type: 'Image JPEG', attrs: 'data-open="cv"', image: 'icone-cv.png' },
+        { name: 'Contact', type: 'Raccourci vers la messagerie', attrs: 'data-open="contact"', image: 'icone-contact.png' }
+    ];
+
+    const fileIcon = image => `<img class="file-icon" src="${IMAGES}${image}" alt="">`;
+
+    function folderView({ view, title, address, hidden, hint, entries }) {
+        return explorerView({
+            view, title, address, hidden,
+            side: `
+                <p class="side-title">${pixel(title)}</p>
+                <p class="side-text side-selection">${escapeHTML(hint)}</p>`,
+            main: {
+                className: 'folder-grid file-grid',
+                html: entries.map(e => item({
+                    className: 'folder-item file-item',
+                    attrs: `data-type="${escapeHTML(e.type)}" ${e.attrs}`,
+                    icon: e.icon || (e.image ? fileIcon(e.image) : FOLDER),
+                    label: e.name
+                })).join('')
+            }
+        });
+    }
+
+    function computer() {
+        const views = [
+            folderView({
+                view: 'root', title: 'Poste de travail', address: 'Poste de travail',
+                hint: "Double-clique sur un lecteur pour l'ouvrir.",
+                entries: [
+                    { name: 'Disquette 3,5 (A:)', type: 'Lecteur de disquettes', attrs: 'data-say="drive-a"', icon: DRIVES.a },
+                    { name: 'Disque local (C:)', type: 'Disque local', attrs: 'data-nav="c"', icon: DRIVES.c },
+                    { name: 'CD-ROM (D:)', type: 'Lecteur de CD-ROM', attrs: 'data-say="drive-d"', icon: DRIVES.d }
+                ]
+            }),
+            folderView({
+                view: 'c', title: 'Disque local (C:)', address: 'C:\\', hidden: true,
+                hint: "Double-clique sur un dossier pour l'ouvrir.",
+                entries: [
+                    { name: 'Mes Documents', type: 'Dossier de fichiers', attrs: 'data-nav="docs"' },
+                    { name: 'Windows', type: 'Dossier système', attrs: 'data-say="windows"' }
+                ]
+            }),
+            folderView({
+                view: 'docs', title: 'Mes Documents', address: 'C:\\Mes Documents', hidden: true,
+                hint: "Double-clique sur un élément pour l'ouvrir.",
+                entries: MY_DOCUMENTS
+            })
+        ];
+        return explorerWindow('Poste de travail', views.join(''));
+    }
+
+    // ---------- CORBEILLE (vide : tout a déjà été recyclé) ----------
+    function recycleBin() {
+        return explorerWindow('Corbeille', folderView({
+            view: 'root', title: 'Corbeille', address: 'Corbeille',
+            hint: 'La Corbeille est vide.',
+            entries: []
+        }));
     }
 
     // ---------- BLOC-NOTES ----------
     // Menus : seulement des actions qui marchent vraiment (voir apps/notepad.js)
-    const NOTEPAD_MENU = `
-        <div class="notepad-menu" role="menubar">
-            <div class="menu98">
-                <button type="button" class="menu98-title">Fichier</button>
-                <div class="menu98-list" role="menu">
-                    <button type="button" role="menuitem" data-action="close">Fermer</button>
-                </div>
-            </div>
-            <div class="menu98">
-                <button type="button" class="menu98-title">Édition</button>
-                <div class="menu98-list" role="menu">
-                    <button type="button" role="menuitem" data-np="select">Tout sélectionner</button>
-                    <button type="button" role="menuitem" data-np="copy">Copier</button>
-                </div>
-            </div>
-            <div class="menu98">
-                <button type="button" class="menu98-title">?</button>
-                <div class="menu98-list" role="menu">
-                    <button type="button" role="menuitem" data-np="about">À propos du Bloc-notes</button>
-                </div>
-            </div>
-        </div>`;
+    const NOTEPAD_MENU = menuBar([
+        { title: 'Fichier', items: [{ label: 'Fermer', action: 'close' }] },
+        { title: 'Édition', items: [
+            { label: 'Tout sélectionner', cmd: 'notepad-select' },
+            { label: 'Copier', cmd: 'notepad-copy' }
+        ] },
+        { title: '?', items: [{ label: 'À propos du Bloc-notes', cmd: 'notepad-about' }] }
+    ]);
 
     const notepad = inner => `${NOTEPAD_MENU}
         <div class="notepad-page" tabindex="0">${inner}</div>`;
@@ -296,6 +392,8 @@ Portfolio.render = (() => {
         const langues = ['LANGUES', '=======', '', ...config.langues.map(l => `- ${l}`)].join('\n');
 
         const list = [
+            { id: 'poste', label: 'Poste de travail', title: 'Poste de travail', size: 'explorer', icon: 'icone-poste.svg', content: computer() },
+            { id: 'corbeille', label: 'Corbeille', title: 'Corbeille', size: 'explorer', icon: 'icone-corbeille.svg', content: recycleBin() },
             { id: 'projects', label: 'Projets', title: 'Projets', size: 'explorer', icon: 'icone-projet.png', content: projects() },
             { id: 'techno', label: 'Technologies', title: 'Technologies', size: 'explorer', icon: 'icone-techno.png', content: technologies() },
             { id: 'parcours', label: 'Assistant Parcours', title: 'Assistant Parcours', size: 'wizard', icon: 'icone-parcours.svg',
@@ -363,6 +461,7 @@ Portfolio.render = (() => {
     function renderDesktop() {
         document.getElementById('icons-left-container').innerHTML = config.iconsLeft.map(iconHTML).join('');
         document.getElementById('icons-right-container').innerHTML = config.iconsRight.map(iconHTML).join('');
+        document.getElementById('icons-corner-container').innerHTML = config.iconsCorner.map(iconHTML).join('');
         document.getElementById('windows-container').innerHTML = windowList().map(windowHTML).join('');
     }
 

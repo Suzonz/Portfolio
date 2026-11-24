@@ -59,7 +59,7 @@
     border-right: 2px solid #777E87;
     border-bottom: 2px solid #777E87;
     text-decoration: none;
-    cursor: pointer;
+    cursor: inherit;
 }
 
 .tb-btn {
@@ -71,7 +71,7 @@
 
 .tb-btn:disabled {
     color: #8A8F96;
-    cursor: default;
+    cursor: inherit;
 }
 
 .tb-btn:not(:disabled):active,
@@ -207,7 +207,7 @@
     line-height: 1.2;
     padding: 14px 6px;
     border: 2px solid transparent;
-    cursor: pointer;
+    cursor: inherit;
     user-select: none;
     font-family: 'Silkscreen';
     font-size: 18px;
@@ -515,7 +515,7 @@ body.dragging iframe {
     width: min(720px, 90vw);
     height: min(600px, calc(100vh - 90px));
 }
-.notepad-menu {
+.menubar98 {
     display: flex;
     gap: 18px;
     margin: -6px 10px 0;
@@ -594,7 +594,7 @@ body.dragging iframe {
 }
 .explorer-view[hidden] { display: none; }
 .explorer-view > .explorer-body { flex: 1 1 auto; min-height: 0; }
-.tb-btn:disabled { opacity: 0.45; cursor: default; }
+.tb-btn:disabled { opacity: 0.45; cursor: inherit; }
 
 /* ---------- Captures dans le LISEZMOI ---------- */
 .readme-shots {
@@ -625,7 +625,7 @@ body.dragging iframe {
 .techno-item {
     padding: 8px 4px;
     border: 2px solid transparent;
-    cursor: pointer;
+    cursor: inherit;
     user-select: none;
 }
 
@@ -791,7 +791,7 @@ body.dragging iframe {
 }
 
 /* ---------- Menus du Bloc-notes (Fichier, Édition, ?) ---------- */
-.notepad-menu { gap: 0; position: relative; z-index: 2; }
+.menubar98 { gap: 0; position: relative; z-index: 2; }
 .menu98 { position: relative; }
 .menu98-title {
     padding: 2px 10px;
@@ -799,7 +799,7 @@ body.dragging iframe {
     background: none;
     font: inherit;
     color: inherit;
-    cursor: default;
+    cursor: inherit;
 }
 .menu98-title:hover,
 .menu98.open .menu98-title {
@@ -830,7 +830,7 @@ body.dragging iframe {
     font: inherit;
     color: #1E1E1E;
     text-align: left;
-    cursor: default;
+    cursor: inherit;
     white-space: nowrap;
 }
 .menu98-list button:hover,
@@ -960,7 +960,7 @@ body.dragging iframe {
     letter-spacing: 1px;
     color: #C9D3F5;
     text-align: left;
-    cursor: pointer;
+    cursor: inherit;
 }
 .parcours-dot {
     flex-shrink: 0;
@@ -1042,7 +1042,7 @@ body.dragging iframe {
     font-size: 14px;
     letter-spacing: 1px;
 }
-.wizard-buttons .btn98:disabled { color: #8A8F96; cursor: default; }
+.wizard-buttons .btn98:disabled { color: #8A8F96; cursor: inherit; }
 
 @media (max-width: 768px) {
     .wizard-body { flex-direction: column; gap: 12px; padding: 10px; }
@@ -1099,7 +1099,7 @@ body.dragging iframe {
    c'est le contenu qui défile, pas la barre de titre qui rétrécit */
 .windows-bar,
 .explorer-toolbar,
-.notepad-menu,
+.menubar98,
 .viewer-bar,
 .wizard-buttons,
 .exe-note {

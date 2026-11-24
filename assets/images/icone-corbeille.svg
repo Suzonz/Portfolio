@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 25 25" width="50" height="50" shape-rendering="crispEdges">
+  <!-- poignée et couvercle -->
+  <path fill="#3E4B4D" d="M9 1h7v3h-1V2h-5v2H9z"/>
+  <rect x="3" y="4" width="19" height="3" fill="#3E4B4D"/>
+  <rect x="4" y="5" width="17" height="1" fill="#D9DADC"/>
+  <!-- seau -->
+  <path fill="#3E4B4D" d="M4 7h17v1h-1v15H5V8H4z"/>
+  <rect x="6" y="8" width="13" height="14" fill="#C9CACD"/>
+  <rect x="8" y="9" width="1" height="11" fill="#8A8F96"/>
+  <rect x="12" y="9" width="1" height="11" fill="#8A8F96"/>
+  <rect x="16" y="9" width="1" height="11" fill="#8A8F96"/>
+  <rect x="6" y="8" width="1" height="14" fill="#E9EAEC"/>
+</svg>

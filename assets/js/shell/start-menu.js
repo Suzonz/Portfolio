@@ -1,5 +1,5 @@
 // ============================================================
-//  MENU DÉMARRER (+ écran « Quitter »)
+//  MENU DÉMARRER (+ boîte « Arrêt de Windows » et écran d'arrêt)
 //  Comme sous Windows 98 : pendant que le menu est ouvert, plus aucune
 //  fenêtre n'est active ; n'importe quel clic ailleurs le ferme.
 // ============================================================
@@ -20,16 +20,50 @@ Portfolio.startMenu = (() => {
         document.body.classList.remove('start-open');
     }
 
-    function showShutdown() {
+    // ---------- Quitter ----------
+    function showScreen(html, { onClick } = {}) {
         if (!shutdownScreen) {
             shutdownScreen = document.createElement('div');
-            shutdownScreen.className = 'shutdown-screen';
-            shutdownScreen.innerHTML = `<div>${pixel('Vous pouvez maintenant éteindre')}<br>${pixel('votre ordinateur en toute sécurité.')}
-                <br><br><small>(clique pour revenir)</small></div>`;
-            shutdownScreen.addEventListener('click', () => shutdownScreen.classList.add('hidden'));
+            shutdownScreen.className = 'shutdown-screen hidden';
             document.body.appendChild(shutdownScreen);
         }
+        shutdownScreen.innerHTML = `<div>${html}</div>`;
+        shutdownScreen.onclick = onClick || null;
         shutdownScreen.classList.remove('hidden');
+    }
+
+    function shutdown() {
+        Portfolio.sound.play('shutdown');
+        showScreen(pixel("Patientez pendant l'arrêt de votre ordinateur..."));
+        setTimeout(() => showScreen(
+            `${pixel('Vous pouvez maintenant éteindre')}<br>${pixel('votre ordinateur en toute sécurité.')}<br><br><small>(clique pour revenir)</small>`,
+            { onClick: () => shutdownScreen.classList.add('hidden') }
+        ), 1800);
+    }
+
+    function restart() {
+        Portfolio.sound.play('shutdown');
+        showScreen(pixel('Redémarrage en cours...'));
+        setTimeout(() => window.location.reload(), 1500);
+    }
+
+    /** La boîte « Arrêt de Windows » : que voulez-vous faire ? */
+    async function askShutdown() {
+        let choice = 'shutdown';
+        const option = (value, label, checked) => `
+            <label class="radio98"><input type="radio" name="shutdown-choice" value="${value}" ${checked ? 'checked' : ''}>${escapeHTML(label)}</label>`;
+        const answer = await Portfolio.dialogs.box({
+            title: 'Arrêt de Windows',
+            icon: 'question',
+            html: `<p>Que voulez-vous faire ?</p>
+                ${option('shutdown', "Arrêter l'ordinateur", true)}
+                ${option('restart', "Redémarrer l'ordinateur")}`,
+            buttons: [{ label: 'OK', value: 'ok', isDefault: true }, { label: 'Annuler' }],
+            onClick: e => { if (e.target.name === 'shutdown-choice') choice = e.target.value; }
+        });
+        if (answer !== 'ok') return;
+        if (choice === 'restart') restart();
+        else shutdown();
     }
 
     function build() {
@@ -53,7 +87,7 @@ Portfolio.startMenu = (() => {
                 <div class="start-menu-spacer"></div>
                 <div class="start-menu-sep"></div>
                 <button type="button" class="start-menu-item" data-quit>
-                    <span class="quit-icon" aria-hidden="true"></span><span>Quitter</span>
+                    <span class="quit-icon" aria-hidden="true"></span><span>${pixel('Arrêter...')}</span>
                 </button>
             </div>`;
         document.body.appendChild(menu);
@@ -71,7 +105,7 @@ Portfolio.startMenu = (() => {
             const item = e.target.closest('.start-menu-item');
             if (!item) return;
             close();
-            if (item.hasAttribute('data-quit')) showShutdown();
+            if (item.hasAttribute('data-quit')) askShutdown();
             else Portfolio.windows.open(item.dataset.open);
         });
 

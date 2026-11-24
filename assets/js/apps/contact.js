@@ -41,7 +41,7 @@ Portfolio.contact = (() => {
                 message: form.querySelector('#message').value.trim()
             };
             if (!data.name || !data.message || !EMAIL_PATTERN.test(data.email)) {
-                return showMessage('Contact', 'Merci de remplir ton nom, une adresse e-mail valide et ton message.');
+                return showMessage('Contact', 'Merci de remplir ton nom, une adresse e-mail valide et ton message.', { icon: 'warning' });
             }
 
             const { formspreeId, email } = portfolioConfig.contact;
@@ -54,7 +54,7 @@ Portfolio.contact = (() => {
                     Portfolio.windows.close(contactWindow);
                     showMessage('Message envoyé', 'Merci ! Ton message a bien été envoyé, je te réponds vite.');
                 } catch {
-                    showMessage('Erreur', "Le message n'a pas pu être envoyé. Réessaie dans un instant.");
+                    showMessage('Erreur', "Le message n'a pas pu être envoyé. Réessaie dans un instant.", { icon: 'error' });
                 } finally {
                     sendBtn.disabled = false;
                     sendBtn.textContent = 'Envoyer';

@@ -1,7 +1,7 @@
 // ============================================================
 //  ZONE DE NOTIFICATION ET FOND D'ÉCRAN
-//  Horloge, bouton du son, thème jour / nuit (selon l'heure, ou le
-//  choix du visiteur retenu dans le navigateur).
+//  Horloge et thème jour / nuit (selon l'heure, ou le choix du
+//  visiteur retenu dans le navigateur). Le bouton du son : shell/sound.js
 // ============================================================
 Portfolio.tray = (() => {
     const { storage } = Portfolio.utils;
@@ -32,19 +32,9 @@ Portfolio.tray = (() => {
         setInterval(tick, 10_000);
     }
 
-    function initSound() {
-        const button = document.querySelector('.tray-sound');
-        button.addEventListener('click', () => {
-            const muted = button.classList.toggle('muted');
-            button.setAttribute('aria-pressed', String(muted));
-            button.title = muted ? 'Son coupé' : 'Son activé';
-        });
-    }
-
     function init() {
         applyTheme(storage.get(THEME_KEY) || themeForNow());
         startClock();
-        initSound();
     }
 
     return { init, isNight, toggleTheme };

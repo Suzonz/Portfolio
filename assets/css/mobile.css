@@ -18,7 +18,8 @@
     }
 
     .icons-left,
-    .icons-right {
+    .icons-right,
+    .icons-corner {
         display: contents;
     }
 
@@ -185,4 +186,8 @@
     .resize-handle {
         display: none;
     }
+
+    /* Menus et barre d'état plus serrés */
+    .menu98-title { padding: 2px 6px; }
+    .status-zone { flex: 0 0 auto; }
 }

@@ -186,9 +186,14 @@ const portfolioConfig = {
         { id: 'contact', label: 'Contact', image: 'icone-contact.png' }
     ],
     iconsRight: [
+        { id: 'poste', label: 'Poste de travail', image: 'icone-poste.svg' },
         { id: 'hello_world', label: 'Hello_world', image: 'icone-txt.png' },
         { id: 'langues', label: 'Langues', image: 'icone-txt.png' },
         { id: 'profil-pic', label: 'Profil-pic', image: 'icone-img.png' }
+    ],
+    // Icône posée en bas à droite du bureau
+    iconsCorner: [
+        { id: 'corbeille', label: 'Corbeille', image: 'icone-corbeille.svg' }
     ],
 
     // Entrées du menu Démarrer (dans l'ordre)

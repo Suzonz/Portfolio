@@ -92,7 +92,7 @@ main {
     border-bottom: 3px solid #4F5863;
     border-right: 3px solid #4F5863;
     padding: 5px 10px;
-    cursor: pointer;
+    cursor: inherit;
     font-family: 'Pixeled';
     font-size: 10px;
     color: #000;
@@ -145,7 +145,7 @@ p.selected {
 }
 
 button {
-    cursor: pointer;
+    cursor: inherit;
 }
 
 .bar-buttons button {
@@ -205,7 +205,7 @@ button {
     border-bottom: 3px solid #4F5863;
     border-right: 3px solid #4F5863;
     padding: 2px 10px;
-    cursor: pointer;
+    cursor: inherit;
     font-family: 'Pixeled';
     font-size: 10px;
     color: #000;

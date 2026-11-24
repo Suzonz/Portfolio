@@ -1,7 +1,8 @@
 // ============================================================
 //  GESTIONNAIRE DE FENÊTRES
 //  Ouvrir, fermer, réduire, agrandir, mettre au premier plan,
-//  déplacer, redimensionner ; onglets de la barre des tâches.
+//  déplacer, redimensionner ; onglets de la barre des tâches ;
+//  menu système (Restaurer, Réduire, Agrandir, Fermer).
 //
 //  Événements émis :
 //   - "window:opened" sur document (detail = la fenêtre)
@@ -52,6 +53,33 @@ Portfolio.windows = (() => {
     function toggleMaximize(file) {
         setFullscreen(file, !file.classList.contains('fullscreen'));
         bringToFront(file);
+    }
+
+    // ---------- Menu système ----------
+    // Icône du titre (clic), clic droit sur la barre de titre ou sur l'onglet,
+    // Alt + Espace. Double-clic sur l'icône du titre : ferme, comme sous Windows 98.
+    function show(file, { fullscreen } = {}) {
+        file.classList.remove('hidden');
+        if (fullscreen !== undefined) setFullscreen(file, fullscreen);
+        bringToFront(file);
+    }
+
+    function systemMenu(file, x, y) {
+        const visible = isOpen(file);
+        const full = file.classList.contains('fullscreen');
+        const locked = isSmallScreen(); // sur téléphone, toujours plein écran
+        Portfolio.contextMenu.show([
+            { label: 'Restaurer', disabled: visible && (!full || locked), action: () => show(file, visible ? { fullscreen: false } : {}) },
+            { label: 'Réduire', disabled: !visible, action: () => minimize(file) },
+            { label: 'Agrandir', disabled: (visible && full) || locked, action: () => show(file, { fullscreen: true }) },
+            { separator: true },
+            { label: 'Fermer', hint: 'Alt+F4', isDefault: true, action: () => close(file) }
+        ], x, y);
+    }
+
+    function systemMenuAtIcon(file) {
+        const r = file.querySelector(':scope > .windows-bar .title-icon').getBoundingClientRect();
+        systemMenu(file, r.left, r.bottom);
     }
 
     // ---------- Onglets de la barre des tâches ----------
@@ -250,10 +278,31 @@ Portfolio.windows = (() => {
             else if (btn.dataset.action === 'maximize') toggleMaximize(file);
         });
 
-        // Double-clic sur la barre de titre = agrandir / restaurer
+        // Double-clic sur la barre de titre = agrandir / restaurer ;
+        // sur l'icône du titre = fermer
         container.addEventListener('dblclick', e => {
             const bar = e.target.closest('.windows-bar');
-            if (bar && !e.target.closest('.bar-buttons')) toggleMaximize(bar.closest('.file'));
+            if (!bar || e.target.closest('.bar-buttons')) return;
+            if (e.target.closest('.title-icon')) {
+                Portfolio.contextMenu.hide();
+                return close(bar.closest('.file'));
+            }
+            toggleMaximize(bar.closest('.file'));
+        });
+
+        // Menu système
+        container.addEventListener('contextmenu', e => {
+            const bar = e.target.closest('.windows-bar');
+            if (!bar || e.target.closest('.bar-buttons')) return;
+            e.preventDefault();
+            systemMenu(bar.closest('.file'), e.clientX, e.clientY);
+        });
+        tabsBar.addEventListener('contextmenu', e => {
+            const tab = e.target.closest('.minimized-tab');
+            const file = tab && get(tab.dataset.file);
+            if (!file) return;
+            e.preventDefault();
+            systemMenu(file, e.clientX, e.clientY);
         });
 
         // Appuyer dans une fenêtre la met devant ; sur sa barre, on la déplace ;
@@ -263,6 +312,10 @@ Portfolio.windows = (() => {
             if (!file) return;
             bringToFront(file);
             if (e.button !== 0) return;
+            if (e.target.closest('.windows-bar .title-icon')) {
+                e.preventDefault();
+                return systemMenuAtIcon(file);
+            }
             const handle = e.target.closest('.resize-handle');
             if (handle) return startResize(e, file, handle.dataset.dir);
             const bar = e.target.closest('.windows-bar');
@@ -291,11 +344,14 @@ Portfolio.windows = (() => {
             if (closest(e.target, '.icon, .file, .taskbar, .start-menu')) e.preventDefault();
         });
 
-        // Alt + F4 : ferme la fenêtre active
+        // Alt + F4 : ferme la fenêtre active ; Alt + Espace : son menu système
         document.addEventListener('keydown', e => {
-            if (!e.altKey || e.key !== 'F4') return;
+            if (!e.altKey || (e.key !== 'F4' && e.code !== 'Space')) return;
             const active = document.querySelector('.file.active:not(.hidden)');
-            if (active) { e.preventDefault(); close(active); }
+            if (!active) return;
+            e.preventDefault();
+            if (e.key === 'F4') close(active);
+            else systemMenuAtIcon(active);
         });
 
         let resizeTimer;

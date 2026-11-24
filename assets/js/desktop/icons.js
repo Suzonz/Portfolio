@@ -1,10 +1,10 @@
 // ============================================================
 //  ICÔNES DU BUREAU
-//  Sélection (clic, Ctrl + clic, lasso), ouverture, déplacement libre
+//  Sélection (clic, Ctrl + clic, lasso, flèches), ouverture, déplacement libre
 //  (positions retenues dans le navigateur), « Réorganiser les icônes ».
 // ============================================================
 Portfolio.icons = (() => {
-    const { isSmallScreen, isTouch, storage } = Portfolio.utils;
+    const { isSmallScreen, isTouch, isArrow, nearestInDirection, storage } = Portfolio.utils;
     const win = Portfolio.windows;
 
     const STORAGE_KEY = 'portfolio-icons';
@@ -182,7 +182,20 @@ Portfolio.icons = (() => {
                 if (isTouch()) win.open(icon.dataset.file);
             });
             icon.addEventListener('dblclick', () => win.open(icon.dataset.file));
-            icon.addEventListener('keydown', e => { if (e.key === 'Enter') win.open(icon.dataset.file); });
+            icon.addEventListener('keydown', e => {
+                if (e.key === 'Enter') return win.open(icon.dataset.file);
+                if (!isArrow(e.key)) return;
+                // Flèches : l'icône voisine dans cette direction est sélectionnée
+                e.preventDefault();
+                const next = nearestInDirection(icon, icons, e.key);
+                if (!next) return;
+                clearSelection();
+                setSelected(next, true);
+                next.focus();
+            });
+            icon.addEventListener('focus', () => {
+                if (!document.querySelector('.icon p.selected')) setSelected(icon, true);
+            });
             icon.addEventListener('mousedown', e => {
                 if (e.button === 0 && !isTouch() && !isSmallScreen()) startDrag(e, icon);
             });

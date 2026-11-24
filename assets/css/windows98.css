@@ -65,7 +65,7 @@
     font-family: 'Silkscreen';
     color: #32363A;
     font-size: 18px;
-    cursor: pointer;
+    cursor: inherit;
     user-select: none;
 }
 
@@ -147,7 +147,7 @@
     font-size: 13px;
     color: #32363A;
     white-space: nowrap;
-    cursor: pointer;
+    cursor: inherit;
     user-select: none;
 }
 
@@ -158,7 +158,7 @@
 
 .context-item.disabled {
     color: #838890;
-    cursor: default;
+    cursor: inherit;
 }
 
 .context-item.disabled:hover {
@@ -224,7 +224,7 @@
     font-family: 'Silkscreen';
     font-size: 22px;
     line-height: 1.6;
-    cursor: pointer;
+    cursor: inherit;
 }
 
 .shutdown-screen.hidden {
@@ -290,3 +290,105 @@ body.start-open .minimized-tab.active {
     border-bottom: 3px solid #4F5863;
     border-right: 3px solid #4F5863;
 }
+
+/* =========================
+   POINTEUR DE WINDOWS 98
+   La flèche partout, même sur les boutons et les icônes (sous Windows 98,
+   seuls les liens affichent une main) ; le curseur texte dans les zones
+   de texte.
+========================= */
+html {
+    cursor: url("../cursor/fleche.svg") 0 0, default;
+}
+.notepad-page,
+input[type="text"],
+input[type="email"],
+textarea {
+    cursor: text;
+}
+
+/* =========================
+   BARRE DE MENUS DES FENÊTRES (Fichier, Édition, Affichage…)
+========================= */
+.menu98-list button:disabled {
+    color: #8A8F96;
+    background: none;
+}
+.menu98-sep {
+    height: 0;
+    margin: 4px 2px;
+    border: 0;
+    border-top: 1px solid #777E87;
+    border-bottom: 1px solid #EAEAEA;
+}
+/* Dans un explorateur, la barre d'outils vient sous la barre de menus */
+.menubar98 + .explorer-toolbar {
+    margin-top: 2px;
+    padding-top: 4px;
+    border-top: 2px solid #E4E4E4;
+}
+
+/* =========================
+   BARRE D'ÉTAT (bas des explorateurs)
+========================= */
+.statusbar98 {
+    flex-shrink: 0;
+    display: flex;
+    gap: 3px;
+    margin: 0 4px 4px;
+    font-family: 'LowresPixel';
+    font-size: 16px;
+    color: #32363A;
+}
+.statusbar98 > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+    padding: 0 8px;
+    border-left: 2px solid #777E87;
+    border-top: 2px solid #777E87;
+    border-right: 2px solid #EAEAEA;
+    border-bottom: 2px solid #EAEAEA;
+}
+.status-count { flex: 1; }
+.status-zone { flex: 0 0 220px; }
+.menu98-title { white-space: nowrap; }
+.status-zone img { height: 18px; width: auto; }
+/* L'explorateur garde sa marge du bas pour la barre d'état */
+.statusbar98 ~ .resize-handle { z-index: 1; }
+
+/* =========================
+   MENUS CONTEXTUELS : élément par défaut (gras) et raccourci
+========================= */
+.context-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 30px;
+}
+.context-item.default { font-weight: bold; }
+.context-hint { color: inherit; opacity: 0.8; }
+
+/* =========================
+   BOÎTES DE DIALOGUE : icônes et boutons radio
+========================= */
+.dialog-content p { margin: 0 0 12px; }
+.dialog-content p:last-child { margin-bottom: 0; }
+.dialog-icon-error { background-color: #C0281E; border-radius: 50%; }
+.dialog-icon-warning {
+    background-color: #E9C26E;
+    color: #1E1E1E;
+    border-radius: 0;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+    padding-top: 8px;
+    box-sizing: border-box;
+}
+.dialog-icon-question { background-color: #091B63; }
+.dialog-actions { gap: 10px; }
+.radio98 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 6px 0;
+}
+.radio98 input { margin: 0; accent-color: #091B63; }

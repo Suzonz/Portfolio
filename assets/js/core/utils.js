@@ -31,6 +31,32 @@ Portfolio.utils = (() => {
     /** `element.closest()` protégé : la cible d'un événement n'est pas toujours un élément. */
     const closest = (target, selector) => (target instanceof Element ? target.closest(selector) : null);
 
+    const ARROWS = {
+        ArrowRight: (dx, dy) => [dx, dy],
+        ArrowLeft: (dx, dy) => [-dx, dy],
+        ArrowDown: (dx, dy) => [dy, dx],
+        ArrowUp: (dx, dy) => [-dy, dx]
+    };
+    const isArrow = key => key in ARROWS;
+
+    /**
+     * Flèches du clavier dans une grille d'icônes : l'élément le plus proche
+     * de `from` dans la direction de la flèche (null s'il n'y en a pas).
+     */
+    function nearestInDirection(from, candidates, key) {
+        const a = from.getBoundingClientRect();
+        let best = null, bestScore = Infinity;
+        candidates.forEach(el => {
+            if (el === from) return;
+            const r = el.getBoundingClientRect();
+            const [ahead, aside] = ARROWS[key](r.left + r.width / 2 - (a.left + a.width / 2), r.top + r.height / 2 - (a.top + a.height / 2));
+            if (ahead < 1) return;
+            const score = ahead + Math.abs(aside) * 3; // on préfère rester sur la même ligne / colonne
+            if (score < bestScore) { best = el; bestScore = score; }
+        });
+        return best;
+    }
+
     /** Stockage du navigateur, sans planter en navigation privée ou si c'est bloqué. */
     const storage = {
         get(key) {
@@ -44,5 +70,5 @@ Portfolio.utils = (() => {
         }
     };
 
-    return { escapeHTML, plain, pixel, isSmallScreen, isTouch, closest, storage };
+    return { escapeHTML, plain, pixel, isSmallScreen, isTouch, closest, isArrow, nearestInDirection, storage };
 })();
