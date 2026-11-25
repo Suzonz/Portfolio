@@ -298,7 +298,9 @@ body.start-open .minimized-tab.active {
    de texte.
 ========================= */
 html {
-    cursor: url("../cursor/fleche.svg") 0 0, default;
+    /* .cur d'origine ; la copie PNG pour les navigateurs qui ne lisent pas
+       les .cur (Safari) ; la pointe de la flèche est à 10 px, 10 px */
+    cursor: url("../cursor/Cursor79.cur") 10 10, url("../cursor/fleche.png") 10 10, default;
 }
 .notepad-page,
 input[type="text"],

@@ -4,8 +4,9 @@
 //  - message()    : un message avec un bouton OK (information ou erreur)
 //  - properties() : la fenêtre « Propriétés de … » (onglet Général)
 //
-//  Comme sous Windows 98, une boîte est « modale » : cliquer à côté ne
-//  la ferme pas (on entend juste le petit son). Échap = Annuler.
+//  Comme sous Windows 98, une boîte est « modale » : le fond n'est pas
+//  grisé, mais cliquer à côté ne fait rien d'autre que le « Ding » et
+//  le clignotement de sa barre de titre. Échap = Annuler.
 // ============================================================
 Portfolio.dialogs = (() => {
     const { escapeHTML, pixel } = Portfolio.utils;
@@ -27,6 +28,21 @@ Portfolio.dialogs = (() => {
             </div>
         </div>`;
 
+    /** Clic à côté de la boîte : le « Ding » de Windows et la barre de titre qui clignote. */
+    function refuseClick(dialog) {
+        Portfolio.sound.play('ding');
+        if (dialog.dataset.flashing) return;
+        dialog.dataset.flashing = 'true';
+        let blinks = 0;
+        const timer = setInterval(() => {
+            dialog.classList.toggle('flash');
+            if (++blinks === 6) {
+                clearInterval(timer);
+                delete dialog.dataset.flashing;
+            }
+        }, 80);
+    }
+
     /**
      * Affiche une boîte par-dessus tout. `onClick(event, close)` reçoit les clics
      * à l'intérieur ; `close(value)` ferme et renvoie `value` à la promesse.
@@ -44,7 +60,7 @@ Portfolio.dialogs = (() => {
                 resolve(value);
             };
             overlay.addEventListener('click', e => {
-                if (e.target === overlay) return Portfolio.sound.play('ding');
+                if (e.target === overlay) return refuseClick(overlay.querySelector('.dialog98'));
                 const btn = e.target.closest('[data-value], [data-close]');
                 if (btn) return close(btn.hasAttribute('data-close') ? null : btn.dataset.value);
                 onClick?.(e, close);
@@ -66,8 +82,8 @@ Portfolio.dialogs = (() => {
         const kind = KINDS[icon] || KINDS.info;
         Portfolio.sound.play(kind.sound);
         const actions = buttons.map(b => b.value == null
-            ? `<button type="button" class="btn98" data-close>${escapeHTML(b.label)}</button>`
-            : `<button type="button" class="btn98" data-value="${escapeHTML(b.value)}" ${b.isDefault ? 'data-default' : ''}>${escapeHTML(b.label)}</button>`
+            ? `<button type="button" class="btn98" data-close>${pixel(b.label)}</button>`
+            : `<button type="button" class="btn98" data-value="${escapeHTML(b.value)}" ${b.isDefault ? 'data-default' : ''}>${pixel(b.label)}</button>`
         ).join('');
         return open(`
             <div class="dialog98" role="alertdialog" aria-modal="true" aria-label="${escapeHTML(title)}">

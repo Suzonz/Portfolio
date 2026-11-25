@@ -152,34 +152,21 @@
     font-size: 18px;
 }
 
-.side-list {
-    list-style: none;
-    margin: 0 0 26px;
-    padding: 0;
+/* Panneau de la fenêtre Technologies : la techno sélectionnée */
+.side-techno .side-title { margin-bottom: 4px; }
+.side-type { color: #6A7079; }
+
+/* Trait gravé, comme sous le titre des panneaux de Windows 98 */
+.side-rule {
+    margin: 12px 0 14px;
+    border: 0;
+    border-top: 2px solid #8D9298;
+    border-bottom: 2px solid #EAEAEA;
 }
 
-.side-list li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 14px;
-    font-size: 17px;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-}
-
-.mini-icon {
-    width: 30px;
-    height: 30px;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 16px;
-    color: #32363A;
-    background-color: #EDEDED;
-    border: 2px solid #3E4B4D;
-    border-radius: 3px;
+.side-hint {
+    margin-top: 18px;
+    color: #6A7079;
 }
 
 .explorer-main {
@@ -231,6 +218,16 @@
     padding: 24px 20px;
     align-content: start;
     gap: 6px 0;
+}
+
+/* Technos rangées par groupe : un cadre à titre par groupe (Langages, Front-end…) */
+.techno-groups {
+    padding: 6px 20px 24px;
+}
+
+.techno-group .techno-grid {
+    justify-content: start;
+    padding: 4px 0 0;
 }
 
 .techno-item {
@@ -334,8 +331,14 @@ body.dragging iframe {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(0, 0, 0, 0.15);
+    /* Transparent : Windows 98 ne grisait pas l'écran derrière une boîte,
+       mais on ne peut rien toucher d'autre tant qu'elle est ouverte. */
+    background: transparent;
 }
+
+/* Clic à côté d'une boîte : sa barre de titre clignote (comme sous Windows 98) */
+.dialog98.flash > .windows-bar { background-color: #7F8287; }
+.dialog98.flash > .windows-bar .window-title { color: #C9CACD; }
 
 .dialog98 {
     width: min(420px, 92vw);
@@ -546,6 +549,134 @@ body.dragging iframe {
     color: #1E1E1E;
     white-space: pre-wrap;
     word-break: break-word;
+}
+
+/* ---------- Mises à jour : un cadre par version ---------- */
+.updates-file {
+    width: min(640px, 90vw);
+    height: min(460px, calc(100vh - 90px));
+}
+
+.updates98 {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: #BABCBF;
+    font-family: 'LowresPixel';
+    color: #1E1E1E;
+    outline: none;
+}
+
+.updates-page {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px 18px 18px;
+}
+
+.group98[hidden] { display: none; }
+
+/* ◀ 3 / 7 ▶ en bas de la fenêtre */
+.updates-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 8px;
+    border-top: 2px groove #E4E4E4;
+}
+
+.updates-nav .btn98 {
+    height: 32px;
+    min-width: 44px;
+    padding: 0 10px;
+}
+
+.updates-count {
+    min-width: 60px;
+    text-align: center;
+    font-family: 'Silkscreen';
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+
+/* Page 1 : le texte d'explication */
+.update-intro p {
+    margin: 0 0 12px;
+    font-size: 18px;
+    line-height: 1.4;
+}
+
+.update-intro[hidden] { display: none; }
+
+/* « Liens GitHub : » au-dessus des boutons */
+.update-label {
+    margin: 4px 0 6px;
+    font-size: 16px;
+}
+
+.update-projects + .update-label { margin-top: 12px; }
+
+/* Icône « Mises à jour » dans le dossier Projets, à la taille des dossiers */
+.update-icon {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+/* Cadre à titre de Windows 98 : trait gris en creux, titre posé sur le trait */
+.group98 {
+    margin: 14px 0 0;
+    padding: 8px 14px 14px;
+    border: 2px groove #E4E4E4;
+}
+
+.group98 legend {
+    padding: 0 6px;
+    font-family: 'Silkscreen';
+    font-size: 15px;
+    letter-spacing: 1px;
+    color: #091B63;
+}
+
+.update-date {
+    margin-left: 10px;
+    font-family: 'LowresPixel';
+    font-size: 15px;
+    letter-spacing: 0;
+    color: #32363A;
+}
+
+.update-title {
+    margin: 0 0 10px;
+    font-size: 20px;
+}
+
+.group98 .chips {
+    margin-bottom: 10px;
+}
+
+.update-note {
+    margin: 0 0 10px;
+    font-size: 16px;
+}
+
+.update-projects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.update-projects .btn98 {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    font-size: 14px;
+    color: inherit;
+    text-decoration: none;
 }
 
 /* ---------- Visionneuse d'images ---------- */
@@ -857,7 +988,7 @@ body.dragging iframe {
 /* ---------- Programme : message sur écran tactile ---------- */
 .exe-mobile { display: none; }
 @media (hover: none) {
-    .exe-note, .exe-screen { display: none; }
+    .exe-note.keyboard-only, .exe-screen.keyboard-only { display: none; }
     .exe-mobile {
         display: block;
         margin: 20px;

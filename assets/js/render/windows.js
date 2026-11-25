@@ -6,14 +6,14 @@
 // ============================================================
 Portfolio.render = (() => {
     const { escapeHTML, pixel } = Portfolio.utils;
-    const { PX, DRIVES, PRINTER, ADD_PRINTER, FOLDER, openFolder, LINK } = Portfolio.assets;
+    const { PX, DRIVES, FOLDER, openFolder, LINK } = Portfolio.assets;
     const config = portfolioConfig;
 
     const IMAGES = './assets/images/';
     const projectImg = path => `${IMAGES}projets/${escapeHTML(path)}`;
     const fileName = path => path.split('/').pop();
     const technoById = id => config.technos.find(t => t.id === id);
-    const technoSrc = t => `${IMAGES}techno/${t.id}.${t.svg ? 'svg' : 'png'}`;
+    const technoSrc = t => `${IMAGES}techno/${t.id}.png`;
     const technoImg = t => `<img src="${technoSrc(t)}" alt="" loading="lazy">`;
 
     // ---------- Barre d'outils de l'explorateur ----------
@@ -129,7 +129,7 @@ Portfolio.render = (() => {
         return explorerView({
             view: p.id,
             title: p.name,
-            address: `C:\\Mes documents\\Projets\\${p.name}`,
+            address: `${p.ri7 ? RI7_ADDRESS : PROJECTS_ADDRESS}\\${p.name}`,
             hidden: true,
             side: `
                 ${p.icon ? `<img class="side-logo" src="${IMAGES}${escapeHTML(p.icon)}" alt="">` : ''}
@@ -139,49 +139,82 @@ Portfolio.render = (() => {
         });
     }
 
+    // Les projets de la formation sont rangés dans un sous-dossier
+    const PROJECTS_ADDRESS = 'C:\\Mes documents\\Projets';
+    const RI7_ADDRESS = `${PROJECTS_ADDRESS}\\Projets Ri7`;
+    const folderItem = (view, label, icon = FOLDER) => item({
+        className: 'folder-item',
+        attrs: `data-nav="${view}" data-type="Dossier de fichiers"`,
+        icon,
+        label
+    });
+    const projectFolder = p => folderItem(p.id, p.name, p.icon ? openFolder(p.icon) : FOLDER);
+
     function projects() {
-        const folders = config.projects.map(p => item({
+        const folders = config.projects.filter(p => !p.ri7).map(projectFolder).join('')
+            + folderItem('ri7', 'Projets Ri7');
+        // À côté des dossiers : l'historique de ce qui a été appris
+        const updates = item({
             className: 'folder-item',
-            attrs: `data-nav="${p.id}" data-type="Dossier de fichiers"`,
-            icon: p.icon ? openFolder(p.icon) : FOLDER,
-            label: p.name
-        })).join('');
+            attrs: 'data-open="versions" data-type="Historique des versions"',
+            icon: `<img class="update-icon" src="${IMAGES}icone-windows.png" alt="">`,
+            label: 'Mises à jour'
+        });
         const root = explorerView({
             view: 'root',
             title: 'Projets',
-            address: 'C:\\Mes documents\\Projets',
+            address: PROJECTS_ADDRESS,
             side: `
                 <p class="side-title">Projets</p>
-                <p class="side-text side-selection">Double-clique sur un dossier pour l'ouvrir.</p>`,
-            main: { className: 'folder-grid', html: folders }
+                <p class="side-text side-selection">Double-clique sur un élément pour l'ouvrir.</p>`,
+            main: { className: 'folder-grid', html: folders + updates }
         });
-        return explorerWindow('C:\\Mes documents\\Projets', root + config.projects.map(projectView).join(''));
+        const ri7 = explorerView({
+            view: 'ri7',
+            title: 'Projets Ri7',
+            address: RI7_ADDRESS,
+            hidden: true,
+            side: `
+                <p class="side-title">Projets Ri7</p>
+                <p class="side-text">Les projets de ma formation à l'école Ri7.</p>
+                <p class="side-text side-selection">Double-clique sur un dossier pour l'ouvrir.</p>`,
+            main: { className: 'folder-grid', html: config.projects.filter(p => p.ri7).map(projectFolder).join('') }
+        });
+        return explorerWindow(PROJECTS_ADDRESS, root + ri7 + config.projects.map(projectView).join(''));
     }
 
-    // ---------- TECHNOLOGIES ----------
+    // ---------- TECHNOLOGIES (rangées par groupe : un cadre par groupe) ----------
+    // Panneau de gauche : la techno sélectionnée (voir apps/techno.js)
     function technologies() {
-        const side = config.methodes.map(groupe => `
-            <p class="side-title">${pixel(groupe.titre)}</p>
-            <ul class="side-list">
-                ${groupe.items.map(i => `<li><span class="mini-icon">${pixel(i.glyph)}</span>${pixel(i.label)}</li>`).join('')}
-            </ul>`).join('');
-        const grid = config.technos.map(t => item({
-            className: 'techno-item',
-            attrs: `data-techno="${t.id}" title="Double-clique pour voir les propriétés"`,
-            icon: technoImg(t),
-            label: t.label
-        })).join('');
+        const side = `
+            <div class="side-techno">
+                <p class="side-title">Technologies</p>
+                <p class="side-text">${config.technos.length} technologies et méthodes, rangées par famille.</p>
+                <p class="side-text">Clique sur une icône pour voir ce que j'en ai fait.</p>
+            </div>`;
+        // Groupes dans l'ordre où ils apparaissent dans la config
+        const groups = [...new Set(config.technos.map(t => t.groupe))];
+        const sections = groups.map(name => `
+            <fieldset class="group98 techno-group">
+                <legend>${pixel(name)}</legend>
+                <div class="techno-grid">${config.technos.filter(t => t.groupe === name).map(t => item({
+                    className: 'techno-item',
+                    attrs: `data-techno="${t.id}" title="Double-clique pour voir les propriétés"`,
+                    icon: technoImg(t),
+                    label: t.label
+                })).join('')}</div>
+            </fieldset>`).join('');
         return explorerWindow('C:\\Mes documents\\Technologies', `
             <div class="explorer-body">
                 <aside class="explorer-side">${side}</aside>
-                <div class="explorer-main techno-grid">${grid}</div>
+                <div class="explorer-main techno-groups">${sections}</div>
             </div>`);
     }
 
     // ---------- POSTE DE TRAVAIL, MES DOCUMENTS, PROGRAM FILES ----------
     // Comme sous Windows 98 :
-    //   Poste de travail → les logiciels, C:, le CD du jeu (D:), Imprimantes
-    //   C:\ → Mes documents (les contenus), Program Files (les programmes), Windows
+    //   Poste de travail → C:, le CD du jeu (D:)
+    //   C:\ → Mes documents (les contenus), Program Files (les logiciels), Windows, AUTOEXEC.BAT
     // data-go : dossier d'une autre fenêtre, ouvert à la place (avec l'historique) ;
     // data-say : message de Windows (lecteur vide…), voir desktop/explorer.js
     const fileIcon = image => `<img class="file-icon" src="${IMAGES}${image}" alt="">`;
@@ -223,15 +256,13 @@ Portfolio.render = (() => {
 
     function computer() {
         const views = [
-            // Les logiciels d'abord (un double-clic les lance), puis les lecteurs
+            // La machine : ses lecteurs, rien d'autre (comme sous Windows 98)
             folderView({
                 view: 'root', title: 'Poste de travail', address: 'Poste de travail',
-                hint: "Double-clique sur un logiciel pour le lancer, ou sur un lecteur pour l'ouvrir.",
+                hint: "Double-clique sur un lecteur pour l'ouvrir.",
                 entries: [
-                    ...APPS,
                     { name: 'Disque local (C:)', type: 'Disque local', attrs: 'data-nav="c"', icon: DRIVES.c },
-                    cdDrive(games[0]),
-                    { name: 'Imprimantes', type: 'Dossier système', attrs: 'data-nav="printers"' }
+                    cdDrive(games[0])
                 ]
             }),
             folderView({
@@ -242,14 +273,6 @@ Portfolio.render = (() => {
                     { name: 'Program Files', type: 'Dossier de fichiers', attrs: 'data-nav="programs"' },
                     { name: 'Windows', type: 'Dossier système', attrs: 'data-say="windows"' },
                     { name: 'AUTOEXEC.BAT', type: 'Fichier de commandes MS-DOS', attrs: 'data-open="autoexec"', image: 'icone-txt.png' }
-                ]
-            }),
-            folderView({
-                view: 'printers', title: 'Imprimantes', address: 'Imprimantes', hidden: true,
-                hint: "Double-clique sur l'imprimante pour imprimer le CV.",
-                entries: [
-                    { name: "Ajout d'imprimante", type: 'Assistant', attrs: 'data-say="add-printer"', icon: ADD_PRINTER },
-                    { name: 'Imprimante laser', type: 'Imprimante (prête)', attrs: 'data-say="print-cv"', icon: PRINTER }
                 ]
             }),
             folderView({
@@ -301,6 +324,59 @@ Portfolio.render = (() => {
 
     const textFile = text => notepad(`<pre class="notepad-text">${escapeHTML(text)}</pre>`);
 
+    // ---------- MISES À JOUR (l'évolution des compétences) ----------
+    // Comme l'historique des versions d'un logiciel : un cadre par version
+    // (cadre à titre de Windows 98), avec les logos des technos apprises.
+    // Un projet du portfolio ouvre son dossier (« Dans ce portfolio ») ;
+    // les autres, leur dépôt (« Liens GitHub »).
+    function projectLinks(refs = []) {
+        const inPortfolio = refs.map(r => r.id && config.projects.find(p => p.id === r.id)).filter(Boolean)
+            .map(p => `<button type="button" class="btn98 update-project" data-project="${p.id}">${pixel(p.name)}</button>`);
+        const github = refs.filter(r => r.url)
+            .map(r => `<a class="btn98 update-project" href="${escapeHTML(r.url)}" target="_blank" rel="noopener">${pixel(r.nom)} ${PX.go}</a>`);
+        const row = (label, buttons) => buttons.length
+            ? `<p class="update-label">${label} :</p><div class="update-projects">${buttons.join('')}</div>` : '';
+        return row('Dans ce portfolio', inPortfolio) + row('Liens GitHub', github);
+    }
+
+    /**
+     * Page 1 : un petit texte d'explication ; puis une version par page, de la
+     * plus ancienne à la plus récente. ◀ ▶ pour passer de l'une à l'autre
+     * (voir apps/updates.js), et la fenêtre rouvre toujours sur la page 1.
+     */
+    function versionHistory() {
+        const intro = `
+            <section class="update-intro" data-version="0">
+                <p class="update-title">Bienvenue dans les Mises à jour</p>
+                <p>Comme un logiciel, j'ai évolué version après version : chaque page raconte une étape de mon apprentissage, avec les technologies découvertes et les projets réalisés.</p>
+                <p>De la version 1.0, mes premières lignes de HTML, à la version ${escapeHTML(config.versions[0].version)}, aujourd'hui.</p>
+            </section>`;
+        const groups = [...config.versions].reverse().map((v, i) => {
+            const chips = (v.technos || []).map(technoById).filter(Boolean)
+                .map(t => `<li class="chip">${technoImg(t)}<span>${pixel(t.label)}</span></li>`).join('');
+            return `
+            <fieldset class="group98" data-version="${i + 1}" hidden>
+                <legend>${pixel(`Version ${v.version}`)}<span class="update-date">${escapeHTML(v.date)}</span></legend>
+                <p class="update-title">${escapeHTML(v.titre)}</p>
+                ${chips ? `<ul class="chips">${chips}</ul>` : ''}
+                ${(v.notes || []).map(n => `<p class="update-note">${escapeHTML(n)}</p>`).join('')}
+                ${projectLinks(v.projets)}
+            </fieldset>`;
+        }).join('');
+        return `
+        <div class="updates98" data-index="0" tabindex="0">
+            <div class="updates-page">
+                ${intro}
+                ${groups}
+            </div>
+            <div class="updates-nav">
+                <button type="button" class="btn98" data-step="-1" title="Page précédente">${PX.back}</button>
+                <span class="updates-count"></span>
+                <button type="button" class="btn98" data-step="1" title="Page suivante">${PX.forward}</button>
+            </div>
+        </div>`;
+    }
+
     /** LISEZMOI.txt d'un projet : description, captures, points forts, technos. */
     function readme(p) {
         const title = `${p.name.toUpperCase()}\n${'='.repeat(p.name.length)}`;
@@ -342,12 +418,14 @@ Portfolio.render = (() => {
     }
 
     // ---------- PROGRAMME (.exe) ----------
-    // L'iframe n'est chargée qu'à l'ouverture (voir desktop/windows.js)
+    // L'iframe n'est chargée qu'à l'ouverture (voir desktop/windows.js).
+    // Un jeu au clavier (exe.keyboard) est remplacé par un message sur écran tactile.
     function program(p) {
+        const keyboard = p.exe.keyboard ? ' keyboard-only' : '';
         return `
-        ${p.exe.note ? `<p class="exe-note">${escapeHTML(p.exe.note)}</p>` : ''}
-        <p class="exe-mobile">${escapeHTML(p.exe.file)} se joue au clavier : ouvre le portfolio sur un ordinateur pour y jouer.</p>
-        <div class="exe-screen">
+        ${p.exe.note ? `<p class="exe-note${keyboard}">${escapeHTML(p.exe.note)}</p>` : ''}
+        ${keyboard ? `<p class="exe-mobile">${escapeHTML(p.exe.file)} se joue au clavier : ouvre le portfolio sur un ordinateur pour y jouer.</p>` : ''}
+        <div class="exe-screen${keyboard}">
             <iframe data-src="${escapeHTML(p.exe.url)}" title="${escapeHTML(p.exe.file)}"
                     allow="autoplay; fullscreen" loading="lazy"></iframe>
         </div>`;
@@ -431,7 +509,9 @@ Portfolio.render = (() => {
             '',
             "Je suis Suzon, passionnée par l'informatique (et les chats).",
             '',
-            "Développeuse en herbe, je partage ici mon parcours, mes projets et l'évolution de mes compétences au fil de mon apprentissage."
+            "Développeuse en herbe, je partage ici mon parcours, mes projets et l'évolution de mes compétences au fil de mon apprentissage.",
+            '',
+            'Cette évolution, version après version : ouvre « Mises à jour », dans le dossier Projets.'
         ].join('\n');
         const langues = ['LANGUES', '=======', '', ...config.langues.map(l => `- ${l}`)].join('\n');
         // Ce que l'ordinateur lance au démarrage… version Suzon
@@ -449,7 +529,7 @@ Portfolio.render = (() => {
             `PATH=${config.projects[0].technos.slice(0, 6).map(technoById).filter(Boolean)
                 .map(t => `C:\\${t.label.toUpperCase().replace(/[^A-Z0-9]/g, '')}`).join(';')}`,
             '',
-            'LH C:\\CAFE\\THE.COM',
+            'LH C:\\BOISSON\\THE.COM',
             'LH C:\\CHAT\\RONRON.COM',
             '',
             'ECHO Prête à coder !'
@@ -468,6 +548,7 @@ Portfolio.render = (() => {
             { id: 'contact', label: 'Contact', title: 'Contact', size: 'contact', icon: 'icone-contact.png',
               address: 'C:\\Program Files\\Messagerie.exe', content: contactForm },
             { id: 'hello_world', label: 'Hello_world.txt', title: 'Hello_world.txt - Bloc-notes', size: 'notepad-small', icon: 'icone-txt.png', content: textFile(hello) },
+            { id: 'versions', label: 'Mises à jour', title: 'Mises à jour', size: 'updates', icon: 'icone-windows.png', content: versionHistory() },
             { id: 'autoexec', label: 'AUTOEXEC.BAT', title: 'AUTOEXEC.BAT - Bloc-notes', size: 'notepad-small', icon: 'icone-txt.png', content: textFile(autoexec) },
             { id: 'langues', label: 'Langues.txt', title: 'Langues.txt - Bloc-notes', size: 'notepad-small', icon: 'icone-txt.png', content: textFile(langues) },
             { id: 'profil-pic', label: 'Profil-pic.jpg', title: 'Profil-pic.jpg - Visionneuse', size: 'pic', icon: 'icone-img.png',

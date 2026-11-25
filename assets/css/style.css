@@ -44,6 +44,9 @@ body {
 body.nuit {
     background-color: #2B2A5C;
     background-image: url("../images/nuit.webp");
+    /* L'image de nuit est presque carrée : sur un écran large, elle est rognée
+       surtout en bas, pour garder la lune et les étoiles (en haut de l'image) */
+    background-position: center 49%;
 }
 
 /* =========================

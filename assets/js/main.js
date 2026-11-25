@@ -17,6 +17,7 @@
         Portfolio.notepad.init();
         Portfolio.wizard.init();
         Portfolio.techno.init();
+        Portfolio.updates.init();
         Portfolio.contact.init();
         Portfolio.startMenu.init();
         Portfolio.contextMenu.init();

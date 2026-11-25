@@ -1,6 +1,6 @@
 // ============================================================
 //  PETITS DESSINS EN PIXEL ART (SVG)
-//  Flèches des boutons, lecteurs, imprimantes, dossiers, raccourci Internet.
+//  Flèches des boutons, lecteurs, dossiers, raccourci Internet.
 // ============================================================
 Portfolio.assets = (() => {
     const { escapeHTML } = Portfolio.utils;
@@ -44,25 +44,6 @@ Portfolio.assets = (() => {
     <rect x="15" y="12" width="1" height="2" fill="${OUTLINE}"/>`)
     };
 
-    /** Imprimante (avec une feuille qui sort) et l'assistant « Ajout d'imprimante ». */
-    const PRINTER = icon20(`
-    <rect x="5" y="1" width="10" height="7" fill="${OUTLINE}"/>
-    <rect x="6" y="2" width="8" height="6" fill="#EBECF0"/>
-    <path fill="${OUTLINE}" d="M2 6h16v1h1v8h-1v1H2v-1H1V7h1z"/>
-    <rect x="3" y="8" width="14" height="6" fill="#9E9E9E"/>
-    <rect x="14" y="9" width="2" height="1" fill="#73963C"/>
-    <rect x="5" y="13" width="10" height="6" fill="${OUTLINE}"/>
-    <rect x="6" y="14" width="8" height="5" fill="#EBECF0"/>
-    <rect x="7" y="15" width="6" height="1" fill="${OUTLINE}"/>
-    <rect x="7" y="17" width="4" height="1" fill="${OUTLINE}"/>`);
-
-    const ADD_PRINTER = icon20(`
-    <path fill="${OUTLINE}" d="M2 6h16v1h1v8h-1v1H2v-1H1V7h1z"/>
-    <rect x="3" y="8" width="14" height="6" fill="#9E9E9E"/>
-    <rect x="5" y="13" width="10" height="2" fill="${OUTLINE}"/>
-    <path fill="${OUTLINE}" d="M12 0h4v3h3v4h-3v3h-4V7H9V3h3z"/>
-    <path fill="#F2C24F" d="M13 1h2v3h3v2h-3v3h-2V6h-3V4h3z"/>`);
-
     /** Dossier fermé. */
     const FOLDER = `
 <svg class="folder-svg" viewBox="0 0 32 26" shape-rendering="crispEdges" aria-hidden="true">
@@ -98,5 +79,5 @@ Portfolio.assets = (() => {
     <path fill="#3E4B4D" d="M5 17h2v2H5zM3 19h2v2H3zM4 18h2v2H4z"/>
 </svg>`;
 
-    return { PX, DRIVES, PRINTER, ADD_PRINTER, FOLDER, openFolder, LINK };
+    return { PX, DRIVES, FOLDER, openFolder, LINK };
 })();

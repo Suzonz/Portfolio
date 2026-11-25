@@ -16,7 +16,7 @@ Portfolio.explorer = (() => {
     const ITEMS = '.folder-item, .techno-item';
     const COMPUTER = 'poste de travail';
     // Adresses sans lecteur, et leur dossier parent
-    const ROOT_PARENTS = { [COMPUTER]: null, corbeille: null, imprimantes: COMPUTER };
+    const ROOT_PARENTS = { [COMPUTER]: null, corbeille: null };
     const isRoot = key => key in ROOT_PARENTS;
     // Un nom seul (« projets », « parcours ») est cherché dans ces dossiers
     const SEARCH_PATH = ['c:\\mes documents', 'c:\\program files', 'c:'];
@@ -32,25 +32,12 @@ Portfolio.explorer = (() => {
     const freshHistory = file => ({ stack: [{ kind: file.dataset.kind, view: homeView(file) }], index: 0 });
 
     // Boîtes de Windows pour les éléments qui ne s'ouvrent pas comme un dossier (data-say).
-    // retry : « Réessayer » qui ne sert à rien ; onOk : action si on clique sur le premier bouton.
+    // retry : « Réessayer », qui ne sert à rien
     const MESSAGES = {
         'drive-d': { title: 'D:\\', icon: 'error', text: 'Insérez un disque dans le lecteur D:.', retry: true },
         windows: { title: 'Windows', icon: 'warning',
-                   text: "Ce dossier contient les fichiers qui font marcher l'ordinateur (et la sieste du chat). Mieux vaut ne pas y toucher." },
-        'add-printer': { title: "Ajout d'imprimante", icon: 'info',
-                         text: "Une imprimante suffit : elle imprime déjà le CV. (La deuxième place est prise par le chat, qui dort dans le bac à papier.)" },
-        'print-cv': { title: 'Imprimante laser', icon: 'question', text: 'Imprimer CV.jpg ?',
-                      buttons: ['Imprimer', 'Annuler'], onOk: () => printImage('./assets/images/CV.jpg') }
+                   text: "Ce dossier contient les fichiers qui font marcher l'ordinateur (et la sieste du chat). Mieux vaut ne pas y toucher." }
     };
-
-    /** Imprime une image seule (via un cadre invisible). */
-    function printImage(src) {
-        const frame = document.createElement('iframe');
-        frame.style.cssText = 'position: fixed; width: 0; height: 0; border: 0;';
-        frame.srcdoc = `<img src="${src}" style="width: 100%" onload="print()">`;
-        document.body.appendChild(frame);
-        setTimeout(() => frame.remove(), 60000);
-    }
 
     // ============================================================
     //  LOGOS DES DOSSIERS EN PIXEL ART
@@ -122,9 +109,11 @@ Portfolio.explorer = (() => {
 
     /** Le panneau de gauche décrit la sélection (nom et type), comme Windows 98. */
     function describeSelection(scope) {
+        const selected = [...scope.querySelectorAll(`${ITEMS.split(', ').map(s => `${s}.selected`).join(', ')}`)];
+        const technoPanel = scope.querySelector('.side-techno');
+        if (technoPanel) return Portfolio.techno.describe(technoPanel, selected);
         const info = scope.querySelector('.side-selection');
         if (!info) return;
-        const selected = [...scope.querySelectorAll(`${ITEMS.split(', ').map(s => `${s}.selected`).join(', ')}`)];
         if (selected.length === 1 && selected[0].dataset.type) {
             info.textContent = `${selected[0].querySelector('.item-label').textContent} : ${selected[0].dataset.type}`;
         } else if (selected.length > 1) {
@@ -149,7 +138,8 @@ Portfolio.explorer = (() => {
         const file = item.closest('.file');
         if (add) item.classList.toggle('selected');
         else {
-            item.parentElement.querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
+            // Tout le dossier : les technos sont réparties dans plusieurs cadres
+            (file ? scopeOf(file) : item.parentElement).querySelectorAll('.selected').forEach(el => el.classList.remove('selected'));
             item.classList.add('selected');
         }
         refreshSelectionInfo(file);
@@ -343,13 +333,11 @@ Portfolio.explorer = (() => {
     // ============================================================
     async function say(id) {
         const m = MESSAGES[id];
-        const [ok, cancel] = m.retry ? ['Réessayer', 'Annuler'] : m.buttons || ['OK'];
-        const buttons = [{ label: ok, value: 'ok', isDefault: true }, ...(cancel ? [{ label: cancel }] : [])];
-        let answer;
+        const buttons = m.retry
+            ? [{ label: 'Réessayer', value: 'retry', isDefault: true }, { label: 'Annuler' }]
+            : [{ label: 'OK', value: 'ok' }];
         // « Réessayer » : comme sous Windows, le lecteur est toujours vide…
-        do answer = await Portfolio.dialogs.box({ title: m.title, icon: m.icon, text: m.text, buttons });
-        while (m.retry && answer === 'ok');
-        if (answer === 'ok') m.onOk?.();
+        while (await Portfolio.dialogs.box({ title: m.title, icon: m.icon, text: m.text, buttons }) === 'retry');
     }
 
     function openItem(item) {
@@ -457,6 +445,8 @@ Portfolio.explorer = (() => {
         container.addEventListener('click', e => {
             const shot = e.target.closest('.readme-shot'); // capture dans un LISEZMOI
             if (shot) openItem(shot);
+            const project = e.target.closest('.update-project[data-project]'); // fenêtre Mises à jour
+            if (project) openProject(project.dataset.project);
         });
         container.addEventListener('keydown', onKeydown);
 

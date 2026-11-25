@@ -6,9 +6,11 @@ Le portfolio de Suzon Robin, développeuse web et mobile, présenté comme un bu
 
 Le bureau montre, comme sous Windows 98, le **Poste de travail**, **Mes documents** et la **Corbeille**, plus trois raccourcis : **Projets**, **CV** et **Contact**. Tout est rangé comme sur un vrai disque :
 
-- `C:\Mes documents` : **Projets** (un dossier par projet, avec un `LISEZMOI.txt`, les captures, les liens et parfois le programme `.exe` à lancer), **Technologies** (un double-clic ouvre leurs *Propriétés*, avec les projets où elles servent), le **CV** et quelques fichiers personnels.
-- **Poste de travail** : les logiciels, **Parcours.exe** (un assistant qui déroule le parcours étape par étape) et **Messagerie.exe**, le disque C:, et le **CD du jeu** dans le lecteur D: : comme un CD à lancement automatique, il porte le nom et l'icône du jeu, et un double-clic le démarre.
-- Et quelques clins d'œil à trouver (`AUTOEXEC.BAT`, imprimante, clic droit > *Propriétés*…).
+- `C:\Mes documents` : **Projets** (un dossier par projet, avec un `LISEZMOI.txt`, les captures, les liens et parfois le programme `.exe` à lancer ; et **Mises à jour**, l'évolution des compétences version après version, avec ◀ ▶ et les liens GitHub), **Technologies** (un double-clic ouvre leurs *Propriétés* : quand elles ont été apprises, et les projets où elles servent), le **CV** et quelques fichiers personnels.
+- `C:\Program Files` : les logiciels, **Parcours.exe** (un assistant qui déroule le parcours étape par étape), **Messagerie.exe** et les jeux.
+- **Poste de travail** : les lecteurs, le disque C: et le **CD du jeu** en D: : comme un CD à lancement automatique, il porte le nom et l'icône du jeu, et un double-clic le démarre.
+- **Menu Démarrer** : tout l'essentiel d'un coup d'œil (Mes documents, Projets, Technologies, Parcours, CV, Contact), puis *Arrêter…*
+- Et quelques clins d'œil à trouver (`AUTOEXEC.BAT`, clic droit > *Propriétés*…).
 
 ## Comme un vrai Windows 98
 
@@ -21,7 +23,7 @@ Le bureau montre, comme sous Windows 98, le **Poste de travail**, **Mes document
 
 ## Technique
 
-HTML, CSS et JavaScript, sans framework ni étape de compilation. Les sons sont synthétisés avec la Web Audio API, les petites icônes sont dessinées en SVG pixel par pixel.
+HTML, CSS et JavaScript, sans framework ni étape de compilation. Les sons passent par la Web Audio API (fichiers de `assets/sounds/`, venant de Pixabay), les petites icônes sont dessinées en SVG pixel par pixel.
 
 ```
 index.html
@@ -35,7 +37,7 @@ assets/
     apps/              visionneuse, Bloc-notes, Assistant, Technologies, Contact
     shell/             sons, boîtes de dialogue, menus, menu Démarrer, barre des tâches
     main.js            démarrage
-  images/  font/  cursor/
+  images/  font/  cursor/  sounds/
 ```
 
 Pour changer le contenu, il suffit de modifier `assets/js/data/config.js`.

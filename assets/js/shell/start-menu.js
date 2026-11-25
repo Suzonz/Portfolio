@@ -44,7 +44,7 @@ Portfolio.startMenu = (() => {
     function restart() {
         Portfolio.sound.play('shutdown');
         showScreen(pixel('Redémarrage en cours...'));
-        setTimeout(() => window.location.reload(), 1500);
+        setTimeout(() => window.location.reload(), 3200); // le temps du son d'arrêt
     }
 
     /** La boîte « Arrêt de Windows » : que voulez-vous faire ? */
@@ -67,7 +67,8 @@ Portfolio.startMenu = (() => {
     }
 
     function build() {
-        const entries = portfolioConfig.startMenu.map(i => `
+        // 'sep' dans la liste = trait gris de séparation
+        const entries = portfolioConfig.startMenu.map(i => i === 'sep' ? '<div class="start-menu-sep"></div>' : `
                 <button type="button" class="start-menu-item" data-open="${i.id}">
                     <img src="./assets/images/${escapeHTML(i.image)}" alt=""><span>${pixel(i.label)}</span>
                 </button>`).join('');
