@@ -1,0 +1,128 @@
+/* ============================================================
+   BLOC-NOTES (LISEZMOI.txt, Hello_world.txt, AUTOEXEC.BAT…)
+   Page blanche, menus Fichier / Édition / ?, captures du LISEZMOI
+============================================================ */
+
+/* Petits Bloc-notes (Hello_world.txt, Langues.txt) */
+.notepad-small-file {
+    width: min(640px, 92vw);
+    height: min(340px, calc(100vh - 80px));
+}
+
+/* ---------- Bloc-notes (LISEZMOI.txt) ---------- */
+.notepad-file {
+    width: min(720px, 90vw);
+    height: min(600px, calc(100vh - 90px));
+}
+.menubar98 {
+    display: flex;
+    gap: 18px;
+    margin: -6px 10px 0;
+    font-family: 'LowresPixel';
+    font-size: 16px;
+    color: #3E4B4D;
+}
+.notepad-page {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    margin: 0 6px 6px;
+    padding: 16px 20px;
+    background: #FFFFFF;
+    border-left: 2px solid #777E87;
+    border-top: 2px solid #777E87;
+    border-right: 2px solid #EAEAEA;
+    border-bottom: 2px solid #EAEAEA;
+}
+.notepad-text {
+    margin: 0 0 12px;
+    font-family: 'LowresPixel';
+    font-size: 18px;
+    line-height: 1.45;
+    color: #1E1E1E;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+/* ---------- Captures dans le LISEZMOI ---------- */
+.readme-shots {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin: 4px 0 16px;
+}
+.readme-shot {
+    padding: 0;
+    border: 2px solid #3E4B4D;
+    background: #FFFFFF;
+    cursor: zoom-in;
+    line-height: 0;
+}
+.readme-shot img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+.readme-shot:hover,
+.readme-shot:focus-visible {
+    outline: 2px solid #2C8CB4;
+    outline-offset: 1px;
+}
+
+/* ---------- Menus du Bloc-notes (Fichier, Édition, ?) ---------- */
+.menubar98 { gap: 0; position: relative; z-index: 2; }
+.menu98 { position: relative; }
+.menu98-title {
+    padding: 2px 10px;
+    border: 1px solid transparent;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: inherit;
+}
+.menu98-title:hover,
+.menu98.open .menu98-title {
+    border-color: #FFFFFF #777E87 #777E87 #FFFFFF;
+}
+.menu98.open .menu98-title {
+    border-color: #777E87 #FFFFFF #FFFFFF #777E87;
+}
+.menu98-list {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 100%;
+    min-width: 200px;
+    padding: 2px;
+    background: #BABCBF;
+    border: 2px solid;
+    border-color: #EAEAEA #4F5863 #4F5863 #EAEAEA;
+    box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25);
+}
+.menu98.open .menu98-list { display: block; }
+.menu98-list button {
+    display: block;
+    width: 100%;
+    padding: 4px 22px;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: #1E1E1E;
+    text-align: left;
+    cursor: inherit;
+    white-space: nowrap;
+}
+.menu98-list button:hover,
+.menu98-list button:focus-visible {
+    outline: none;
+    background: #091B63;
+    color: #FFFFFF;
+}
+
+/* ---------- Captures de téléphone (en hauteur) ---------- */
+.readme-shots.phone {
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+}
+.readme-shots.phone .readme-shot img {
+    aspect-ratio: 9 / 20;
+}

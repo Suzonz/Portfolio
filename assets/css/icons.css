@@ -99,3 +99,7 @@
     height: 20px;
     z-index: 6;
 }
+
+/* ---------- Icônes du bureau déplacées librement ---------- */
+.icon-grid.free .icon { position: absolute; }
+.icon.moving { opacity: 0.75; z-index: 5; }

@@ -54,7 +54,7 @@ Portfolio.assets = (() => {
 
     /**
      * Dossier ouvert avec le logo du projet sur une feuille qui dépasse.
-     * Le logo est pixelisé à la même échelle que le dossier par `desktop/explorer.js`.
+     * Le logo est pixelisé à la même échelle que le dossier par `desktop/folder-logos.js`.
      */
     const openFolder = image => `
 <svg class="folder-svg" viewBox="0 0 32 26" shape-rendering="crispEdges" aria-hidden="true">

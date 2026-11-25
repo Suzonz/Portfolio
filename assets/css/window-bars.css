@@ -1,0 +1,39 @@
+/* ============================================================
+   BARRES DES FENÊTRES, COMME DANS WINDOWS 98
+   Icône du titre, Agrandir ⇄ Restaurer, fenêtre inactive grisée,
+   barres qui ne rétrécissent jamais
+============================================================ */
+
+/* Petite icône à gauche du titre */
+.windows-bar .title-icon {
+    width: 22px;
+    height: 22px;
+    margin-left: 10px;
+    align-self: center;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+.windows-bar .title-icon + .window-title {
+    padding-left: 10px;
+    margin-right: auto;
+}
+
+/* Agrandir ⇄ Restaurer */
+.bar-button.btn-restore,
+.file.fullscreen .bar-button.btn-enlarge { display: none; }
+.file.fullscreen .bar-button.btn-restore { display: inline; }
+
+/* Fenêtre inactive : barre de titre grise */
+.file:not(.active) > .windows-bar { background-color: #7F8287; }
+.file:not(.active) > .windows-bar .window-title { color: #C9CACD; }
+
+/* Les barres fixes ne doivent jamais se faire écraser par un contenu trop grand :
+   c'est le contenu qui défile, pas la barre de titre qui rétrécit */
+.windows-bar,
+.explorer-toolbar,
+.menubar98,
+.viewer-bar,
+.wizard-buttons,
+.exe-note {
+    flex-shrink: 0;
+}

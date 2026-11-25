@@ -1,0 +1,74 @@
+/* ============================================================
+   BARRE DES TÂCHES : onglets des fenêtres et zone de notification
+============================================================ */
+
+/* ---------- Barre des tâches : onglets + zone de notification ---------- */
+.minimized-windows {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    margin-left: 6px !important;
+}
+
+.minimized-tab {
+    width: 200px;
+    min-width: 60px;
+    flex-shrink: 1;
+    height: 34px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+}
+
+.tray {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    margin-right: 4px;
+    padding: 0 10px;
+    border-left: 2px solid #777E87;
+    border-top: 2px solid #777E87;
+    border-right: 2px solid #EAEAEA;
+    border-bottom: 2px solid #EAEAEA;
+    font-family: 'Silkscreen';
+    font-size: 16px;
+    color: #32363A;
+}
+
+.tray-sound {
+    display: flex;
+    padding: 0;
+    background: none;
+    border: none;
+    color: #32363A;
+}
+
+.tray-sound svg {
+    width: 20px;
+    height: 20px;
+}
+
+.tray-sound .cross,
+.tray-sound.muted .wave {
+    display: none;
+}
+
+.tray-sound.muted .cross {
+    display: inline;
+}
+
+/* Icône dans les onglets de la barre des tâches */
+.minimized-tab { gap: 8px; }
+.minimized-tab .tab-icon {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+.minimized-tab .tab-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

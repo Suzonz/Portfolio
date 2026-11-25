@@ -5,7 +5,7 @@
 //
 //  Chaque élément de menu porte :
 //   - data-action : action de fenêtre (close, back, refresh…), gérée par
-//     desktop/windows.js et desktop/explorer.js ;
+//     desktop/windows.js et desktop/navigation.js ;
 //   - ou data-cmd : commande enregistrée ici par un module avec on().
 // ============================================================
 Portfolio.menubar = (() => {

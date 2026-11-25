@@ -1,0 +1,157 @@
+/* ============================================================
+   ASSISTANT PARCOURS (comme les assistants de Windows 98)
+============================================================ */
+.wizard-file {
+    width: min(820px, 94vw);
+    height: min(560px, calc(100vh - 90px));
+}
+.wizard {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    outline: none;
+}
+.wizard-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    gap: 22px;
+    padding: 14px 18px 16px;
+}
+
+/* À gauche : l'image de l'assistant (fond bleu tramé) et les dates */
+.wizard-side {
+    flex: 0 0 210px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: 18px 12px;
+    overflow-y: auto;
+    background:
+        repeating-conic-gradient(rgba(255, 255, 255, 0.07) 0 25%, transparent 0 50%) 0 0 / 4px 4px,
+        linear-gradient(#0E2A86, #091B63);
+    border: 2px solid;
+    border-color: #4F5863 #EAEAEA #EAEAEA #4F5863;
+}
+.wizard-art {
+    width: 96px;
+    height: 96px;
+    image-rendering: pixelated;
+    filter: drop-shadow(3px 3px 0 rgba(0, 0, 0, 0.35));
+}
+.parcours-steps {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.parcours-step {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    background: none;
+    font-family: 'Silkscreen';
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: #C9D3F5;
+    text-align: left;
+    cursor: inherit;
+}
+.parcours-dot {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    background: #091B63;
+    border: 3px solid #C9D3F5;
+    box-sizing: border-box;
+}
+.parcours-step:hover { color: #FFFFFF; }
+.parcours-step.current {
+    color: #FFFFFF;
+    border: 1px dotted #FFFFFF;
+}
+.parcours-step.current .parcours-dot {
+    background: #E9C26E;
+    border-color: #FFFFFF;
+}
+
+/* À droite : le texte de l'étape */
+.wizard-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    font-family: 'LowresPixel';
+    font-size: 20px;
+    line-height: 1.5;
+    color: #1E1E1E;
+}
+/* Page d'accueil de l'Assistant */
+.parcours-card.wizard-welcome h3 { font-size: 22px; margin-bottom: 18px; }
+.parcours-card.wizard-welcome p { margin: 0 0 14px; }
+.parcours-cards { flex: 1; }
+.parcours-card p { margin: 0; }
+.parcours-card .timeline-date {
+    margin-bottom: 6px;
+    font-family: 'Silkscreen';
+    font-size: 15px;
+    letter-spacing: 1px;
+    color: #091B63;
+}
+.parcours-card h3 {
+    margin: 0 0 4px;
+    font-family: 'Silkscreen';
+    font-size: 19px;
+    font-weight: normal;
+    line-height: 1.35;
+    letter-spacing: 1px;
+    color: #091B63;
+}
+.parcours-card .timeline-lieu {
+    margin-bottom: 12px;
+    color: #4A4F57;
+}
+.parcours-count {
+    margin: 0;
+    font-family: 'Silkscreen';
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: #4A4F57;
+}
+
+/* En bas : trait gravé puis < Précédent  Suivant >  Annuler */
+.wizard-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0 18px;
+    padding: 12px 0 14px;
+    border-top: 2px solid;
+    border-image: linear-gradient(#777E87 50%, #FFFFFF 50%) 1;
+}
+.wizard-buttons .btn98 {
+    min-width: 120px;
+    padding: 6px 12px;
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+.wizard-buttons .btn98:disabled { color: #8A8F96; cursor: inherit; }
+
+@media (max-width: 768px) {
+    .wizard-body { flex-direction: column; gap: 12px; padding: 10px; }
+    .wizard-side { flex: 0 0 auto; flex-direction: row; padding: 10px; }
+    .wizard-art { width: 48px; height: 48px; }
+    .parcours-step { font-size: 10px; padding: 4px; }
+    .wizard-buttons { margin: 0 10px; }
+    .wizard-buttons .btn98 { min-width: 0; flex: 1; font-size: 11px; padding: 6px 4px; }
+}

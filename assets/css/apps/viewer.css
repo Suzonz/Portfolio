@@ -1,0 +1,113 @@
+/* ============================================================
+   VISIONNEUSE D'IMAGES (CV, photo de profil, captures des projets)
+============================================================ */
+
+/* Visionneuses : CV (portrait) et photo de profil */
+.cv-file {
+    width: min(760px, 94vw);
+    height: calc(100vh - 100px);
+}
+.pic-file {
+    width: min(460px, 92vw);
+    height: min(560px, calc(100vh - 80px));
+}
+
+/* ---------- Visionneuse d'images ---------- */
+.viewer-file {
+    width: min(1000px, 92vw);
+    height: min(720px, calc(100vh - 70px));
+}
+.viewer {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 6px 6px;
+}
+.viewer-screen {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFFFFF;
+    border-left: 2px solid #777E87;
+    border-top: 2px solid #777E87;
+    border-right: 2px solid #EAEAEA;
+    border-bottom: 2px solid #EAEAEA;
+}
+.viewer-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+}
+.viewer-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'LowresPixel';
+    font-size: 17px;
+}
+.viewer-name { flex: 1; text-align: center; }
+.viewer-count { min-width: 50px; text-align: right; }
+
+.viewer-bar .btn98 { padding: 4px 10px; }
+
+/* ---------- Visionneuse : une seule image, zoom ---------- */
+.viewer[data-single] .viewer-nav,
+.viewer[data-single] .viewer-count { display: none; }
+.viewer-zoom { display: inline-flex; gap: 4px; margin-left: auto; }
+.viewer-zoom .btn98 { padding: 4px 8px; font-size: 14px; min-width: 34px; }
+.viewer-screen { overflow: auto; }
+.viewer-img { margin: auto; }
+.viewer.zoomed .viewer-img { max-width: none; max-height: none; }
+.viewer.zoomed .viewer-screen { display: block; }
+.viewer-name { flex: 0 1 auto; }
+
+.viewer-phone-file {
+    width: min(520px, 92vw);
+    height: calc(100vh - 100px);
+}
+
+/* ---------- Barre de la visionneuse : même style que la barre d'adresse ---------- */
+.viewer-bar {
+    gap: 10px;
+    min-height: 36px;
+    padding: 2px 0 4px;
+}
+.viewer-bar .btn98 {
+    height: 32px;
+    min-width: 40px;
+    padding: 0 10px;
+    font-size: 16px;
+}
+.viewer-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-family: 'Silkscreen';
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    background-color: #D8D9DB;
+    border-left: 2px solid #777E87;
+    border-top: 2px solid #777E87;
+    border-right: 2px solid #EAEAEA;
+    border-bottom: 2px solid #EAEAEA;
+}
+.viewer-count {
+    font-family: 'Silkscreen';
+    font-size: 14px;
+    letter-spacing: 1px;
+}
+.viewer-zoom { margin-left: 0; gap: 6px; }
+.viewer-zoom .btn98 { font-size: 16px; min-width: 40px; }
+.viewer-zoom .viewer-zoom-level { min-width: 76px; font-size: 14px; }

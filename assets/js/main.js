@@ -1,6 +1,6 @@
 // ============================================================
 //  DÉMARRAGE DU PORTFOLIO
-//  1. construit le bureau à partir de data/config.js
+//  1. construit le bureau à partir de data/ (config, projets, technos, historique)
 //  2. branche chaque module, dans l'ordre où ils dépendent les uns des autres
 // ============================================================
 (() => {

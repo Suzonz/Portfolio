@@ -1,0 +1,139 @@
+/* ============================================================
+   BOÎTES DE DIALOGUE (messages, « Propriétés » d'une techno)
+============================================================ */
+
+/* ---------- Boîte de dialogue ---------- */
+.dialog-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Transparent : Windows 98 ne grisait pas l'écran derrière une boîte,
+       mais on ne peut rien toucher d'autre tant qu'elle est ouverte. */
+    background: transparent;
+}
+
+/* Clic à côté d'une boîte : sa barre de titre clignote (comme sous Windows 98) */
+.dialog98.flash > .windows-bar { background-color: #7F8287; }
+.dialog98.flash > .windows-bar .window-title { color: #C9CACD; }
+
+.dialog98 {
+    width: min(420px, 92vw);
+    background-color: #BABCBF;
+    border-left: 2px solid #E4E4E4;
+    border-top: 2px solid #E4E4E4;
+    border-right: 2px solid #4F5863;
+    border-bottom: 2px solid #4F5863;
+    border-radius: 5px;
+    box-shadow: 4px 4px 10px rgba(0, 0, 0, 0.35);
+}
+
+.dialog98 .window-title {
+    font-size: 18px;
+}
+
+.dialog-body {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    font-family: 'LowresPixel';
+    font-size: 20px;
+    color: #32363A;
+}
+
+.dialog-body p {
+    margin: 0;
+}
+
+.dialog-icon {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #091B63;
+    color: #FFFFFF;
+    font-family: 'Silkscreen';
+    font-size: 20px;
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: center;
+    padding: 0 20px 18px;
+}
+
+.dialog-actions .btn98 {
+    min-width: 90px;
+}
+
+.props98 { width: min(440px, 94vw); }
+.props98 .windows-bar { display: flex; align-items: center; justify-content: space-between; }
+.props-tabs {
+    display: flex;
+    margin: 10px 10px 0;
+}
+.props-tab {
+    position: relative;
+    top: 2px;
+    padding: 4px 14px;
+    font-family: 'LowresPixel';
+    font-size: 17px;
+    background: #BABCBF;
+    border-left: 2px solid #FFFFFF;
+    border-top: 2px solid #FFFFFF;
+    border-right: 2px solid #4F5863;
+    border-radius: 3px 3px 0 0;
+}
+.props-panel {
+    margin: 0 10px 14px;
+    padding: 16px;
+    border-left: 2px solid #FFFFFF;
+    border-top: 2px solid #FFFFFF;
+    border-right: 2px solid #4F5863;
+    border-bottom: 2px solid #4F5863;
+    font-family: 'LowresPixel';
+    font-size: 17px;
+    color: #1E1E1E;
+}
+.props-head {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+.props-head img { width: 48px; height: 48px; object-fit: contain; }
+.props-name { margin: 0; font-size: 20px; }
+.props-sep {
+    margin: 14px 0;
+    border: 0;
+    border-top: 1px solid #777E87;
+    border-bottom: 1px solid #FFFFFF;
+}
+.props-rows {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 14px;
+    margin: 0;
+}
+.props-rows dd { margin: 0; }
+.props-label, .props-value { margin: 0 0 8px; }
+.props-projects {
+    margin: 0;
+    padding-left: 18px;
+}
+.props-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: #0000AA;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.props-link:hover, .props-link:focus-visible { color: #2C8CB4; }
+.props98 .dialog-actions { gap: 10px; }
