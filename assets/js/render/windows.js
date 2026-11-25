@@ -124,7 +124,7 @@ Portfolio.render = (() => {
         return explorerView({
             view: p.id,
             title: p.name,
-            address: `C:\\Mes Documents\\Projets\\${p.name}`,
+            address: `C:\\Mes documents\\Projets\\${p.name}`,
             hidden: true,
             side: `
                 ${p.icon ? `<img class="side-logo" src="${IMAGES}${escapeHTML(p.icon)}" alt="">` : ''}
@@ -144,13 +144,13 @@ Portfolio.render = (() => {
         const root = explorerView({
             view: 'root',
             title: 'Projets',
-            address: 'C:\\Mes Documents\\Projets',
+            address: 'C:\\Mes documents\\Projets',
             side: `
                 <p class="side-title">Projets</p>
                 <p class="side-text side-selection">Double-clique sur un dossier pour l'ouvrir.</p>`,
             main: { className: 'folder-grid', html: folders }
         });
-        return explorerWindow('C:\\Mes Documents\\Projets', root + config.projects.map(projectView).join(''));
+        return explorerWindow('C:\\Mes documents\\Projets', root + config.projects.map(projectView).join(''));
     }
 
     // ---------- TECHNOLOGIES ----------
@@ -166,24 +166,19 @@ Portfolio.render = (() => {
             icon: technoImg(t),
             label: t.label
         })).join('');
-        return explorerWindow('C:\\Mes Documents\\Technologies', `
+        return explorerWindow('Panneau de configuration', `
             <div class="explorer-body">
                 <aside class="explorer-side">${side}</aside>
                 <div class="explorer-main techno-grid">${grid}</div>
             </div>`);
     }
 
-    // ---------- POSTE DE TRAVAIL (lecteurs → C:\ → Mes Documents) ----------
+    // ---------- POSTE DE TRAVAIL, MES DOCUMENTS, PROGRAM FILES ----------
+    // Comme sous Windows 98 :
+    //   Poste de travail → A:, C:, D:, Panneau de configuration (les technos)
+    //   C:\ → Mes documents (les contenus), Program Files (les programmes), Windows
     // data-go : dossier d'une autre fenêtre, ouvert à la place (avec l'historique) ;
     // data-say : message de Windows (lecteur vide…), voir desktop/explorer.js
-    const MY_DOCUMENTS = [
-        { name: 'Projets', type: 'Dossier de fichiers', attrs: 'data-go="projects"' },
-        { name: 'Technologies', type: 'Dossier de fichiers', attrs: 'data-go="techno"' },
-        { name: 'Parcours.exe', type: 'Application', attrs: 'data-open="parcours"', image: 'icone-parcours.svg' },
-        { name: 'CV.jpg', type: 'Image JPEG', attrs: 'data-open="cv"', image: 'icone-cv.png' },
-        { name: 'Contact', type: 'Raccourci vers la messagerie', attrs: 'data-open="contact"', image: 'icone-contact.png' }
-    ];
-
     const fileIcon = image => `<img class="file-icon" src="${IMAGES}${image}" alt="">`;
 
     function folderView({ view, title, address, hidden, hint, entries }) {
@@ -212,24 +207,43 @@ Portfolio.render = (() => {
                 entries: [
                     { name: 'Disquette 3,5 (A:)', type: 'Lecteur de disquettes', attrs: 'data-say="drive-a"', icon: DRIVES.a },
                     { name: 'Disque local (C:)', type: 'Disque local', attrs: 'data-nav="c"', icon: DRIVES.c },
-                    { name: 'CD-ROM (D:)', type: 'Lecteur de CD-ROM', attrs: 'data-say="drive-d"', icon: DRIVES.d }
+                    { name: 'CD-ROM (D:)', type: 'Lecteur de CD-ROM', attrs: 'data-say="drive-d"', icon: DRIVES.d },
+                    { name: 'Panneau de configuration', type: 'Dossier système', attrs: 'data-go="techno"', image: 'icone-techno.png' }
                 ]
             }),
             folderView({
                 view: 'c', title: 'Disque local (C:)', address: 'C:\\', hidden: true,
                 hint: "Double-clique sur un dossier pour l'ouvrir.",
                 entries: [
-                    { name: 'Mes Documents', type: 'Dossier de fichiers', attrs: 'data-nav="docs"' },
+                    { name: 'Mes documents', type: 'Dossier de fichiers', attrs: 'data-go="docs"' },
+                    { name: 'Program Files', type: 'Dossier de fichiers', attrs: 'data-nav="programs"' },
                     { name: 'Windows', type: 'Dossier système', attrs: 'data-say="windows"' }
                 ]
             }),
             folderView({
-                view: 'docs', title: 'Mes Documents', address: 'C:\\Mes Documents', hidden: true,
-                hint: "Double-clique sur un élément pour l'ouvrir.",
-                entries: MY_DOCUMENTS
+                view: 'programs', title: 'Program Files', address: 'C:\\Program Files', hidden: true,
+                hint: "Double-clique sur un programme pour le lancer.",
+                entries: [
+                    { name: 'Parcours.exe', type: 'Application', attrs: 'data-open="parcours"', image: 'icone-parcours.svg' },
+                    { name: 'Messagerie.exe', type: 'Application', attrs: 'data-open="contact"', image: 'icone-contact.png' }
+                ]
             })
         ];
         return explorerWindow('Poste de travail', views.join(''));
+    }
+
+    function myDocuments() {
+        return explorerWindow('C:\\Mes documents', folderView({
+            view: 'root', title: 'Mes documents', address: 'C:\\Mes documents',
+            hint: "Double-clique sur un élément pour l'ouvrir.",
+            entries: [
+                { name: 'Projets', type: 'Dossier de fichiers', attrs: 'data-go="projects"' },
+                { name: 'CV.jpg', type: 'Image JPEG', attrs: 'data-open="cv"', image: 'icone-cv.png' },
+                { name: 'Hello_world.txt', type: 'Document texte', attrs: 'data-open="hello_world"', image: 'icone-txt.png' },
+                { name: 'Langues.txt', type: 'Document texte', attrs: 'data-open="langues"', image: 'icone-txt.png' },
+                { name: 'Profil-pic.jpg', type: 'Image JPEG', attrs: 'data-open="profil-pic"', image: 'icone-img.png' }
+            ]
+        }));
     }
 
     // ---------- CORBEILLE (vide : tout a déjà été recyclé) ----------
@@ -393,15 +407,16 @@ Portfolio.render = (() => {
 
         const list = [
             { id: 'poste', label: 'Poste de travail', title: 'Poste de travail', size: 'explorer', icon: 'icone-poste.svg', content: computer() },
+            { id: 'docs', label: 'Mes documents', title: 'Mes documents', size: 'explorer', icon: 'icone-documents.svg', content: myDocuments() },
             { id: 'corbeille', label: 'Corbeille', title: 'Corbeille', size: 'explorer', icon: 'icone-corbeille.svg', content: recycleBin() },
             { id: 'projects', label: 'Projets', title: 'Projets', size: 'explorer', icon: 'icone-projet.png', content: projects() },
-            { id: 'techno', label: 'Technologies', title: 'Technologies', size: 'explorer', icon: 'icone-techno.png', content: technologies() },
+            { id: 'techno', label: 'Panneau de configuration', title: 'Panneau de configuration', size: 'explorer', icon: 'icone-techno.png', content: technologies() },
             { id: 'parcours', label: 'Assistant Parcours', title: 'Assistant Parcours', size: 'wizard', icon: 'icone-parcours.svg',
-              address: 'C:\\Mes Documents\\Parcours.exe', content: parcoursWizard() },
+              address: 'C:\\Program Files\\Parcours.exe', content: parcoursWizard() },
             { id: 'cv', label: 'CV.jpg', title: 'CV.jpg - Visionneuse', size: 'cv', icon: 'icone-cv.png',
               content: viewer([{ src: `${IMAGES}CV.jpg`, name: 'CV.jpg' }], 'CV de Suzon Robin') },
             { id: 'contact', label: 'Contact', title: 'Contact', size: 'contact', icon: 'icone-contact.png',
-              address: 'C:\\Mes Documents\\Contact', content: contactForm },
+              address: 'C:\\Program Files\\Messagerie.exe', content: contactForm },
             { id: 'hello_world', label: 'Hello_world.txt', title: 'Hello_world.txt - Bloc-notes', size: 'notepad-small', icon: 'icone-txt.png', content: textFile(hello) },
             { id: 'langues', label: 'Langues.txt', title: 'Langues.txt - Bloc-notes', size: 'notepad-small', icon: 'icone-txt.png', content: textFile(langues) },
             { id: 'profil-pic', label: 'Profil-pic.jpg', title: 'Profil-pic.jpg - Visionneuse', size: 'pic', icon: 'icone-img.png',
@@ -447,11 +462,13 @@ Portfolio.render = (() => {
         </div>`;
     }
 
+    /** Icône du bureau ; un raccourci porte la petite flèche de Windows. */
     function iconHTML(icon) {
         return `
-        <div class="${icon.id} icon" data-file="${icon.id}" tabindex="0">
+        <div class="${icon.id} icon" data-file="${icon.id}" ${icon.shortcut ? 'data-shortcut' : ''} tabindex="0">
             <div class="img-wrapper">
                 <img src="${IMAGES}${escapeHTML(icon.image)}" alt="" draggable="false">
+                ${icon.shortcut ? `<img class="shortcut-arrow" src="${IMAGES}raccourci.svg" alt="" draggable="false">` : ''}
             </div>
             <p>${pixel(icon.label)}</p>
         </div>`;
@@ -459,9 +476,9 @@ Portfolio.render = (() => {
 
     /** Construit le bureau : icônes et fenêtres (toutes cachées au départ). */
     function renderDesktop() {
-        document.getElementById('icons-left-container').innerHTML = config.iconsLeft.map(iconHTML).join('');
-        document.getElementById('icons-right-container').innerHTML = config.iconsRight.map(iconHTML).join('');
-        document.getElementById('icons-corner-container').innerHTML = config.iconsCorner.map(iconHTML).join('');
+        document.getElementById('icons-system-container').innerHTML = config.desktop.system.map(iconHTML).join('');
+        document.getElementById('icons-shortcuts-container').innerHTML =
+            config.desktop.shortcuts.map(i => iconHTML({ ...i, shortcut: true })).join('');
         document.getElementById('windows-container').innerHTML = windowList().map(windowHTML).join('');
     }
 

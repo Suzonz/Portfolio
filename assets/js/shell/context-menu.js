@@ -29,20 +29,15 @@ Portfolio.contextMenu = (() => {
         const cfg = portfolioConfig;
         const where = ['Emplacement', 'C:\\WINDOWS\\Bureau'];
         const rows = {
-            projects: [['Type', 'Dossier de fichiers'], ['Contenu', `${cfg.projects.length} projets`], where,
-                       ['Remarque', 'Tous faits main. Aucun copier-coller (enfin… presque).']],
-            techno: [['Type', 'Dossier de fichiers'], ['Contenu', `${cfg.technos.length} technologies`], where,
-                     ['Remarque', 'Attention : ce dossier grossit tout seul.']],
-            parcours: [['Type', 'Application'], ['Contenu', `Assistant en ${cfg.parcours.length} étapes`], where,
-                       ['Remarque', 'De la réception au code : un joli changement de poste.']],
-            cv: [['Type', 'Image JPEG'], ['Taille', '366 Ko'], where, ['Remarque', 'À imprimer sans modération.']],
-            contact: [['Type', 'Raccourci vers la messagerie'], ['Cible', cfg.contact.email], where,
-                      ['Remarque', "Réponse plus rapide qu'un fax. Promis."]],
-            hello_world: [['Type', 'Document texte'], ['Taille', '1 Ko'], where,
-                          ['Remarque', 'Le tout premier programme de chaque développeur.']],
-            langues: [['Type', 'Document texte'], ['Taille', '1 Ko'], where, ['Remarque', 'Hello ! Bonjour ! (Et miaou.)']],
-            'profil-pic': [['Type', 'Image JPEG'], ['Taille', '23 Ko'], where, ['Remarque', 'Photo non retouchée.']],
-            corbeille: [['Type', 'Corbeille'], ['Contenu', '0 octet'], where, ['Remarque', 'Tout a déjà été recyclé.']]
+            docs: [['Type', 'Dossier système'], ['Cible', 'C:\\Mes documents'],
+                   ['Remarque', 'Les projets, le CV… tout est rangé ici. Enfin, presque tout.']],
+            corbeille: [['Type', 'Corbeille'], ['Contenu', '0 octet'], where, ['Remarque', 'Tout a déjà été recyclé.']],
+            projects: [['Type', 'Raccourci vers un dossier'], ['Cible', 'C:\\Mes documents\\Projets'],
+                       ['Contenu', `${cfg.projects.length} projets`], ['Remarque', 'Tous faits main. Aucun copier-coller (enfin… presque).']],
+            cv: [['Type', 'Raccourci vers une image JPEG'], ['Cible', 'C:\\Mes documents\\CV.jpg'],
+                 ['Taille', '366 Ko'], ['Remarque', 'À imprimer sans modération.']],
+            contact: [['Type', 'Raccourci vers une application'], ['Cible', 'C:\\Program Files\\Messagerie.exe'],
+                      ['Adresse', cfg.contact.email], ['Remarque', "Réponse plus rapide qu'un fax. Promis."]]
         }[icon.dataset.file] || [['Type', 'Fichier'], where];
 
         Portfolio.dialogs.properties({ name: icon.querySelector('p').textContent, icon: icon.querySelector('img').src, rows });

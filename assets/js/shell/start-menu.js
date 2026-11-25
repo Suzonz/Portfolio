@@ -67,14 +67,9 @@ Portfolio.startMenu = (() => {
     }
 
     function build() {
-        const icons = [...portfolioConfig.iconsLeft, ...portfolioConfig.iconsRight];
-        // Comme sous Windows, le menu n'affiche pas les extensions (.exe…)
-        const entries = portfolioConfig.startMenu
-            .map(id => icons.find(i => i.id === id))
-            .filter(Boolean)
-            .map(i => `
+        const entries = portfolioConfig.startMenu.map(i => `
                 <button type="button" class="start-menu-item" data-open="${i.id}">
-                    <img src="./assets/images/${escapeHTML(i.image)}" alt=""><span>${pixel(i.label.replace(/\.(exe|txt|jpg)$/i, ''))}</span>
+                    <img src="./assets/images/${escapeHTML(i.image)}" alt=""><span>${pixel(i.label)}</span>
                 </button>`).join('');
 
         menu = document.createElement('nav');

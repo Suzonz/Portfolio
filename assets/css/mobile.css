@@ -17,9 +17,7 @@
         padding: 16px;
     }
 
-    .icons-left,
-    .icons-right,
-    .icons-corner {
+    .icons-column {
         display: contents;
     }
 
@@ -31,6 +29,13 @@
 
     .icon img {
         height: 42px;
+    }
+
+    /* Noms longs sur deux lignes, comme sous Windows 98 */
+    .icon p {
+        white-space: normal;
+        text-align: center;
+        line-height: 1.1;
     }
 
     /* Fenêtres : toujours plein écran */

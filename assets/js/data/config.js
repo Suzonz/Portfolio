@@ -178,24 +178,30 @@ const portfolioConfig = {
     langues: ['Français : langue maternelle', 'Anglais : bilingue'],
 
     // ---------- ICÔNES DU BUREAU ----------
-    iconsLeft: [
-        { id: 'projects', label: 'Projets', image: 'icone-projet.png' },
-        { id: 'techno', label: 'Technologies', image: 'icone-techno.png' },
-        { id: 'parcours', label: 'Parcours.exe', image: 'icone-parcours.svg' },
-        { id: 'cv', label: 'CV', image: 'icone-cv.png' },
-        { id: 'contact', label: 'Contact', image: 'icone-contact.png' }
-    ],
-    iconsRight: [
-        { id: 'poste', label: 'Poste de travail', image: 'icone-poste.svg' },
-        { id: 'hello_world', label: 'Hello_world', image: 'icone-txt.png' },
-        { id: 'langues', label: 'Langues', image: 'icone-txt.png' },
-        { id: 'profil-pic', label: 'Profil-pic', image: 'icone-img.png' }
-    ],
-    // Icône posée en bas à droite du bureau
-    iconsCorner: [
-        { id: 'corbeille', label: 'Corbeille', image: 'icone-corbeille.svg' }
-    ],
+    // Comme sous Windows 98 : les icônes du système en première colonne,
+    // puis des raccourcis (petite flèche) vers ce qu'on cherche le plus.
+    // Tout le reste est rangé dans Mes documents, Program Files
+    // et le Panneau de configuration (via le Poste de travail).
+    desktop: {
+        system: [
+            { id: 'poste', label: 'Poste de travail', image: 'icone-poste.svg' },
+            { id: 'docs', label: 'Mes documents', image: 'icone-documents.svg' },
+            { id: 'corbeille', label: 'Corbeille', image: 'icone-corbeille.svg' }
+        ],
+        shortcuts: [
+            { id: 'projects', label: 'Projets', image: 'icone-projet.png' },
+            { id: 'cv', label: 'CV', image: 'icone-cv.png' },
+            { id: 'contact', label: 'Contact', image: 'icone-contact.png' }
+        ]
+    },
 
     // Entrées du menu Démarrer (dans l'ordre)
-    startMenu: ['projects', 'techno', 'parcours', 'cv', 'contact']
+    startMenu: [
+        { id: 'docs', label: 'Mes documents', image: 'icone-documents.svg' },
+        { id: 'projects', label: 'Projets', image: 'icone-projet.png' },
+        { id: 'techno', label: 'Technologies', image: 'icone-techno.png' },
+        { id: 'parcours', label: 'Parcours', image: 'icone-parcours.svg' },
+        { id: 'cv', label: 'CV', image: 'icone-cv.png' },
+        { id: 'contact', label: 'Contact', image: 'icone-contact.png' }
+    ]
 };

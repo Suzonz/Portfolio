@@ -1,8 +1,9 @@
 // ============================================================
-//  EXPLORATEUR (Poste de travail, Projets, Technologies, Corbeille)
+//  EXPLORATEUR (Poste de travail, Mes documents, Projets,
+//  Panneau de configuration, Corbeille)
 //  - dossiers et sous-dossiers dans la même fenêtre (vues)
 //  - historique ◀ ▶ et dossier parent, qui suivent le passage d'une
-//    fenêtre à l'autre (Poste de travail → Mes Documents → Projets…)
+//    fenêtre à l'autre (Poste de travail → Mes documents → Projets…)
 //  - barre d'adresse modifiable
 //  - plusieurs fenêtres du même dossier (copies), comme sous Windows
 //  - sélection (clic, Ctrl + clic, Ctrl + A, flèches), panneau de gauche
@@ -13,8 +14,12 @@ Portfolio.explorer = (() => {
     const win = Portfolio.windows;
 
     const ITEMS = '.folder-item, .techno-item';
-    const COMPUTER = 'poste de travail';      // adresses sans lecteur
-    const ROOTS = [COMPUTER, 'corbeille'];
+    const COMPUTER = 'poste de travail';
+    // Adresses sans lecteur, et leur dossier parent
+    const ROOT_PARENTS = { [COMPUTER]: null, corbeille: null, 'panneau de configuration': COMPUTER };
+    const isRoot = key => key in ROOT_PARENTS;
+    // Un nom seul (« projets », « parcours ») est cherché dans ces dossiers
+    const SEARCH_PATH = ['c:\\mes documents', 'c:\\program files', 'c:'];
 
     let container;
     const templates = new Map(); // type de fenêtre → fenêtre d'origine
@@ -238,21 +243,25 @@ Portfolio.explorer = (() => {
 
     // ============================================================
     //  ADRESSES
-    //  C:\Mes Documents\Projets\Cat Invader, …\Cat Invader\LISEZMOI.txt,
+    //  C:\Mes documents\Projets\Cat Invader, …\Cat Invader\LISEZMOI.txt,
     //  « parcours », « Poste de travail », un lien https://…
     // ============================================================
-    /** Clé de comparaison : sans accents ni majuscules, avec des \, chemin complet. */
-    function addressKey(text) {
-        let key = plain(text).toLowerCase().trim()
-            .replace(/\//g, '\\').replace(/\s*\\\s*/g, '\\').replace(/\s+/g, ' ').replace(/\\+$/, '');
-        if (!/^[a-z]:/.test(key) && !ROOTS.includes(key)) key = `c:\\mes documents\\${key.replace(/^\\/, '')}`;
-        return key;
+    /** Clé de comparaison : sans accents ni majuscules, avec des \. */
+    const addressKey = text => plain(text).toLowerCase().trim()
+        .replace(/\//g, '\\').replace(/\s*\\\s*/g, '\\').replace(/\s+/g, ' ').replace(/\\+$/, '');
+
+    /** Destination d'une adresse tapée : chemin complet, dossier spécial, ou nom seul. */
+    function findRoute(text) {
+        const key = addressKey(text);
+        if (/^[a-z]:/.test(key) || isRoot(key)) return routes.get(key);
+        const name = key.replace(/^\\/, '');
+        return SEARCH_PATH.map(dir => routes.get(`${dir}\\${name}`)).find(Boolean);
     }
 
-    /** Dossier parent : C:\Mes Documents\Projets → C:\Mes Documents → C: → Poste de travail. */
+    /** Dossier parent : C:\Mes documents\Projets → C:\Mes documents → C: → Poste de travail. */
     function parentRoute(file) {
         const key = addressKey(currentAddress(file));
-        if (ROOTS.includes(key)) return null;
+        if (isRoot(key)) return routes.get(ROOT_PARENTS[key]) || null;
         const parent = /^[a-z]:$/.test(key) ? COMPUTER : key.slice(0, key.lastIndexOf('\\'));
         return routes.get(parent) || null;
     }
@@ -297,7 +306,7 @@ Portfolio.explorer = (() => {
             window.open(/^www\./i.test(raw) ? `https://${raw}` : raw, '_blank', 'noopener');
             return resetAddress(file);
         }
-        const route = routes.get(addressKey(raw));
+        const route = findRoute(raw);
         if (!route) {
             resetAddress(file);
             return Portfolio.dialogs.message('Adresse', `Impossible de trouver « ${raw} ». Vérifiez l'orthographe et réessayez.`, { icon: 'error' });
