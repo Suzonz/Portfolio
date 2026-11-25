@@ -6,16 +6,15 @@ Le portfolio de Suzon Robin, développeuse web et mobile, présenté comme un bu
 
 Le bureau montre, comme sous Windows 98, le **Poste de travail**, **Mes documents** et la **Corbeille**, plus trois raccourcis : **Projets**, **CV** et **Contact**. Tout est rangé comme sur un vrai disque :
 
-- `C:\Mes documents` : **Projets** (un dossier par projet, avec un `LISEZMOI.txt`, les captures, les liens et parfois le programme `.exe` à lancer), le **CV** et quelques fichiers personnels.
-- `C:\Program Files` : **Parcours.exe**, un assistant qui déroule le parcours étape par étape, et **Messagerie.exe** pour écrire un message.
-- **Panneau de configuration** (dans le Poste de travail) : les **technologies** utilisées. Un double-clic ouvre leurs *Propriétés*, avec les projets où elles servent.
-- Et quelques clins d'œil à trouver (lecteurs vides, clic droit > *Propriétés*…).
+- `C:\Mes documents` : **Projets** (un dossier par projet, avec un `LISEZMOI.txt`, les captures, les liens et parfois le programme `.exe` à lancer), **Technologies** (un double-clic ouvre leurs *Propriétés*, avec les projets où elles servent), le **CV** et quelques fichiers personnels.
+- **Poste de travail** : les logiciels, **Parcours.exe** (un assistant qui déroule le parcours étape par étape) et **Messagerie.exe**, le disque C:, et le **CD du jeu** dans le lecteur D: : comme un CD à lancement automatique, il porte le nom et l'icône du jeu, et un double-clic le démarre.
+- Et quelques clins d'œil à trouver (`AUTOEXEC.BAT`, imprimante, clic droit > *Propriétés*…).
 
 ## Comme un vrai Windows 98
 
 - Fenêtres déplaçables, redimensionnables, réduites dans la barre des tâches, agrandies par un double-clic sur leur barre de titre.
 - Menu système : clic sur l'icône du titre, clic droit sur la barre de titre ou sur l'onglet, `Alt + Espace`. Un double-clic sur l'icône ferme la fenêtre, `Alt + F4` aussi.
-- Explorateur avec barre de menus, historique (◀ ▶), dossier parent, barre d'adresse modifiable (`C:\Mes documents\Projets`, `parcours`, `panneau de configuration`…) et barre d'état.
+- Explorateur avec barre de menus, historique (◀ ▶), dossier parent, barre d'adresse modifiable (`C:\Mes documents\Projets`, `parcours`, `technologies`…) et barre d'état.
 - Icônes du bureau déplaçables (positions retenues), sélection au lasso, `Ctrl + clic`, flèches du clavier et `Entrée`.
 - Boîtes de dialogue modales avec leurs sons, boîte *Arrêt de Windows*, thème jour / nuit.
 - Sur téléphone, les fenêtres s'ouvrent en plein écran et un simple appui suffit.

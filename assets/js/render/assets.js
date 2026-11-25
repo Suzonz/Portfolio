@@ -1,6 +1,6 @@
 // ============================================================
 //  PETITS DESSINS EN PIXEL ART (SVG)
-//  Flèches des boutons, lecteurs, dossiers, raccourci Internet.
+//  Flèches des boutons, lecteurs, imprimantes, dossiers, raccourci Internet.
 // ============================================================
 Portfolio.assets = (() => {
     const { escapeHTML } = Portfolio.utils;
@@ -17,35 +17,51 @@ Portfolio.assets = (() => {
         go: pixelIcon('M1 7h9V4h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1V9H1z')
     };
 
-    /** Lecteurs du Poste de travail : disquette (A:), disque dur (C:), CD-ROM (D:). */
+    /**
+     * Petites icônes dessinées dans le style des icônes du bureau :
+     * gros pixels, contour épais #424A54 aux coins coupés, couleurs à plat.
+     */
+    const OUTLINE = '#424A54';
+    const icon20 = body =>
+        `<svg class="file-icon" viewBox="0 0 20 20" shape-rendering="crispEdges" aria-hidden="true">${body}</svg>`;
+    // Boîtier de lecteur (dessiné par-dessus ce qui y est inséré)
+    const driveBox = `
+    <path fill="${OUTLINE}" d="M2 8h16v1h1v8h-1v1H2v-1H1V9h1z"/>
+    <rect x="3" y="10" width="14" height="6" fill="#D9D9D9"/>`;
+
+    /** Lecteurs du Poste de travail : disque dur (C:), CD-ROM vide (D:). */
     const DRIVES = {
-        a: `
-<svg class="file-icon" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
-    <path fill="#3E4B4D" d="M3 3h16l2 2v16H3z"/>
-    <path fill="#5A6E8C" d="M4 4h14l2 2v14H4z"/>
-    <path fill="#3E4B4D" d="M7 4h9v6H7z"/>
-    <path fill="#C9CACD" d="M8 4h7v5H8z"/>
-    <path fill="#3E4B4D" d="M12 5h2v3h-2z"/>
-    <path fill="#FFFFFF" d="M6 13h12v7H6z"/>
-    <path fill="#8A8F96" d="M7 15h10v1H7zM7 17h8v1H7z"/>
-</svg>`,
-        c: `
-<svg class="file-icon" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
-    <path fill="#3E4B4D" d="M1 8h22v10H1z"/>
-    <path fill="#D9DADC" d="M2 9h20v8H2z"/>
-    <path fill="#A9ABAE" d="M2 15h20v2H2z"/>
-    <path fill="#3E4B4D" d="M4 11h9v2H4z"/>
-    <path fill="#5FBF5F" d="M18 12h2v1h-2z"/>
-</svg>`,
-        d: `
-<svg class="file-icon" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">
-    <path fill="#3E4B4D" d="M1 8h22v10H1z"/>
-    <path fill="#D9DADC" d="M2 9h20v8H2z"/>
-    <path fill="#3E4B4D" d="M4 12h12v2H4z"/>
-    <path fill="#A9ABAE" d="M5 13h10v1H5z"/>
-    <path fill="#3E4B4D" d="M18 12h2v2h-2z"/>
-</svg>`
+        c: icon20(`
+    ${driveBox}
+    <rect x="5" y="12" width="7" height="2" fill="${OUTLINE}"/>
+    <rect x="14" y="13" width="2" height="1" fill="#73963C"/>`),
+        d: icon20(`
+    <path fill="${OUTLINE}" d="M7 1h6v1h1v1h1v5H5V3h1V2h1z"/>
+    <path fill="#AFD9F4" d="M7 2h6v1h1v5H6V3h1z"/>
+    <rect x="9" y="4" width="2" height="2" fill="${OUTLINE}"/>
+    ${driveBox}
+    <rect x="4" y="12" width="10" height="1" fill="${OUTLINE}"/>
+    <rect x="15" y="12" width="1" height="2" fill="${OUTLINE}"/>`)
     };
+
+    /** Imprimante (avec une feuille qui sort) et l'assistant « Ajout d'imprimante ». */
+    const PRINTER = icon20(`
+    <rect x="5" y="1" width="10" height="7" fill="${OUTLINE}"/>
+    <rect x="6" y="2" width="8" height="6" fill="#EBECF0"/>
+    <path fill="${OUTLINE}" d="M2 6h16v1h1v8h-1v1H2v-1H1V7h1z"/>
+    <rect x="3" y="8" width="14" height="6" fill="#9E9E9E"/>
+    <rect x="14" y="9" width="2" height="1" fill="#73963C"/>
+    <rect x="5" y="13" width="10" height="6" fill="${OUTLINE}"/>
+    <rect x="6" y="14" width="8" height="5" fill="#EBECF0"/>
+    <rect x="7" y="15" width="6" height="1" fill="${OUTLINE}"/>
+    <rect x="7" y="17" width="4" height="1" fill="${OUTLINE}"/>`);
+
+    const ADD_PRINTER = icon20(`
+    <path fill="${OUTLINE}" d="M2 6h16v1h1v8h-1v1H2v-1H1V7h1z"/>
+    <rect x="3" y="8" width="14" height="6" fill="#9E9E9E"/>
+    <rect x="5" y="13" width="10" height="2" fill="${OUTLINE}"/>
+    <path fill="${OUTLINE}" d="M12 0h4v3h3v4h-3v3h-4V7H9V3h3z"/>
+    <path fill="#F2C24F" d="M13 1h2v3h3v2h-3v3h-2V6h-3V4h3z"/>`);
 
     /** Dossier fermé. */
     const FOLDER = `
@@ -82,5 +98,5 @@ Portfolio.assets = (() => {
     <path fill="#3E4B4D" d="M5 17h2v2H5zM3 19h2v2H3zM4 18h2v2H4z"/>
 </svg>`;
 
-    return { PX, DRIVES, FOLDER, openFolder, LINK };
+    return { PX, DRIVES, PRINTER, ADD_PRINTER, FOLDER, openFolder, LINK };
 })();

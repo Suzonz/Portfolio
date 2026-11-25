@@ -180,8 +180,8 @@ const portfolioConfig = {
     // ---------- ICÔNES DU BUREAU ----------
     // Comme sous Windows 98 : les icônes du système en première colonne,
     // puis des raccourcis (petite flèche) vers ce qu'on cherche le plus.
-    // Tout le reste est rangé dans Mes documents, Program Files
-    // et le Panneau de configuration (via le Poste de travail).
+    // Tout le reste est rangé dans Mes documents et dans le Poste de travail
+    // (logiciels, CD du jeu, Program Files).
     desktop: {
         system: [
             { id: 'poste', label: 'Poste de travail', image: 'icone-poste.svg' },

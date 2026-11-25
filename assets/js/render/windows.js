@@ -6,7 +6,7 @@
 // ============================================================
 Portfolio.render = (() => {
     const { escapeHTML, pixel } = Portfolio.utils;
-    const { PX, DRIVES, FOLDER, openFolder, LINK } = Portfolio.assets;
+    const { PX, DRIVES, PRINTER, ADD_PRINTER, FOLDER, openFolder, LINK } = Portfolio.assets;
     const config = portfolioConfig;
 
     const IMAGES = './assets/images/';
@@ -76,12 +76,17 @@ Portfolio.render = (() => {
     /** Fenêtre d'explorateur complète : menus, barre d'outils, vues, barre d'état. */
     const explorerWindow = (address, views) => EXPLORER_MENU + toolbar(address) + views + STATUS_BAR;
 
-    /** Un élément de dossier (dossier, fichier ou techno) : icône + nom. */
+    /**
+     * Un élément de dossier (dossier, fichier ou techno) : icône + nom.
+     * Un nom trop long passe à la ligne avant son extension ou après un « _ »
+     * (« Cat_Invader / .exe ») plutôt qu'au milieu d'un mot.
+     */
     function item({ className, attrs = '', icon, label }) {
+        const name = pixel(label).replace(/_/g, '_<wbr>').replace(/\.(?=[^.\s]+$)/, '<wbr>.');
         return `
         <div class="${className}" tabindex="0" ${attrs}>
             <span class="item-icon">${icon}</span>
-            <span class="item-label">${pixel(label)}</span>
+            <span class="item-label">${name}</span>
         </div>`;
     }
 
@@ -166,7 +171,7 @@ Portfolio.render = (() => {
             icon: technoImg(t),
             label: t.label
         })).join('');
-        return explorerWindow('Panneau de configuration', `
+        return explorerWindow('C:\\Mes documents\\Technologies', `
             <div class="explorer-body">
                 <aside class="explorer-side">${side}</aside>
                 <div class="explorer-main techno-grid">${grid}</div>
@@ -175,7 +180,7 @@ Portfolio.render = (() => {
 
     // ---------- POSTE DE TRAVAIL, MES DOCUMENTS, PROGRAM FILES ----------
     // Comme sous Windows 98 :
-    //   Poste de travail → A:, C:, D:, Panneau de configuration (les technos)
+    //   Poste de travail → les logiciels, C:, le CD du jeu (D:), Imprimantes
     //   C:\ → Mes documents (les contenus), Program Files (les programmes), Windows
     // data-go : dossier d'une autre fenêtre, ouvert à la place (avec l'historique) ;
     // data-say : message de Windows (lecteur vide…), voir desktop/explorer.js
@@ -199,34 +204,58 @@ Portfolio.render = (() => {
         });
     }
 
+    const APPS = [
+        { name: 'Parcours.exe', type: 'Application', attrs: 'data-open="parcours"', image: 'icone-parcours.svg' },
+        { name: 'Messagerie.exe', type: 'Application', attrs: 'data-open="contact"', image: 'icone-contact.png' }
+    ];
+    const games = config.projects.filter(p => p.exe);
+    const gameEntry = p => ({ name: p.exe.file, type: 'Application', attrs: `data-open="exe-${p.id}"`, image: p.icon || 'icone-windows.png' });
+
+    /**
+     * Le lecteur de CD, comme quand on y mettait un jeu sous Windows 98 :
+     * il prend le nom et l'icône du CD (fichier AUTORUN.INF) et un double-clic
+     * lance le jeu tout de suite. Sans jeu, le lecteur est vide.
+     */
+    const cdDrive = game => game
+        ? { name: `${game.name} (D:)`, type: 'CD-ROM (lancement automatique)', attrs: `data-open="exe-${game.id}"`,
+            image: game.icon || 'icone-windows.png' }
+        : { name: 'CD-ROM (D:)', type: 'Lecteur de CD-ROM', attrs: 'data-say="drive-d"', icon: DRIVES.d };
+
     function computer() {
         const views = [
+            // Les logiciels d'abord (un double-clic les lance), puis les lecteurs
             folderView({
                 view: 'root', title: 'Poste de travail', address: 'Poste de travail',
-                hint: "Double-clique sur un lecteur pour l'ouvrir.",
+                hint: "Double-clique sur un logiciel pour le lancer, ou sur un lecteur pour l'ouvrir.",
                 entries: [
-                    { name: 'Disquette 3,5 (A:)', type: 'Lecteur de disquettes', attrs: 'data-say="drive-a"', icon: DRIVES.a },
+                    ...APPS,
                     { name: 'Disque local (C:)', type: 'Disque local', attrs: 'data-nav="c"', icon: DRIVES.c },
-                    { name: 'CD-ROM (D:)', type: 'Lecteur de CD-ROM', attrs: 'data-say="drive-d"', icon: DRIVES.d },
-                    { name: 'Panneau de configuration', type: 'Dossier système', attrs: 'data-go="techno"', image: 'icone-techno.png' }
+                    cdDrive(games[0]),
+                    { name: 'Imprimantes', type: 'Dossier système', attrs: 'data-nav="printers"' }
                 ]
             }),
             folderView({
                 view: 'c', title: 'Disque local (C:)', address: 'C:\\', hidden: true,
-                hint: "Double-clique sur un dossier pour l'ouvrir.",
+                hint: "Double-clique sur un élément pour l'ouvrir.",
                 entries: [
                     { name: 'Mes documents', type: 'Dossier de fichiers', attrs: 'data-go="docs"' },
                     { name: 'Program Files', type: 'Dossier de fichiers', attrs: 'data-nav="programs"' },
-                    { name: 'Windows', type: 'Dossier système', attrs: 'data-say="windows"' }
+                    { name: 'Windows', type: 'Dossier système', attrs: 'data-say="windows"' },
+                    { name: 'AUTOEXEC.BAT', type: 'Fichier de commandes MS-DOS', attrs: 'data-open="autoexec"', image: 'icone-txt.png' }
+                ]
+            }),
+            folderView({
+                view: 'printers', title: 'Imprimantes', address: 'Imprimantes', hidden: true,
+                hint: "Double-clique sur l'imprimante pour imprimer le CV.",
+                entries: [
+                    { name: "Ajout d'imprimante", type: 'Assistant', attrs: 'data-say="add-printer"', icon: ADD_PRINTER },
+                    { name: 'Imprimante laser', type: 'Imprimante (prête)', attrs: 'data-say="print-cv"', icon: PRINTER }
                 ]
             }),
             folderView({
                 view: 'programs', title: 'Program Files', address: 'C:\\Program Files', hidden: true,
                 hint: "Double-clique sur un programme pour le lancer.",
-                entries: [
-                    { name: 'Parcours.exe', type: 'Application', attrs: 'data-open="parcours"', image: 'icone-parcours.svg' },
-                    { name: 'Messagerie.exe', type: 'Application', attrs: 'data-open="contact"', image: 'icone-contact.png' }
-                ]
+                entries: [...APPS, ...games.map(gameEntry)]
             })
         ];
         return explorerWindow('Poste de travail', views.join(''));
@@ -238,6 +267,7 @@ Portfolio.render = (() => {
             hint: "Double-clique sur un élément pour l'ouvrir.",
             entries: [
                 { name: 'Projets', type: 'Dossier de fichiers', attrs: 'data-go="projects"' },
+                { name: 'Technologies', type: 'Dossier de fichiers', attrs: 'data-go="techno"' },
                 { name: 'CV.jpg', type: 'Image JPEG', attrs: 'data-open="cv"', image: 'icone-cv.png' },
                 { name: 'Hello_world.txt', type: 'Document texte', attrs: 'data-open="hello_world"', image: 'icone-txt.png' },
                 { name: 'Langues.txt', type: 'Document texte', attrs: 'data-open="langues"', image: 'icone-txt.png' },
@@ -404,13 +434,33 @@ Portfolio.render = (() => {
             "Développeuse en herbe, je partage ici mon parcours, mes projets et l'évolution de mes compétences au fil de mon apprentissage."
         ].join('\n');
         const langues = ['LANGUES', '=======', '', ...config.langues.map(l => `- ${l}`)].join('\n');
+        // Ce que l'ordinateur lance au démarrage… version Suzon
+        const now = config.parcours[0];
+        const autoexec = [
+            '@ECHO OFF',
+            'REM Démarrage du portfolio',
+            '',
+            'SET NOM=Suzon Robin',
+            'SET METIER=Développeuse web et mobile',
+            `SET POSTE=${now.titre} (${now.lieu})`,
+            `SET LANGUES=${config.langues.map(l => l.split(' ')[0]).join(', ')}`,
+            '',
+            // Les technos du projet le plus récent
+            `PATH=${config.projects[0].technos.slice(0, 6).map(technoById).filter(Boolean)
+                .map(t => `C:\\${t.label.toUpperCase().replace(/[^A-Z0-9]/g, '')}`).join(';')}`,
+            '',
+            'LH C:\\CAFE\\THE.COM',
+            'LH C:\\CHAT\\RONRON.COM',
+            '',
+            'ECHO Prête à coder !'
+        ].join('\n');
 
         const list = [
             { id: 'poste', label: 'Poste de travail', title: 'Poste de travail', size: 'explorer', icon: 'icone-poste.svg', content: computer() },
             { id: 'docs', label: 'Mes documents', title: 'Mes documents', size: 'explorer', icon: 'icone-documents.svg', content: myDocuments() },
             { id: 'corbeille', label: 'Corbeille', title: 'Corbeille', size: 'explorer', icon: 'icone-corbeille.svg', content: recycleBin() },
             { id: 'projects', label: 'Projets', title: 'Projets', size: 'explorer', icon: 'icone-projet.png', content: projects() },
-            { id: 'techno', label: 'Panneau de configuration', title: 'Panneau de configuration', size: 'explorer', icon: 'icone-techno.png', content: technologies() },
+            { id: 'techno', label: 'Technologies', title: 'Technologies', size: 'explorer', icon: 'icone-techno.png', content: technologies() },
             { id: 'parcours', label: 'Assistant Parcours', title: 'Assistant Parcours', size: 'wizard', icon: 'icone-parcours.svg',
               address: 'C:\\Program Files\\Parcours.exe', content: parcoursWizard() },
             { id: 'cv', label: 'CV.jpg', title: 'CV.jpg - Visionneuse', size: 'cv', icon: 'icone-cv.png',
@@ -418,6 +468,7 @@ Portfolio.render = (() => {
             { id: 'contact', label: 'Contact', title: 'Contact', size: 'contact', icon: 'icone-contact.png',
               address: 'C:\\Program Files\\Messagerie.exe', content: contactForm },
             { id: 'hello_world', label: 'Hello_world.txt', title: 'Hello_world.txt - Bloc-notes', size: 'notepad-small', icon: 'icone-txt.png', content: textFile(hello) },
+            { id: 'autoexec', label: 'AUTOEXEC.BAT', title: 'AUTOEXEC.BAT - Bloc-notes', size: 'notepad-small', icon: 'icone-txt.png', content: textFile(autoexec) },
             { id: 'langues', label: 'Langues.txt', title: 'Langues.txt - Bloc-notes', size: 'notepad-small', icon: 'icone-txt.png', content: textFile(langues) },
             { id: 'profil-pic', label: 'Profil-pic.jpg', title: 'Profil-pic.jpg - Visionneuse', size: 'pic', icon: 'icone-img.png',
               content: viewer([{ src: `${IMAGES}profil.webp`, name: 'Profil-pic.jpg' }], 'Photo de profil') }
@@ -433,7 +484,7 @@ Portfolio.render = (() => {
             }
             if (p.exe) {
                 list.push({ id: `exe-${p.id}`, label: p.exe.file, title: p.exe.file, size: 'exe',
-                            icon: p.icon || 'icone-windows.png', content: program(p) });
+                            icon: p.icon || 'icone-windows.png', address: `C:\\Program Files\\${p.exe.file}`, content: program(p) });
             }
         });
         return list;

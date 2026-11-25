@@ -1,6 +1,6 @@
 // ============================================================
 //  EXPLORATEUR (Poste de travail, Mes documents, Projets,
-//  Panneau de configuration, Corbeille)
+//  Technologies, Corbeille)
 //  - dossiers et sous-dossiers dans la même fenêtre (vues)
 //  - historique ◀ ▶ et dossier parent, qui suivent le passage d'une
 //    fenêtre à l'autre (Poste de travail → Mes documents → Projets…)
@@ -16,7 +16,7 @@ Portfolio.explorer = (() => {
     const ITEMS = '.folder-item, .techno-item';
     const COMPUTER = 'poste de travail';
     // Adresses sans lecteur, et leur dossier parent
-    const ROOT_PARENTS = { [COMPUTER]: null, corbeille: null, 'panneau de configuration': COMPUTER };
+    const ROOT_PARENTS = { [COMPUTER]: null, corbeille: null, imprimantes: COMPUTER };
     const isRoot = key => key in ROOT_PARENTS;
     // Un nom seul (« projets », « parcours ») est cherché dans ces dossiers
     const SEARCH_PATH = ['c:\\mes documents', 'c:\\program files', 'c:'];
@@ -31,13 +31,26 @@ Portfolio.explorer = (() => {
     const homeView = file => (file.querySelector('.explorer-view') ? 'root' : null);
     const freshHistory = file => ({ stack: [{ kind: file.dataset.kind, view: homeView(file) }], index: 0 });
 
-    // Messages de Windows pour les éléments qui ne s'ouvrent pas (data-say)
+    // Boîtes de Windows pour les éléments qui ne s'ouvrent pas comme un dossier (data-say).
+    // retry : « Réessayer » qui ne sert à rien ; onOk : action si on clique sur le premier bouton.
     const MESSAGES = {
-        'drive-a': { title: 'A:\\', icon: 'error', text: "A:\\ n'est pas accessible. Le périphérique n'est pas prêt.", retry: true },
         'drive-d': { title: 'D:\\', icon: 'error', text: 'Insérez un disque dans le lecteur D:.', retry: true },
         windows: { title: 'Windows', icon: 'warning',
-                   text: "Ce dossier contient les fichiers qui font marcher l'ordinateur (et la sieste du chat). Mieux vaut ne pas y toucher." }
+                   text: "Ce dossier contient les fichiers qui font marcher l'ordinateur (et la sieste du chat). Mieux vaut ne pas y toucher." },
+        'add-printer': { title: "Ajout d'imprimante", icon: 'info',
+                         text: "Une imprimante suffit : elle imprime déjà le CV. (La deuxième place est prise par le chat, qui dort dans le bac à papier.)" },
+        'print-cv': { title: 'Imprimante laser', icon: 'question', text: 'Imprimer CV.jpg ?',
+                      buttons: ['Imprimer', 'Annuler'], onOk: () => printImage('./assets/images/CV.jpg') }
     };
+
+    /** Imprime une image seule (via un cadre invisible). */
+    function printImage(src) {
+        const frame = document.createElement('iframe');
+        frame.style.cssText = 'position: fixed; width: 0; height: 0; border: 0;';
+        frame.srcdoc = `<img src="${src}" style="width: 100%" onload="print()">`;
+        document.body.appendChild(frame);
+        setTimeout(() => frame.remove(), 60000);
+    }
 
     // ============================================================
     //  LOGOS DES DOSSIERS EN PIXEL ART
@@ -330,11 +343,13 @@ Portfolio.explorer = (() => {
     // ============================================================
     async function say(id) {
         const m = MESSAGES[id];
-        const buttons = m.retry
-            ? [{ label: 'Réessayer', value: 'retry', isDefault: true }, { label: 'Annuler' }]
-            : [{ label: 'OK', value: 'ok' }];
+        const [ok, cancel] = m.retry ? ['Réessayer', 'Annuler'] : m.buttons || ['OK'];
+        const buttons = [{ label: ok, value: 'ok', isDefault: true }, ...(cancel ? [{ label: cancel }] : [])];
+        let answer;
         // « Réessayer » : comme sous Windows, le lecteur est toujours vide…
-        while (await Portfolio.dialogs.box({ title: m.title, icon: m.icon, text: m.text, buttons }) === 'retry');
+        do answer = await Portfolio.dialogs.box({ title: m.title, icon: m.icon, text: m.text, buttons });
+        while (m.retry && answer === 'ok');
+        if (answer === 'ok') m.onOk?.();
     }
 
     function openItem(item) {

@@ -489,7 +489,10 @@ body.dragging iframe {
     text-transform: none;
     word-break: normal;
     overflow-wrap: anywhere;
+    padding-inline: 0;
 }
+/* Les mots longs (« configuration ») tiennent sans être coupés */
+.file-item .item-label { padding: 0 2px; }
 .file-icon {
     width: 72px;
     height: 72px;
