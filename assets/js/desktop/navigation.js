@@ -122,6 +122,18 @@ Portfolio.navigation = (() => {
         showEntry(file, h.stack[h.index], h);
     }
 
+    /**
+     * Ouvre un dossier dans une nouvelle fenêtre (comme un double-clic sous
+     * Windows) : celles déjà ouvertes gardent ce qu'elles affichent.
+     * ◀ ramène au dossier de départ de cette fenêtre.
+     */
+    function openNew(kind, viewId) {
+        const file = instanceFor(kind);
+        win.open(file.dataset.file);
+        if (viewId) navigate(file, viewId);
+        return file;
+    }
+
     /** Va à un emplacement (dans cette fenêtre ou une autre) et l'ajoute à l'historique. */
     function goTo(file, route) {
         const h = histories.get(file);
@@ -278,5 +290,5 @@ Portfolio.navigation = (() => {
         Portfolio.menubar.on('explorer-computer', (item, file) => goTo(file, routes.get(COMPUTER)));
     }
 
-    return { init, isExplorer, homeViewOf, scopeOf, navigate, goTo, goHistory, resetAddress };
+    return { init, isExplorer, homeViewOf, scopeOf, navigate, openNew, goTo, goHistory, resetAddress };
 })();

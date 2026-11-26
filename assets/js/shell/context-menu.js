@@ -31,10 +31,13 @@ Portfolio.contextMenu = (() => {
         const rows = {
             docs: [['Type', 'Dossier système'], ['Cible', 'C:\\Mes documents'],
                    ['Remarque', 'Les projets, le CV… tout est rangé ici. Enfin, presque tout.']],
-            corbeille: [['Type', 'Corbeille'], ['Contenu', '0 octet'], where, ['Remarque', 'Tout a déjà été recyclé.']],
+            corbeille: Portfolio.trash.count()
+                ? [['Type', 'Corbeille'], ['Contenu', `${Portfolio.trash.count()} élément(s)`], where,
+                   ['Remarque', 'Rien ne se perd : il suffit de recharger la page.']]
+                : [['Type', 'Corbeille'], ['Contenu', '0 octet'], where, ['Remarque', 'Tout a déjà été recyclé.']],
             projects: [['Type', 'Raccourci vers un dossier'], ['Cible', 'C:\\Mes documents\\Projets'],
                        ['Contenu', `${cfg.projects.length} projets`], ['Remarque', 'Tous faits main. Aucun copier-coller (enfin… presque).']],
-            cv: [['Type', 'Raccourci vers une image JPEG'], ['Cible', 'C:\\Mes documents\\CV.jpg'],
+            cv: [['Type', 'Raccourci vers une image JPEG'], ['Cible', 'C:\\Mes documents\\Images\\CV.jpg'],
                  ['Taille', '366 Ko'], ['Remarque', 'À imprimer sans modération.']],
             contact: [['Type', 'Raccourci vers une application'], ['Cible', 'C:\\Program Files\\Messagerie.exe'],
                       ['Adresse', cfg.contact.email], ['Remarque', "Réponse plus rapide qu'un fax. Promis."]]
@@ -72,9 +75,31 @@ Portfolio.contextMenu = (() => {
         const id = icon.dataset.file;
         return [
             { label: 'Ouvrir', isDefault: true, action: () => Portfolio.windows.open(id) },
-            ...(id === 'corbeille' ? [{ label: 'Vider la Corbeille', disabled: true }] : []),
+            ...(id === 'corbeille' ? [{ label: 'Vider la Corbeille', disabled: !Portfolio.trash.count(), action: () => Portfolio.trash.empty() }] : []),
             { separator: true },
+            ...(id !== 'corbeille' && id !== 'poste' ? [{ label: 'Supprimer', action: () => Portfolio.trash.put(Portfolio.icons.selectionWith(icon)) }] : []),
             { label: 'Propriétés', action: () => iconProperties(icon) }
+        ];
+    }
+
+    /** Fichier d'un dossier (ou de la Corbeille) : le menu de Windows 98, en plus court. */
+    function folderItemMenu(item) {
+        const selection = item.classList.contains('selected')
+            ? [...item.closest('.explorer-view').querySelectorAll('.folder-item.selected')] : [item];
+        if (!item.classList.contains('selected')) item.click(); // clic droit = sélection, comme sous Windows
+        if (item.dataset.restore) {
+            const keys = selection.map(i => i.dataset.restore);
+            return [
+                { label: 'Restaurer', isDefault: true, action: () => Portfolio.trash.restore(keys) },
+                { separator: true },
+                { label: 'Supprimer', action: () => Portfolio.trash.destroy(keys) }
+            ];
+        }
+        if (!Portfolio.trash.isDeletableFile(item)) return null;
+        return [
+            { label: 'Ouvrir', isDefault: true, action: () => Portfolio.explorer.openItem(item) },
+            { separator: true },
+            { label: 'Supprimer', action: () => Portfolio.trash.put(selection.filter(Portfolio.trash.isDeletableFile)) }
         ];
     }
 
@@ -94,6 +119,12 @@ Portfolio.contextMenu = (() => {
 
         document.addEventListener('contextmenu', e => {
             if (e.defaultPrevented) return; // déjà pris en charge (menu système d'une fenêtre)
+            const fileItem = closest(e.target, '.file .folder-item');
+            const itemMenu = fileItem && folderItemMenu(fileItem);
+            if (itemMenu) {
+                e.preventDefault();
+                return show(itemMenu, e.clientX, e.clientY);
+            }
             if (closest(e.target, '.file, .taskbar, .start-menu, .dialog-overlay')) return hide();
             e.preventDefault();
             const icon = closest(e.target, '.icon');

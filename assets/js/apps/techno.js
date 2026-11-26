@@ -7,7 +7,7 @@
 Portfolio.techno = (() => {
     const { escapeHTML, pixel, isTouch, closest } = Portfolio.utils;
 
-    /** « décembre 2025, Pong, en équipe » : la plus ancienne version qui l'a apportée. */
+    /** « décembre 2025, Pong » : la plus ancienne version qui l'a apportée. */
     function learned(id) {
         const v = [...portfolioConfig.versions].reverse().find(v => (v.technos || []).includes(id));
         return v ? `${v.date}, ${v.titre}` : null;

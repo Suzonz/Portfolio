@@ -54,20 +54,21 @@
 
 /* Page 1 : le texte d'explication */
 .update-intro p {
-    margin: 0 0 12px;
+    margin: 0 0 18px;
     font-size: 18px;
-    line-height: 1.4;
+    line-height: 1.7;
 }
 
 .update-intro[hidden] { display: none; }
 
 /* « Liens GitHub : » au-dessus des boutons */
 .update-label {
-    margin: 4px 0 6px;
+    margin: 6px 0 10px;
     font-size: 16px;
+    line-height: 1.6;
 }
 
-.update-projects + .update-label { margin-top: 12px; }
+.update-projects + .update-label { margin-top: 18px; }
 
 /* Icône « Mises à jour » dans le dossier Projets, à la taille des dossiers */
 .update-icon {
@@ -85,18 +86,25 @@
     color: #32363A;
 }
 
+/* Un peu d'air entre les lignes et entre les blocs */
+.updates98 .group98 {
+    padding: 12px 18px 20px;
+}
+
 .update-title {
-    margin: 0 0 10px;
+    margin: 0 0 14px;
     font-size: 20px;
+    line-height: 1.4;
 }
 
 .group98 .chips {
-    margin-bottom: 10px;
+    margin-bottom: 18px;
 }
 
 .update-note {
-    margin: 0 0 10px;
+    margin: 0 0 18px;
     font-size: 16px;
+    line-height: 1.7;
 }
 
 .update-projects {

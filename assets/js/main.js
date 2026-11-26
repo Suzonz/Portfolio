@@ -13,6 +13,7 @@
         Portfolio.windows.init();     // fenêtres, onglets, déplacement
         Portfolio.explorer.init();    // dossiers, historique, adresse
         Portfolio.icons.init();       // icônes du bureau
+        Portfolio.trash.init();       // Corbeille
         Portfolio.viewer.init();
         Portfolio.notepad.init();
         Portfolio.wizard.init();

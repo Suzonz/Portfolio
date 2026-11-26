@@ -152,7 +152,8 @@ portfolioConfig.projects = [
             file: 'PotiChat.exe',
             url: 'https://suzonz.github.io/PotiChat/',
             note: 'Choisis une action avec les boutons, puis clique sur « Continuer » pour voir comment réagit PotiChat.'
-        }
+        },
+        icon: 'projets/potichat/icon.png'
     },
     {
         id: 'reseau-social', ri7: true,
@@ -196,7 +197,8 @@ portfolioConfig.projects = [
             file: 'Morpion.exe',
             url: 'https://suzonz.github.io/Tic-Tac-Toe/',
             note: 'Choisis le morpion ou le puissance 4, puis joue à deux ou contre l\'ordinateur.'
-        }
+        },
+        icon: 'projets/morpion/icon.png'
     },
     {
         id: 'projet-html-css', ri7: true,

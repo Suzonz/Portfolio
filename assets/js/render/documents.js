@@ -113,8 +113,8 @@ Portfolio.renderDocuments = (() => {
             <fieldset class="group98" data-version="${i + 1}" hidden>
                 <legend>${pixel(`Version ${v.version}`)}<span class="update-date">${escapeHTML(v.date)}</span></legend>
                 <p class="update-title">${escapeHTML(v.titre)}</p>
+                ${v.resume ? `<p class="update-note">${escapeHTML(v.resume)}</p>` : ''}
                 ${technos ? `<ul class="chips">${technos}</ul>` : ''}
-                ${(v.notes || []).map(n => `<p class="update-note">${escapeHTML(n)}</p>`).join('')}
                 ${projectLinks(v.projets)}
             </fieldset>`;
         }).join('');

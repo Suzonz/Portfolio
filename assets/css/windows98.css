@@ -394,3 +394,6 @@ textarea {
     margin: 6px 0;
 }
 .radio98 input { margin: 0; accent-color: #091B63; }
+
+/* Lasso dans un dossier : au-dessus des fenêtres */
+.folder-lasso { z-index: 99990; }

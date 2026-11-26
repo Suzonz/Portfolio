@@ -10,6 +10,12 @@ Portfolio.renderExplorer = (() => {
     const { IMAGES, technoImg, menuBar, item } = Portfolio.renderParts;
     const config = portfolioConfig;
 
+    // ---------- Ordre alphabétique (comme « Réorganiser par nom ») ----------
+    // Les dossiers d'abord, puis les fichiers ; « Projet 2 » avant « Projet 10 ».
+    const collator = new Intl.Collator('fr', { sensitivity: 'base', numeric: true });
+    const sortByName = (list, name = x => x.name, isFolder = () => false) => [...list].sort((a, b) =>
+        (isFolder(b) - isFolder(a)) || collator.compare(name(a), name(b)));
+
     // ---------- Barre d'outils de l'explorateur ----------
     function toolbar(address) {
         return `
@@ -27,8 +33,8 @@ Portfolio.renderExplorer = (() => {
     }
 
     // ---------- Barre de menus et barre d'état ----------
-    const EXPLORER_MENU = menuBar([
-        { title: 'Fichier', items: [{ label: 'Fermer', action: 'close' }] },
+    const FILE_MENU = { title: 'Fichier', items: [{ label: 'Fermer', action: 'close' }] };
+    const OTHER_MENUS = [
         { title: 'Édition', items: [{ label: 'Tout sélectionner', cmd: 'explorer-select-all' }] },
         { title: 'Affichage', items: [{ label: 'Actualiser', action: 'refresh' }] },
         { title: 'Aller à', items: [
@@ -39,7 +45,17 @@ Portfolio.renderExplorer = (() => {
             { label: 'Poste de travail', cmd: 'explorer-computer' }
         ] },
         { title: '?', items: [{ label: 'À propos de Portfolio 98', cmd: 'about-system' }] }
-    ]);
+    ];
+    const EXPLORER_MENU = menuBar([FILE_MENU, ...OTHER_MENUS]);
+    // Corbeille : son menu Fichier, comme sous Windows 98 (commandes : desktop/trash.js)
+    const BIN_MENU = menuBar([{ title: 'Fichier', items: [
+        { label: 'Restaurer', cmd: 'trash-restore' },
+        { label: 'Supprimer', cmd: 'trash-delete' },
+        'sep',
+        { label: 'Vider la Corbeille', cmd: 'trash-empty' },
+        'sep',
+        { label: 'Fermer', action: 'close' }
+    ] }, ...OTHER_MENUS]);
 
     /** Barre d'état : nombre d'objets (rempli par desktop/explorer.js) et emplacement. */
     const STATUS_BAR = `
@@ -49,7 +65,7 @@ Portfolio.renderExplorer = (() => {
         </div>`;
 
     /** Fenêtre d'explorateur complète : menus, barre d'outils, vues, barre d'état. */
-    const explorerWindow = (address, views) => EXPLORER_MENU + toolbar(address) + views + STATUS_BAR;
+    const explorerWindow = (address, views, menu = EXPLORER_MENU) => menu + toolbar(address) + views + STATUS_BAR;
 
     /** Une vue de l'explorateur : panneau de gauche + contenu. */
     function explorerView({ view, title, address, side, main, hidden }) {
@@ -74,13 +90,15 @@ Portfolio.renderExplorer = (() => {
             p.demo && { label: 'Site en ligne', url: p.demo },
             ...(p.links || [])
         ].filter(Boolean);
-        return [
-            { name: 'LISEZMOI.txt', type: 'Document texte', open: `txt-${p.id}`,
-              icon: `<img class="file-icon" src="${IMAGES}icone-txt.png" alt="">` },
+        // Le LISEZMOI toujours en premier (c'est par lui qu'on découvre le projet),
+        // puis les autres fichiers par ordre alphabétique
+        const readme = { name: 'LISEZMOI.txt', type: 'Document texte', open: `txt-${p.id}`,
+                         icon: `<img class="file-icon" src="${IMAGES}icone-txt.png" alt="">` };
+        return [readme, ...sortByName([
             ...(p.exe ? [{ name: p.exe.file, type: 'Application', open: `exe-${p.id}`,
               icon: `<img class="file-icon" src="${IMAGES}${escapeHTML(p.icon || 'icone-windows.png')}" alt="">` }] : []),
             ...links.map(l => ({ name: `${l.label}.url`, type: 'Raccourci Internet', href: l.url, icon: LINK }))
-        ];
+        ])];
     }
 
     function projectView(p) {
@@ -112,9 +130,14 @@ Portfolio.renderExplorer = (() => {
     });
     const projectFolder = p => folderItem(p.id, p.name, p.icon ? openFolder(p.icon) : FOLDER);
 
+    const sortedProjects = list => sortByName(list, p => p.name);
+
     function projects() {
-        const folders = config.projects.filter(p => !p.ri7).map(projectFolder).join('')
-            + folderItem('ri7', 'Projets Ri7');
+        // Dossiers des projets et « Projets Ri7 », rangés ensemble par nom
+        const folders = sortByName([
+            ...config.projects.filter(p => !p.ri7).map(p => ({ name: p.name, html: projectFolder(p) })),
+            { name: 'Projets Ri7', html: folderItem('ri7', 'Projets Ri7') }
+        ]).map(f => f.html).join('');
         // À côté des dossiers : l'historique de ce qui a été appris
         const updates = item({
             className: 'folder-item',
@@ -140,7 +163,7 @@ Portfolio.renderExplorer = (() => {
                 <p class="side-title">Projets Ri7</p>
                 <p class="side-text">Les projets de ma formation à l'école Ri7.</p>
                 <p class="side-text side-selection">Double-clique sur un dossier pour l'ouvrir.</p>`,
-            main: { className: 'folder-grid', html: config.projects.filter(p => p.ri7).map(projectFolder).join('') }
+            main: { className: 'folder-grid', html: sortedProjects(config.projects.filter(p => p.ri7)).map(projectFolder).join('') }
         });
         return explorerWindow(PROJECTS_ADDRESS, root + ri7 + config.projects.map(projectView).join(''));
     }
@@ -159,7 +182,7 @@ Portfolio.renderExplorer = (() => {
         const sections = groups.map(name => `
             <fieldset class="group98 techno-group">
                 <legend>${pixel(name)}</legend>
-                <div class="techno-grid">${config.technos.filter(t => t.groupe === name).map(t => item({
+                <div class="techno-grid">${sortByName(config.technos.filter(t => t.groupe === name), t => t.label).map(t => item({
                     className: 'techno-item',
                     attrs: `data-techno="${t.id}" title="Double-clique pour voir les propriétés"`,
                     icon: technoImg(t),
@@ -177,19 +200,23 @@ Portfolio.renderExplorer = (() => {
     // Comme sous Windows 98 :
     //   Poste de travail → C:, le CD du jeu (D:)
     //   C:\ → Mes documents (les contenus), Program Files (les logiciels), Windows, AUTOEXEC.BAT
+    //   C:\Mes documents\Jeux → les jeux jouables dans le portfolio
     // data-go : dossier d'une autre fenêtre, ouvert à la place (avec l'historique) ;
     // data-say : message de Windows (lecteur vide…), voir desktop/explorer.js
     const fileIcon = image => `<img class="file-icon" src="${IMAGES}${image}" alt="">`;
 
-    function folderView({ view, title, address, hidden, hint, entries }) {
+    // Lecteurs et dossiers (pas d'image de fichier) avant les fichiers
+    const isFolderEntry = e => !e.image;
+
+    function folderView({ view, title, address, hidden, hint, entries, extra = '' }) {
         return explorerView({
             view, title, address, hidden,
             side: `
                 <p class="side-title">${pixel(title)}</p>
-                <p class="side-text side-selection">${escapeHTML(hint)}</p>`,
+                <p class="side-text side-selection">${escapeHTML(hint)}</p>${extra}`,
             main: {
                 className: 'folder-grid file-grid',
-                html: entries.map(e => item({
+                html: sortByName(entries, e => e.name, isFolderEntry).map(e => item({
                     className: 'folder-item file-item',
                     attrs: `data-type="${escapeHTML(e.type)}" ${e.attrs}`,
                     icon: e.icon || (e.image ? fileIcon(e.image) : FOLDER),
@@ -199,12 +226,15 @@ Portfolio.renderExplorer = (() => {
         });
     }
 
+    // Dans Program Files, les programmes s'affichent sans « .exe »
+    // (extensions masquées, comme sous Windows 98)
     const APPS = [
-        { name: 'Parcours.exe', type: 'Application', attrs: 'data-open="parcours"', image: 'icone-parcours.svg' },
-        { name: 'Messagerie.exe', type: 'Application', attrs: 'data-open="contact"', image: 'icone-contact.png' }
+        { name: 'Parcours', type: 'Application', attrs: 'data-open="parcours"', image: 'icone-parcours.svg' },
+        { name: 'Messagerie', type: 'Application', attrs: 'data-open="contact"', image: 'icone-contact.png' }
     ];
     const games = config.projects.filter(p => p.exe);
     const gameEntry = p => ({ name: p.exe.file, type: 'Application', attrs: `data-open="exe-${p.id}"`, image: p.icon || 'icone-windows.png' });
+    const programEntry = p => ({ ...gameEntry(p), name: p.exe.file.replace(/\.exe$/i, '') });
 
     /**
      * Le lecteur de CD, comme quand on y mettait un jeu sous Windows 98 :
@@ -240,7 +270,7 @@ Portfolio.renderExplorer = (() => {
             folderView({
                 view: 'programs', title: 'Program Files', address: 'C:\\Program Files', hidden: true,
                 hint: "Double-clique sur un programme pour le lancer.",
-                entries: [...APPS, ...games.map(gameEntry)]
+                entries: [...APPS, ...games.map(programEntry)]
             })
         ];
         return explorerWindow('Poste de travail', views.join(''));
@@ -253,21 +283,35 @@ Portfolio.renderExplorer = (() => {
             entries: [
                 { name: 'Projets', type: 'Dossier de fichiers', attrs: 'data-go="projects"' },
                 { name: 'Technologies', type: 'Dossier de fichiers', attrs: 'data-go="techno"' },
-                { name: 'CV.jpg', type: 'Image JPEG', attrs: 'data-open="cv"', image: 'icone-cv.png' },
+                ...(games.length ? [{ name: 'Jeux', type: 'Dossier de fichiers', attrs: 'data-nav="jeux"' }] : []),
+                { name: 'Images', type: 'Dossier de fichiers', attrs: 'data-nav="images"' },
                 { name: 'Hello_world.txt', type: 'Document texte', attrs: 'data-open="hello_world"', image: 'icone-txt.png' },
-                { name: 'Langues.txt', type: 'Document texte', attrs: 'data-open="langues"', image: 'icone-txt.png' },
+                { name: 'Langues.txt', type: 'Document texte', attrs: 'data-open="langues"', image: 'icone-txt.png' }
+            ]
+        }) + folderView({
+            view: 'images', title: 'Images', address: 'C:\\Mes documents\\Images', hidden: true,
+            hint: "Double-clique sur une image pour l'ouvrir.",
+            entries: [
+                { name: 'CV.jpg', type: 'Image JPEG', attrs: 'data-open="cv"', image: 'icone-cv.png' },
                 { name: 'Profil-pic.jpg', type: 'Image JPEG', attrs: 'data-open="profil-pic"', image: 'icone-img.png' }
             ]
+        }) + folderView({
+            view: 'jeux', title: 'Jeux', address: 'C:\\Mes documents\\Jeux', hidden: true,
+            hint: 'Double-clique sur un jeu pour y jouer.',
+            entries: games.map(gameEntry)
         }));
     }
 
-    // ---------- CORBEILLE (vide : tout a déjà été recyclé) ----------
+    // ---------- CORBEILLE (vide au départ ; remplie par desktop/trash.js) ----------
     function recycleBin() {
         return explorerWindow('Corbeille', folderView({
             view: 'root', title: 'Corbeille', address: 'Corbeille',
             hint: 'La Corbeille est vide.',
-            entries: []
-        }));
+            entries: [],
+            // Le bouton « Vider la Corbeille » de Windows 98
+            extra: `
+                <p class="side-text"><button type="button" class="btn98 trash-empty" data-trash="empty">${pixel('Vider la Corbeille')}</button></p>`
+        }), BIN_MENU);
     }
 
     return { projects, technologies, computer, myDocuments, recycleBin };

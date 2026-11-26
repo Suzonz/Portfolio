@@ -1,16 +1,30 @@
 // ============================================================
 //  ICÔNES DU BUREAU
-//  Sélection (clic, Ctrl + clic, lasso, flèches), ouverture, déplacement libre
-//  (positions retenues dans le navigateur), « Réorganiser les icônes ».
+//  Sélection (clic, Ctrl + clic, lasso, flèches), ouverture,
+//  déplacement sur une grille invisible (comme Windows 98 avec
+//  « Aligner sur la grille ») : une icône posée sur une autre échange
+//  sa place avec elle, posée sur la Corbeille elle y part.
+//  Places retenues dans le navigateur ; « Réorganiser les icônes ».
 // ============================================================
 Portfolio.icons = (() => {
     const { isSmallScreen, isTouch, isArrow, nearestInDirection, storage } = Portfolio.utils;
     const win = Portfolio.windows;
 
-    const STORAGE_KEY = 'portfolio-icons';
+    const STORAGE_KEY = 'portfolio-icons-grid';
+    const OLD_STORAGE_KEY = 'portfolio-icons'; // anciennes positions libres, en pixels
     const DRAG_THRESHOLD = 5; // px avant qu'un clic devienne un déplacement
+    const BOTTOM_MARGIN = 10; // entre la dernière ligne et la barre des tâches
+    const GAP = 20;           // écart entre deux cases (le même que dans icons.css)
 
     let grid, icons, homes;
+    // Grille : origine et pas, mesurés sur les colonnes de départ
+    let cellGrid = { x0: 0, y0: 0, sx: 200, sy: 130 };
+    let measured = false;
+    const cells = new Map(); // icône → [colonne, ligne]
+
+    const isFree = () => grid.classList.contains('free');
+    const inTrash = icon => icon.classList.contains('in-trash');
+    const shown = () => icons.filter(i => !inTrash(i));
 
     // ---------- Sélection ----------
     function clearSelection() {
@@ -22,105 +36,246 @@ Portfolio.icons = (() => {
     }
     const isSelected = icon => icon.querySelector('p').classList.contains('selected');
 
-    // ---------- Positions libres ----------
-    /** Passe les icônes en position libre (elles quittent leurs colonnes, sans bouger). */
-    function freeIcons() {
-        if (grid.classList.contains('free')) return;
+    // ============================================================
+    //  GRILLE
+    // ============================================================
+    /** Mesure la grille sur la colonne de départ (icônes encore rangées). */
+    function measure() {
         const g = grid.getBoundingClientRect();
-        const positions = icons.map(i => { const r = i.getBoundingClientRect(); return [i, r.left - g.left, r.top - g.top]; });
-        grid.classList.add('free');
-        positions.forEach(([icon, left, top]) => {
-            grid.appendChild(icon);
-            icon.style.left = `${left}px`;
-            icon.style.top = `${top}px`;
+        const first = icons[0];
+        if (!first) return;
+        measured = true;
+        const r1 = first.getBoundingClientRect();
+        cellGrid = {
+            x0: r1.left - g.left,
+            y0: r1.top - g.top,
+            sx: r1.width + GAP,
+            sy: r1.height + GAP
+        };
+    }
+
+    /**
+     * Une ligne (ou colonne) de la grille, comme sous Windows 98 : un pas
+     * fixe depuis le coin en haut à gauche, autant de cases que l'écran en
+     * contient ; la place qui reste à droite et en bas reste vide.
+     */
+    function track(space, start, end, item, step) {
+        const room = space - start - end - item; // du coin de la 1re case à celui de la dernière possible
+        return { count: Math.max(1, Math.floor(room / step) + 1), start, step };
+    }
+
+    /** Colonnes et lignes qui tiennent à l'écran (la grille s'arrête au-dessus de la barre des tâches). */
+    function layout() {
+        const g = grid.getBoundingClientRect();
+        const w = icons[0].offsetWidth, h = icons[0].offsetHeight;
+        const x = track(g.width, cellGrid.x0, 0, w, cellGrid.sx);
+        const y = track(g.height, cellGrid.y0, BOTTOM_MARGIN, h, cellGrid.sy);
+        return { cols: x.count, rows: y.count, x, y };
+    }
+
+    const clampCell = ([c, r], { cols, rows } = layout()) =>
+        [Math.max(0, Math.min(cols - 1, c)), Math.max(0, Math.min(rows - 1, r))];
+
+    /** Case la plus proche d'une position en pixels (dans la grille). */
+    function cellAt(left, top) {
+        const l = layout();
+        return clampCell([Math.round((left - l.x.start) / l.x.step), Math.round((top - l.y.start) / l.y.step)], l);
+    }
+
+    function place(icon, cell) {
+        const { x, y } = layout();
+        cells.set(icon, cell);
+        icon.style.left = `${Math.round(x.start + cell[0] * x.step)}px`;
+        icon.style.top = `${Math.round(y.start + cell[1] * y.step)}px`;
+    }
+
+    const sameCell = (a, b) => a && b && a[0] === b[0] && a[1] === b[1];
+    const occupant = (cell, except) => shown().find(i => i !== except && sameCell(cells.get(i), cell));
+
+    /** Case libre la plus proche (en colonnes, puis lignes, comme Windows). */
+    function nearestFree(cell, except) {
+        const { cols, rows } = layout();
+        let best = null, bestDist = Infinity;
+        for (let c = 0; c < cols; c++) {
+            for (let r = 0; r < rows; r++) {
+                if (occupant([c, r], except)) continue;
+                const d = Math.hypot(c - cell[0], r - cell[1]);
+                if (d < bestDist) { best = [c, r]; bestDist = d; }
+            }
+        }
+        return best || cell;
+    }
+
+    /** Chaque icône visible sur une case de l'écran, sans en chevaucher une autre. */
+    function fit() {
+        const placed = new Set();
+        shown().forEach(icon => {
+            let cell = clampCell(cells.get(icon) || cellAt(parseInt(icon.style.left) || 0, parseInt(icon.style.top) || 0));
+            if ([...placed].some(other => sameCell(cells.get(other), cell))) {
+                cells.delete(icon);
+                cell = nearestFree(cell, icon);
+            }
+            place(icon, cell);
+            placed.add(icon);
         });
     }
 
-    /** Garde chaque icône entièrement visible, au-dessus de la barre des tâches. */
-    function clampIcons() {
+    /** Passe les icônes sur la grille, chacune dans la case où elle se trouve. */
+    function freeIcons() {
+        if (isFree()) return;
+        if (!measured) measure();
         const g = grid.getBoundingClientRect();
-        icons.forEach(icon => {
-            icon.style.left = `${Math.max(0, Math.min(g.width - icon.offsetWidth, parseInt(icon.style.left) || 0))}px`;
-            icon.style.top = `${Math.max(0, Math.min(g.height - icon.offsetHeight - 44, parseInt(icon.style.top) || 0))}px`;
-        });
+        const positions = shown().map(i => { const r = i.getBoundingClientRect(); return [i, r.left - g.left, r.top - g.top]; });
+        grid.classList.add('free');
+        icons.forEach(icon => grid.appendChild(icon));
+        positions.forEach(([icon, left, top]) => cells.set(icon, cellAt(left, top)));
+        fit();
     }
 
     function save() {
-        storage.set(STORAGE_KEY, Object.fromEntries(icons.map(i => [i.dataset.file, [parseInt(i.style.left), parseInt(i.style.top)]])));
+        storage.set(STORAGE_KEY, Object.fromEntries([...cells].map(([icon, cell]) => [icon.dataset.file, cell])));
     }
 
     function restore() {
+        storage.remove(OLD_STORAGE_KEY);
         const saved = storage.get(STORAGE_KEY);
         if (!saved || isSmallScreen()) return;
         freeIcons();
         icons.forEach(icon => {
-            const pos = saved[icon.dataset.file];
-            if (pos) { icon.style.left = `${pos[0]}px`; icon.style.top = `${pos[1]}px`; }
+            const cell = saved[icon.dataset.file];
+            if (Array.isArray(cell)) cells.set(icon, cell);
         });
-        clampIcons();
+        fit();
     }
 
-    /** Remet les icônes dans leurs colonnes d'origine (et oublie leurs positions, sauf `forget: false`). */
+    /** Remet les icônes dans leurs colonnes d'origine (et oublie leurs places, sauf `forget: false`). */
     function arrange({ forget = true } = {}) {
         grid.classList.remove('free');
         homes.forEach(([icon, home]) => {
             icon.style.left = icon.style.top = '';
             home.appendChild(icon);
         });
-        if (forget) storage.remove(STORAGE_KEY);
+        if (forget) {
+            cells.clear();
+            storage.remove(STORAGE_KEY);
+        }
     }
 
-    // ---------- Déplacer une icône ----------
-    // Lâchée sur le bureau : elle est posée. Lâchée ailleurs (hors de l'écran,
-    // sur la barre des tâches) ou Échap : elle revient à sa place.
+    // ============================================================
+    //  DÉPLACER UNE ICÔNE
+    //  Lâchée sur le bureau : elle va dans la case la plus proche (et
+    //  échange sa place si la case est prise). Lâchée sur la Corbeille
+    //  (son icône ou sa fenêtre) : elle y part, avec les autres icônes
+    //  sélectionnées. Lâchée ailleurs (autre fenêtre, barre des tâches,
+    //  hors de l'écran) ou Échap : elle revient à sa place.
+    // ============================================================
+    const binIcon = () => icons.find(i => i.dataset.file === 'corbeille' && !inTrash(i));
+
+    /**
+     * Ce qu'il y a sous le pointeur : 'trash' (icône ou fenêtre de la Corbeille),
+     * 'desktop' (le fond du bureau ou une icône), 'other' (fenêtre, barre des tâches…)
+     * ou null (hors de l'écran). Les éléments en cours de glissement laissent passer le pointeur.
+     */
+    function dropTarget(x, y, except) {
+        const taskbarTop = document.querySelector('.taskbar').getBoundingClientRect().top;
+        if (x < 0 || x > window.innerWidth || y < 0 || y >= taskbarTop) return null;
+        const el = document.elementFromPoint(x, y);
+        if (!el) return null;
+        const icon = el.closest('.icon');
+        if (icon && icon === binIcon() && icon !== except) return 'trash';
+        if (el.closest('.file[data-kind="corbeille"]')) return 'trash';
+        if (el.closest('.file, .taskbar, .start-menu, .dialog-overlay, .context-menu')) return 'other';
+        return 'desktop';
+    }
+
+    /** Met la Corbeille du bureau en surbrillance pendant un glissement au-dessus d'elle. */
+    function highlightBin(x, y, except) {
+        const bin = binIcon();
+        if (!bin || bin === except) return;
+        // Seulement si elle est visible sous le pointeur (pas cachée par une fenêtre)
+        setSelected(bin, document.elementFromPoint(x, y)?.closest('.icon') === bin);
+    }
+
     function startDrag(e, icon) {
         const sx = e.clientX, sy = e.clientY;
-        let moving = false, start, wasFree;
+        let moving = false, start, startCell, group;
 
         function onMove(ev) {
-            if (ev.buttons === 0) return finish(false); // relâchement perdu : on annule
+            if (ev.buttons === 0) return finish(null); // relâchement perdu : on annule
             if (!moving) {
                 if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < DRAG_THRESHOLD) return;
                 moving = true;
-                wasFree = grid.classList.contains('free');
                 freeIcons();
                 start = [parseInt(icon.style.left), parseInt(icon.style.top)];
+                startCell = cells.get(icon);
+                // Icône déjà sélectionnée : elle emmène la sélection (pour la Corbeille)
+                if (!isSelected(icon)) { clearSelection(); setSelected(icon, true); }
+                group = shown().filter(isSelected);
                 icon.classList.add('moving');
                 document.body.style.userSelect = 'none';
-                clearSelection();
-                setSelected(icon, true);
             }
             icon.style.left = `${start[0] + ev.clientX - sx}px`;
             icon.style.top = `${start[1] + ev.clientY - sy}px`;
+            highlightBin(ev.clientX, ev.clientY, icon);
         }
-        function onUp(ev) {
-            const taskbarTop = document.querySelector('.taskbar').getBoundingClientRect().top;
-            finish(ev.clientX >= 0 && ev.clientX <= window.innerWidth && ev.clientY >= 0 && ev.clientY < taskbarTop);
-        }
-        const onKey = ev => { if (ev.key === 'Escape') finish(false); };
+        const onUp = ev => finish(ev);
+        const onKey = ev => { if (ev.key === 'Escape') finish(null); };
 
-        function finish(keep) {
+        function finish(drop) {
             document.removeEventListener('mousemove', onMove);
             document.removeEventListener('mouseup', onUp);
             document.removeEventListener('keydown', onKey);
             if (!moving) return;
             moving = false;
+            const target = drop && dropTarget(drop.clientX, drop.clientY, icon);
             icon.classList.remove('moving');
             document.body.style.userSelect = '';
-            if (keep) {
-                clampIcons();
-                save();
-            } else if (!wasFree) {
-                arrange(); // elles étaient en colonnes : on les y remet
+            const bin = binIcon();
+            if (bin && bin !== icon) setSelected(bin, false);
+
+            if (target === 'trash') {
+                place(icon, startCell);
+                Portfolio.trash.put(group.filter(i => i !== bin));
+            } else if (target === 'desktop') {
+                const target = cellAt(parseInt(icon.style.left), parseInt(icon.style.top));
+                const other = occupant(target, icon);
+                if (other) place(other, startCell); // échange de places
+                place(icon, target);
             } else {
-                icon.style.left = `${start[0]}px`;
-                icon.style.top = `${start[1]}px`;
+                place(icon, startCell);
             }
+            save();
         }
         document.addEventListener('mousemove', onMove);
         document.addEventListener('mouseup', onUp);
         document.addEventListener('keydown', onKey);
     }
+
+    // ---------- Corbeille : retirer / remettre une icône ----------
+    function hide(icon) {
+        setSelected(icon, false);
+        icon.classList.add('in-trash');
+    }
+
+    /**
+     * L'icône revient sur le bureau : à sa place, ou là où on l'a lâchée
+     * (`at` : point de l'écran), dans la case libre la plus proche.
+     */
+    function show(icon, at) {
+        icon.classList.remove('in-trash');
+        if (at) freeIcons();
+        if (!isFree()) return;
+        let cell = cells.get(icon) || [0, 0];
+        if (at) {
+            const g = grid.getBoundingClientRect();
+            cell = cellAt(at.x - g.left - icon.offsetWidth / 2, at.y - g.top - icon.offsetHeight / 2);
+        }
+        place(icon, occupant(cell, icon) ? nearestFree(cell, icon) : clampCell(cell));
+        save();
+    }
+
+    /** Icônes sélectionnées sur le bureau (ou seulement `icon` si elle ne l'est pas). */
+    const selectionWith = icon => (isSelected(icon) ? shown().filter(isSelected) : [icon]);
 
     // ---------- Lasso (glisser sur le bureau pour sélectionner) ----------
     function initLasso() {
@@ -142,7 +297,7 @@ Portfolio.icons = (() => {
             const x = Math.min(e.clientX, x0), y = Math.min(e.clientY, y0);
             const w = Math.abs(e.clientX - x0), h = Math.abs(e.clientY - y0);
             Object.assign(rect.style, { display: 'block', left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
-            icons.forEach(icon => {
+            shown().forEach(icon => {
                 const r = icon.getBoundingClientRect();
                 setSelected(icon, !(r.left > x + w || r.right < x || r.top > y + h || r.bottom < y));
             });
@@ -184,10 +339,11 @@ Portfolio.icons = (() => {
             icon.addEventListener('dblclick', () => win.open(icon.dataset.file));
             icon.addEventListener('keydown', e => {
                 if (e.key === 'Enter') return win.open(icon.dataset.file);
+                if (e.key === 'Delete') return Portfolio.trash.put(selectionWith(icon));
                 if (!isArrow(e.key)) return;
                 // Flèches : l'icône voisine dans cette direction est sélectionnée
                 e.preventDefault();
-                const next = nearestInDirection(icon, icons, e.key);
+                const next = nearestInDirection(icon, shown(), e.key);
                 if (!next) return;
                 clearSelection();
                 setSelected(next, true);
@@ -203,14 +359,15 @@ Portfolio.icons = (() => {
 
         document.addEventListener('click', clearSelection); // clic dans le vide
         initLasso();
+        if (!isSmallScreen()) measure();
         restore();
 
-        // Sur petit écran, les icônes reviennent en grille (positions gardées pour plus tard)
+        // Sur petit écran, les icônes reviennent en colonnes (places gardées pour plus tard)
         window.addEventListener('resize', () => {
             if (isSmallScreen()) arrange({ forget: false });
-            else if (grid.classList.contains('free')) clampIcons();
+            else if (isFree()) fit();
         });
     }
 
-    return { init, arrange, refresh };
+    return { init, arrange, refresh, hide, show, selectionWith, dropTarget, highlightBin };
 })();

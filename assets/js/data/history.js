@@ -9,50 +9,56 @@
 // Présentée comme l'historique des versions d'un logiciel.
 // technos : ce qui a été appris (affiché avec les logos) ; la fenêtre
 //           « Propriétés » d'une techno en déduit sa ligne « Apprise ».
-// notes   : le reste, en une phrase courte.
+// resume  : une phrase qui raconte l'étape (sans répéter les technos,
+//           déjà affichées avec leurs logos).
 // projets : { id } = un projet de ce portfolio (ouvre son dossier),
 //           { nom, url } = un dépôt GitHub.
 portfolioConfig.versions = [
     {
         version: '4.1', date: 'novembre 2026', titre: 'Projets personnels',
         technos: ['nextjs', 'typescript'],
-        notes: ['Une extension Chrome, des tests Playwright'],
+        resume: "Des projets menés seule de A à Z : des listes de Noël partagées, un suivi du temps d'écran et un jeu d'arcade.",
         projets: [{ id: 'la-hotte' }, { id: 'chrono-exe' }, { id: 'cat-invader' }]
     },
     {
-        version: '4.0', date: 'janvier 2026', titre: 'Alternance chez Proximity',
-        technos: ['react-native', 'expo'],
-        notes: ['Une application publiée sur l\'App Store et Google Play'],
+        version: '4.0', date: 'depuis janvier 2026', titre: 'Proximity, la mise en ligne',
+        resume: "On reprend l'application en équipe en janvier, elle sort en mai sur l'App Store et Google Play, et je continue de la faire évoluer : ma première application en production.",
         projets: [{ id: 'proximity' }]
     },
     {
-        version: '3.1', date: 'janvier 2026', titre: '40fit',
+        version: '3.2', date: 'janvier 2026', titre: '40fit',
         technos: ['symfony'],
-        notes: ['Avec Doctrine et Docker'],
+        resume: 'Une application de défis sportifs, avec comptes et résultats enregistrés, qui tourne dans Docker.',
         projets: [{ id: '40fit' }]
     },
     {
-        version: '3.0', date: 'décembre 2025', titre: 'Pong, en équipe',
-        technos: ['react', 'tailwind', 'jest'],
-        notes: ['Avec Vite, Vitest, Docker et l\'intégration continue'],
+        version: '3.1', date: 'décembre 2025', titre: 'Pong',
+        technos: ['tailwind', 'jest'],
+        resume: 'Un site pour trouver des partenaires de ping-pong, testé et déployé automatiquement.',
         projets: [{ id: 'pong' }]
+    },
+    {
+        version: '3.0', date: 'juillet 2025', titre: 'Proximity, version alpha',
+        technos: ['react', 'react-native', 'expo'],
+        resume: "Je découvre le mobile avec une première version de l'application, développée en équipe.",
+        projets: [{ id: 'proximity' }]
     },
     {
         version: '2.1', date: 'juin 2025', titre: 'Monobloc',
         technos: ['nodejs', 'express', 'prisma', 'twig'],
-        notes: ['Un premier serveur en JavaScript'],
+        resume: 'Mon premier serveur en JavaScript, avec inscription et connexion.',
         projets: [{ id: 'monobloc' }]
     },
     {
         version: '2.0', date: 'avril-mai 2025', titre: 'Le back-end',
         technos: ['php', 'sql', 'mysql'],
-        notes: ['Et la première version de ce portfolio'],
+        resume: "J'apprends à enregistrer des données : un petit réseau social, une gestion d'utilisateurs, et un jeu, PotiChat.",
         projets: [{ id: 'reseau-social' }, { id: 'liste-utilisateurs' }, { id: 'potichat' }]
     },
     {
         version: '1.0', date: 'février-mars 2025', titre: 'Premiers pas à Ri7',
         technos: ['html', 'css', 'javascript', 'git'],
-        notes: ['HTML et CSS, puis JavaScript'],
+        resume: 'Mon tout premier site, puis mes premiers jeux dans le navigateur.',
         projets: [{ id: 'projet-html-css' }, { id: 'morpion' }]
     }
 ];
@@ -60,7 +66,7 @@ portfolioConfig.versions = [
 // ---------- PARCOURS (du plus récent au plus ancien) ----------
 portfolioConfig.parcours = [
     {
-        periode: 'Depuis janvier 2026',
+        periode: 'Depuis juillet 2025',
         titre: 'Développeuse web et mobile en alternance',
         lieu: 'Proximity',
         description: "Application mobile publiée sur l'App Store et Google Play, qui relie les habitants aux commerces de leur quartier. Développement avec React Native, Expo, Node.js, Express et Prisma."

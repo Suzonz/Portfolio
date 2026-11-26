@@ -3,7 +3,8 @@
 //  Technologies, Corbeille)
 //  - sélection (clic, Ctrl + clic, Ctrl + A, flèches), panneau de gauche
 //    et barre d'état
-//  - ouverture des éléments (dossier, fenêtre, lien, message de Windows)
+//  - ouverture des éléments (dossier, fenêtre, lien, message de Windows,
+//    élément de la Corbeille remis sur le bureau)
 //  - clavier
 //  Les dossiers, l'historique et la barre d'adresse sont dans
 //  desktop/navigation.js.
@@ -26,7 +27,8 @@ Portfolio.explorer = (() => {
     // ============================================================
     //  SÉLECTION ET BARRE D'ÉTAT
     // ============================================================
-    const itemsOf = file => [...nav.scopeOf(file).querySelectorAll(ITEMS)];
+    // (sans les fichiers partis à la Corbeille)
+    const itemsOf = file => [...nav.scopeOf(file).querySelectorAll(ITEMS)].filter(i => !i.classList.contains("in-trash"));
 
     /** « 4 objet(s) » ou « 1 objet(s) sélectionné(s) », comme sous Windows 98. */
     function updateStatus(file) {
@@ -53,9 +55,12 @@ Portfolio.explorer = (() => {
         }
     }
 
+    /** Panneau de gauche et barre d'état ; prévient aussi la fenêtre (« explorer:selection »). */
     function refreshSelectionInfo(file) {
+        if (!file) return;
         describeSelection(nav.scopeOf(file));
         updateStatus(file);
+        file.dispatchEvent(new CustomEvent('explorer:selection', { bubbles: true }));
     }
 
     function clearSelection(file) {
@@ -81,6 +86,49 @@ Portfolio.explorer = (() => {
     }
 
     // ============================================================
+    //  LASSO : rester cliqué dans le vide d'un dossier et englober
+    //  des éléments pour les sélectionner (Ctrl : ajoute ou retire)
+    // ============================================================
+    let lassoJustEnded = false; // le clic qui termine un lasso ne doit pas tout désélectionner
+
+    function startLasso(e, file, main) {
+        const x0 = e.clientX, y0 = e.clientY;
+        const add = e.ctrlKey;
+        const items = itemsOf(file);
+        const before = new Set(items.filter(i => i.classList.contains('selected')));
+        const rect = document.createElement('div');
+        rect.className = 'selection-rect folder-lasso';
+        let moved = false;
+
+        function onMove(ev) {
+            if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 4) return;
+            if (!moved) { moved = true; document.body.appendChild(rect); document.body.style.userSelect = 'none'; }
+            // Le cadre reste dans la zone des fichiers, comme sous Windows
+            const m = main.getBoundingClientRect();
+            const cx = Math.max(m.left, Math.min(m.right, ev.clientX)), cy = Math.max(m.top, Math.min(m.bottom, ev.clientY));
+            const left = Math.min(x0, cx), top = Math.min(y0, cy), right = Math.max(x0, cx), bottom = Math.max(y0, cy);
+            Object.assign(rect.style, { display: 'block', left: `${left}px`, top: `${top}px`, width: `${right - left}px`, height: `${bottom - top}px` });
+            items.forEach(item => {
+                const r = item.getBoundingClientRect();
+                const hit = !(r.left > right || r.right < left || r.top > bottom || r.bottom < top);
+                item.classList.toggle('selected', add ? before.has(item) !== hit : hit);
+            });
+            refreshSelectionInfo(file);
+        }
+        function onUp() {
+            document.removeEventListener('mousemove', onMove);
+            document.removeEventListener('mouseup', onUp);
+            if (!moved) return;
+            rect.remove();
+            document.body.style.userSelect = '';
+            lassoJustEnded = true;
+            setTimeout(() => { lassoJustEnded = false; });
+        }
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+    }
+
+    // ============================================================
     //  OUVRIR UN ÉLÉMENT
     //  data-nav : sous-dossier ; data-go : dossier d'une autre fenêtre ;
     //  data-href : lien ; data-say : message ; data-open : fenêtre
@@ -101,6 +149,7 @@ Portfolio.explorer = (() => {
         if (item.dataset.go) return nav.goTo(file, { kind: item.dataset.go, view: nav.homeViewOf(item.dataset.go) });
         if (item.dataset.href) return window.open(item.dataset.href, '_blank', 'noopener');
         if (item.dataset.say) return say(item.dataset.say);
+        if (item.dataset.restore) return Portfolio.trash.restore([item.dataset.restore]); // Corbeille
         if (item.dataset.shot !== undefined) {
             const viewer = win.get(item.dataset.open)?.querySelector('.viewer');
             if (viewer) Portfolio.viewer.show(viewer, Number(item.dataset.shot));
@@ -108,11 +157,8 @@ Portfolio.explorer = (() => {
         win.open(item.dataset.open);
     }
 
-    /** Ouvre la fenêtre Projets directement sur le dossier d'un projet. */
-    function openProject(id) {
-        const file = win.open('projects');
-        nav.navigate(file, id);
-    }
+    /** Ouvre le dossier d'un projet dans une nouvelle fenêtre Projets. */
+    const openProject = id => nav.openNew('projects', id);
 
     // ============================================================
     //  CLAVIER : Entrée, flèches, Ctrl + A, Retour arrière, Échap
@@ -156,7 +202,16 @@ Portfolio.explorer = (() => {
         Portfolio.folderLogos.init();
 
         // Sélection, ouverture (double-clic, Entrée, ou simple tap sur écran tactile)
+        container.addEventListener('mousedown', e => {
+            const main = e.target.closest('.explorer-main');
+            const file = main?.closest('.file');
+            if (e.button !== 0 || isTouch() || !main || !nav.isExplorer(file) || e.target.closest(ITEMS)) return;
+            // Pas sur la barre de défilement
+            if (e.clientX - main.getBoundingClientRect().left > main.clientLeft + main.clientWidth) return;
+            startLasso(e, file, main);
+        });
         container.addEventListener('click', e => {
+            if (lassoJustEnded) return;
             const item = e.target.closest(ITEMS);
             if (item) {
                 select(item, { add: e.ctrlKey });
@@ -186,5 +241,5 @@ Portfolio.explorer = (() => {
             'Portfolio 98, version Suzon. Construit en HTML, CSS et JavaScript, sans framework (et sans écran bleu).'));
     }
 
-    return { init, openProject, openItem, clearSelection };
+    return { init, openProject, openItem, clearSelection, refresh: refreshSelectionInfo };
 })();

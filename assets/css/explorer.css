@@ -394,3 +394,7 @@
 
 .file-grid .file-icon,
 .techno-item img { height: 80px; }
+
+/* Corbeille : bouton « Vider la Corbeille » du panneau de gauche (vue Web de Windows 98) */
+.trash-empty { font-size: 13px; padding: 5px 10px; }
+.trash-empty:disabled { color: #8A8F96; }

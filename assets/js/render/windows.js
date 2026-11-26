@@ -22,7 +22,7 @@ Portfolio.render = (() => {
             { id: 'poste', label: 'Poste de travail', title: 'Poste de travail', size: 'explorer', icon: 'icone-poste.svg', content: explorer.computer() },
             { id: 'docs', label: 'Mes documents', title: 'Mes documents', size: 'explorer', icon: 'icone-documents.svg', content: explorer.myDocuments() },
             { id: 'corbeille', label: 'Corbeille', title: 'Corbeille', size: 'explorer', icon: 'icone-corbeille.svg', content: explorer.recycleBin() },
-            { id: 'projects', label: 'Projets', title: 'Projets', size: 'explorer', icon: 'icone-projet.png', content: explorer.projects() },
+            { id: 'projects', label: 'Projets', title: 'Projets', size: 'explorer', icon: 'icone-dossier.svg', content: explorer.projects() },
             { id: 'techno', label: 'Technologies', title: 'Technologies', size: 'explorer', icon: 'icone-techno.png', content: explorer.technologies() },
             { id: 'parcours', label: 'Assistant Parcours', title: 'Assistant Parcours', size: 'wizard', icon: 'icone-parcours.svg',
               address: 'C:\\Program Files\\Parcours.exe', content: docs.parcoursWizard() },
