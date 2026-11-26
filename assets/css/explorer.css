@@ -133,6 +133,11 @@
     font-size: 18px;
 }
 
+/* La description de la sélection : lignes plus aérées pour la lire */
+.side-selection {
+    line-height: 1.5;
+}
+
 /* Panneau de la fenêtre Technologies : la techno sélectionnée */
 .side-techno .side-title { margin-bottom: 4px; }
 .side-type { color: #6A7079; }

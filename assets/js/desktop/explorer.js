@@ -47,7 +47,9 @@ Portfolio.explorer = (() => {
         const info = scope.querySelector('.side-selection');
         if (!info) return;
         if (selected.length === 1 && selected[0].dataset.type) {
-            info.textContent = `${selected[0].querySelector('.item-label').textContent} : ${selected[0].dataset.type}`;
+            // Un dossier de projet se présente par sa seule phrase, sans nom ni type
+            const { pitch, type } = selected[0].dataset;
+            info.textContent = pitch || `${selected[0].querySelector('.item-label').textContent} : ${type}`;
         } else if (selected.length > 1) {
             info.textContent = `${selected.length} objets sélectionnés.`;
         } else {

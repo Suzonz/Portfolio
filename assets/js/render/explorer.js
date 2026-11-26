@@ -122,13 +122,14 @@ Portfolio.renderExplorer = (() => {
         });
     }
 
-    const folderItem = (view, label, icon = FOLDER) => item({
+    // pitch : phrase affichée à la place du type quand on sélectionne le dossier
+    const folderItem = (view, label, icon = FOLDER, pitch = '') => item({
         className: 'folder-item',
-        attrs: `data-nav="${view}" data-type="Dossier de fichiers"`,
+        attrs: `data-nav="${view}" data-type="Dossier de fichiers"${pitch ? ` data-pitch="${escapeHTML(pitch)}"` : ''}`,
         icon,
         label
     });
-    const projectFolder = p => folderItem(p.id, p.name, p.icon ? openFolder(p.icon) : FOLDER);
+    const projectFolder = p => folderItem(p.id, p.name, p.icon ? openFolder(p.icon) : FOLDER, p.pitch);
 
     const sortedProjects = list => sortByName(list, p => p.name);
 
@@ -136,7 +137,7 @@ Portfolio.renderExplorer = (() => {
         // Dossiers des projets et « Projets Ri7 », rangés ensemble par nom
         const folders = sortByName([
             ...config.projects.filter(p => !p.ri7).map(p => ({ name: p.name, html: projectFolder(p) })),
-            { name: 'Projets Ri7', html: folderItem('ri7', 'Projets Ri7') }
+            { name: 'Projets Ri7', html: folderItem('ri7', 'Projets Ri7', FOLDER, "Les projets de ma formation à l'école Ri7.") }
         ]).map(f => f.html).join('');
         // À côté des dossiers : l'historique de ce qui a été appris
         const updates = item({
@@ -161,7 +162,6 @@ Portfolio.renderExplorer = (() => {
             hidden: true,
             side: `
                 <p class="side-title">Projets Ri7</p>
-                <p class="side-text">Les projets de ma formation à l'école Ri7.</p>
                 <p class="side-text side-selection">Double-clique sur un dossier pour l'ouvrir.</p>`,
             main: { className: 'folder-grid', html: sortedProjects(config.projects.filter(p => p.ri7)).map(projectFolder).join('') }
         });
