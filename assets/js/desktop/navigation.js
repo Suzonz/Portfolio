@@ -81,6 +81,7 @@ Portfolio.navigation = (() => {
         }
         Portfolio.explorer.clearSelection(file); // on arrive dans un dossier : rien n'est sélectionné
         updateNavButtons(file);
+        Portfolio.labels.fitIn(file);            // cadres des noms sur deux lignes
     }
 
     /** Ajoute un emplacement (on efface ce qui était « en avant »). */

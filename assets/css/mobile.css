@@ -28,7 +28,8 @@
         font-size: 14px;
     }
 
-    .icon img {
+    .icon img,
+    .icon .img-wrapper > svg {
         height: 42px;
     }
 

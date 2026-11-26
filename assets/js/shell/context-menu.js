@@ -41,9 +41,14 @@ Portfolio.contextMenu = (() => {
                  ['Taille', '366 Ko'], ['Remarque', 'À imprimer sans modération.']],
             contact: [['Type', 'Raccourci vers une application'], ['Cible', 'C:\\Program Files\\Messagerie.exe'],
                       ['Adresse', cfg.contact.email], ['Remarque', "Réponse plus rapide qu'un fax. Promis."]]
-        }[icon.dataset.file] || [['Type', 'Fichier'], where];
+        }[icon.dataset.file]
+            // Raccourci glissé depuis un dossier
+            || (icon.dataset.target && [['Type', 'Raccourci'], ['Cible', Portfolio.shortcuts.address(icon)], where])
+            || [['Type', 'Fichier'], where];
 
-        Portfolio.dialogs.properties({ name: icon.querySelector('p').textContent, icon: icon.querySelector('img').src, rows });
+        // (un raccourci vers un dossier a un dessin, pas d'image : on montre le dossier)
+        const image = icon.querySelector('.img-wrapper > img:not(.shortcut-arrow)')?.src || './assets/images/icone-dossier.svg';
+        Portfolio.dialogs.properties({ name: icon.querySelector('p').textContent, icon: image, rows });
     }
 
     // ---------- Menu ----------
@@ -74,7 +79,7 @@ Portfolio.contextMenu = (() => {
     function iconMenu(icon) {
         const id = icon.dataset.file;
         return [
-            { label: 'Ouvrir', isDefault: true, action: () => Portfolio.windows.open(id) },
+            { label: 'Ouvrir', isDefault: true, action: () => Portfolio.icons.open(icon) },
             ...(id === 'corbeille' ? [{ label: 'Vider la Corbeille', disabled: !Portfolio.trash.count(), action: () => Portfolio.trash.empty() }] : []),
             { separator: true },
             ...(id !== 'corbeille' && id !== 'poste' ? [{ label: 'Supprimer', action: () => Portfolio.trash.put(Portfolio.icons.selectionWith(icon)) }] : []),

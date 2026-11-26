@@ -94,6 +94,14 @@
     user-select: none;
 }
 
+/* Raccourci glissé depuis un dossier : son icône peut être un dessin (dossier, lien) */
+.icon .img-wrapper > svg {
+    display: block;
+    height: 50px;
+    width: auto;
+}
+.img-wrapper.selected > svg { filter: var(--select-tint); }
+
 /* Petite flèche des raccourcis, en bas à gauche de l'image */
 .img-wrapper .shortcut-arrow {
     position: absolute;

@@ -347,6 +347,22 @@
     padding: 0 4px;
     border: 2px solid transparent;
 }
+/* Un mot avec trait d'union ne se coupe pas (« HTML-CSS ») */
+.item-label .nowrap { white-space: nowrap; }
+
+/* Raccourci dans un dossier (Corbeille…) : la petite flèche en bas à gauche */
+.item-shortcut {
+    position: relative;
+    display: inline-block;
+    line-height: 0;
+}
+.item-shortcut .shortcut-arrow {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 26px;
+    height: 26px;
+}
 .folder-item.selected .item-icon > *,
 .folder-item:focus-visible .item-icon > *,
 .techno-item.selected .item-icon > *,

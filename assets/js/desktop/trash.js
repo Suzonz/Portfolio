@@ -7,7 +7,9 @@
 //  Dans la Corbeille, comme sous Windows 98 : menu Fichier (Restaurer,
 //  Supprimer, Vider la Corbeille), clic droit, bouton « Vider la Corbeille »
 //  du panneau de gauche ; double-clic ou glisser vers le bureau = restaurer.
-//  Rien n'est retenu : en rechargeant la page, tout revient.
+//  Rien n'est retenu : en rechargeant la page, tout revient (sauf un
+//  raccourci ajouté puis supprimé pour de bon : desktop/shortcuts.js).
+//  Le glisser sert aussi à poser un raccourci d'un dossier sur le bureau.
 // ============================================================
 Portfolio.trash = (() => {
     const { escapeHTML, isTouch, isSmallScreen } = Portfolio.utils;
@@ -44,8 +46,10 @@ Portfolio.trash = (() => {
         return {
             key: `icon:${icon.dataset.file}`,
             label: desktopLabel(icon),
-            src: icon.querySelector('img').getAttribute('src'),
+            // (un raccourci vers un dossier a un dessin, pas d'image : on prend le dossier)
+            src: icon.querySelector('.img-wrapper > img:not(.shortcut-arrow)')?.getAttribute('src') || './assets/images/icone-dossier.svg',
             type: icon.hasAttribute('data-shortcut') ? 'Raccourci' : 'Dossier système',
+            shortcut: icon.hasAttribute('data-shortcut'),
             origin: 'Bureau',
             icon
         };
@@ -83,10 +87,12 @@ Portfolio.trash = (() => {
     //  AFFICHAGE DE LA CORBEILLE
     // ============================================================
     function render() {
+        // Un raccourci garde sa petite flèche, comme sur le bureau
+        const arrow = '<img class="shortcut-arrow" src="./assets/images/raccourci.svg" alt="">';
         const html = content.map(e => item({
             className: 'folder-item file-item',
             attrs: `data-restore="${escapeHTML(e.key)}" data-type="${escapeHTML(`${e.type} (emplacement d'origine : ${e.origin})`)}"`,
-            icon: `<img class="file-icon" src="${escapeHTML(e.src)}" alt="">`,
+            icon: `<span class="item-shortcut"><img class="file-icon" src="${escapeHTML(e.src)}" alt="">${e.shortcut ? arrow : ''}</span>`,
             label: e.label
         })).join('');
         bins().forEach(file => {
@@ -155,7 +161,10 @@ Portfolio.trash = (() => {
     async function destroy(keys) {
         const entries = content.filter(e => !keys || keys.includes(e.key));
         if (!entries.length || !await confirmDelete(entries)) return;
-        entries.forEach(e => content.splice(content.indexOf(e), 1));
+        entries.forEach(e => {
+            content.splice(content.indexOf(e), 1);
+            if (e.icon?.dataset.target) Portfolio.shortcuts.forget(e.icon); // raccourci ajouté : ne revient plus
+        });
         render();
     }
 
@@ -177,7 +186,7 @@ Portfolio.trash = (() => {
                 // Élément déjà sélectionné : il emmène toute la sélection du dossier
                 const scope = el.closest('.explorer-view');
                 group = el.classList.contains('selected') ? [...scope.querySelectorAll('.folder-item.selected')] : [el];
-                if (!fromBin) group = group.filter(isDeletableFile);
+                if (!fromBin) group = group.filter(g => isDeletableFile(g) || Portfolio.shortcuts.canLink(g));
                 ghost = el.cloneNode(true);
                 ghost.classList.add('drag-ghost');
                 ghost.classList.remove('selected');
@@ -203,8 +212,11 @@ Portfolio.trash = (() => {
             document.body.style.userSelect = '';
             Portfolio.icons.highlightBin(-1, -1);
             const target = drop && Portfolio.icons.dropTarget(drop.clientX, drop.clientY);
-            if (fromBin && target === 'desktop') restore(group.map(g => g.dataset.restore), { x: drop.clientX, y: drop.clientY });
+            const at = drop && { x: drop.clientX, y: drop.clientY };
+            if (fromBin && target === 'desktop') restore(group.map(g => g.dataset.restore), at);
             else if (!fromBin && target === 'trash') put(group);
+            // D'un dossier vers le bureau : un raccourci (l'original reste dans le dossier)
+            else if (!fromBin && target === 'desktop') group.forEach(g => Portfolio.shortcuts.add(g, at));
         }
         document.addEventListener('mousemove', onMove);
         document.addEventListener('mouseup', onUp);
@@ -235,7 +247,7 @@ Portfolio.trash = (() => {
         container.addEventListener('mousedown', e => {
             if (e.button !== 0 || isTouch() || isSmallScreen()) return;
             const el = e.target.closest('.folder-item');
-            if (el && (el.dataset.restore || isDeletableFile(el))) startDrag(e, el);
+            if (el && (el.dataset.restore || isDeletableFile(el) || Portfolio.shortcuts.canLink(el))) startDrag(e, el);
         });
 
         // Suppr : dans un dossier, à la Corbeille ; dans la Corbeille, pour de bon

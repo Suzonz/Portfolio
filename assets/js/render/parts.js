@@ -42,10 +42,13 @@ Portfolio.renderParts = (() => {
     /**
      * Un élément de dossier (dossier, fichier ou techno) : icône + nom.
      * Un nom trop long passe à la ligne avant son extension ou après un « _ »
-     * (« Cat_Invader / .exe ») plutôt qu'au milieu d'un mot.
+     * (« Cat_Invader / .exe ») plutôt qu'au milieu d'un mot ; jamais après
+     * un trait d'union (« Projet / HTML-CSS », pas « Projet HTML- / CSS »).
      */
     function item({ className, attrs = '', icon, label }) {
-        const name = pixel(label).replace(/_/g, '_<wbr>').replace(/\.(?=[^.\s]+$)/, '<wbr>.');
+        const name = pixel(label)
+            .replace(/\S*-\S*/g, word => `<span class="nowrap">${word}</span>`)
+            .replace(/_/g, '_<wbr>').replace(/\.(?=[^.\s]+$)/, '<wbr>.');
         return `
         <div class="${className}" tabindex="0" ${attrs}>
             <span class="item-icon">${icon}</span>

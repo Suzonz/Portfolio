@@ -55,5 +55,5 @@ Portfolio.folderLogos = (() => {
         document.querySelectorAll('[data-pixel-src]').forEach(pixelateLogo);
     }
 
-    return { init };
+    return { init, pixelate: pixelateLogo };
 })();

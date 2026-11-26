@@ -41,34 +41,30 @@ Portfolio.icons = (() => {
     // ============================================================
     /** Mesure la grille sur la colonne de départ (icônes encore rangées). */
     function measure() {
-        const g = grid.getBoundingClientRect();
-        const first = icons[0];
-        if (!first) return;
+        if (!icons[0]) return;
         measured = true;
-        const r1 = first.getBoundingClientRect();
-        cellGrid = {
-            x0: r1.left - g.left,
-            y0: r1.top - g.top,
-            sx: r1.width + GAP,
-            sy: r1.height + GAP
-        };
+        const g = grid.getBoundingClientRect(), r = icons[0].getBoundingClientRect();
+        cellGrid = { x0: r.left - g.left, y0: r.top - g.top, sx: r.width + GAP, sy: r.height + GAP };
     }
 
     /**
      * Une ligne (ou colonne) de la grille, comme sous Windows 98 : un pas
      * fixe depuis le coin en haut à gauche, autant de cases que l'écran en
-     * contient ; la place qui reste à droite et en bas reste vide.
+     * contient. Avec `spread`, le pas grandit juste ce qu'il faut pour que
+     * la dernière case touche le bord d'en face (sans quoi le bord droit
+     * de l'écran resterait inutilisable).
      */
-    function track(space, start, end, item, step) {
+    function track(space, start, end, item, step, spread = false) {
         const room = space - start - end - item; // du coin de la 1re case à celui de la dernière possible
-        return { count: Math.max(1, Math.floor(room / step) + 1), start, step };
+        const count = Math.max(1, Math.floor(room / step) + 1);
+        return { count, start, step: spread && count > 1 ? room / (count - 1) : step };
     }
 
-    /** Colonnes et lignes qui tiennent à l'écran (la grille s'arrête au-dessus de la barre des tâches). */
+    /** Colonnes (jusqu'au bord droit) et lignes (au-dessus de la barre des tâches) qui tiennent à l'écran. */
     function layout() {
         const g = grid.getBoundingClientRect();
         const w = icons[0].offsetWidth, h = icons[0].offsetHeight;
-        const x = track(g.width, cellGrid.x0, 0, w, cellGrid.sx);
+        const x = track(g.width, cellGrid.x0, cellGrid.x0, w, cellGrid.sx, true);
         const y = track(g.height, cellGrid.y0, BOTTOM_MARGIN, h, cellGrid.sy);
         return { cols: x.count, rows: y.count, x, y };
     }
@@ -323,39 +319,70 @@ Portfolio.icons = (() => {
         setTimeout(() => { grid.style.opacity = ''; }, 90);
     }
 
+    // ---------- Icônes ajoutées (raccourcis glissés depuis un dossier) ----------
+    /** Ouvre une icône : sa fenêtre, ou la cible d'un raccourci créé à la volée. */
+    const open = icon => (icon.dataset.target ? Portfolio.shortcuts.open(icon) : win.open(icon.dataset.file));
+
+    /**
+     * Ajoute une icône au bureau (déjà dans le DOM). `at` : point de l'écran où
+     * elle a été lâchée ; sans `at`, elle reprend sa case enregistrée.
+     */
+    function add(icon, at) {
+        icons.push(icon);
+        homes.push([icon, icon.parentElement]);
+        wire(icon);
+        if (isSmallScreen()) return;
+        if (at) return show(icon, at);
+        const saved = storage.get(STORAGE_KEY)?.[icon.dataset.file];
+        if (!Array.isArray(saved)) return;
+        freeIcons();
+        cells.set(icon, saved);
+        fit();
+    }
+
+    /** Retire pour de bon une icône ajoutée. */
+    function remove(icon) {
+        icons = icons.filter(i => i !== icon);
+        homes = homes.filter(([i]) => i !== icon);
+        cells.delete(icon);
+        icon.remove();
+        save();
+    }
+
     // ---------- Initialisation ----------
+    function wire(icon) {
+        icon.addEventListener('click', e => {
+            e.stopPropagation();
+            if (e.ctrlKey) setSelected(icon, !isSelected(icon));
+            else { clearSelection(); setSelected(icon, true); }
+            if (isTouch()) open(icon);
+        });
+        icon.addEventListener('dblclick', () => open(icon));
+        icon.addEventListener('keydown', e => {
+            if (e.key === 'Enter') return open(icon);
+            if (e.key === 'Delete') return Portfolio.trash.put(selectionWith(icon));
+            if (!isArrow(e.key)) return;
+            // Flèches : l'icône voisine dans cette direction est sélectionnée
+            e.preventDefault();
+            const next = nearestInDirection(icon, shown(), e.key);
+            if (!next) return;
+            clearSelection();
+            setSelected(next, true);
+            next.focus();
+        });
+        icon.addEventListener('focus', () => {
+            if (!document.querySelector('.icon p.selected')) setSelected(icon, true);
+        });
+        icon.addEventListener('mousedown', e => {
+            if (e.button === 0 && !isTouch() && !isSmallScreen()) startDrag(e, icon);
+        });
+    }
+
     function init() {
         grid = document.querySelector('.icon-grid');
         icons = [...document.querySelectorAll('.icon')];
         homes = icons.map(icon => [icon, icon.parentElement]);
-
-        icons.forEach(icon => {
-            icon.addEventListener('click', e => {
-                e.stopPropagation();
-                if (e.ctrlKey) setSelected(icon, !isSelected(icon));
-                else { clearSelection(); setSelected(icon, true); }
-                if (isTouch()) win.open(icon.dataset.file);
-            });
-            icon.addEventListener('dblclick', () => win.open(icon.dataset.file));
-            icon.addEventListener('keydown', e => {
-                if (e.key === 'Enter') return win.open(icon.dataset.file);
-                if (e.key === 'Delete') return Portfolio.trash.put(selectionWith(icon));
-                if (!isArrow(e.key)) return;
-                // Flèches : l'icône voisine dans cette direction est sélectionnée
-                e.preventDefault();
-                const next = nearestInDirection(icon, shown(), e.key);
-                if (!next) return;
-                clearSelection();
-                setSelected(next, true);
-                next.focus();
-            });
-            icon.addEventListener('focus', () => {
-                if (!document.querySelector('.icon p.selected')) setSelected(icon, true);
-            });
-            icon.addEventListener('mousedown', e => {
-                if (e.button === 0 && !isTouch() && !isSmallScreen()) startDrag(e, icon);
-            });
-        });
+        icons.forEach(wire);
 
         document.addEventListener('click', clearSelection); // clic dans le vide
         initLasso();
@@ -369,5 +396,5 @@ Portfolio.icons = (() => {
         });
     }
 
-    return { init, arrange, refresh, hide, show, selectionWith, dropTarget, highlightBin };
+    return { init, arrange, refresh, hide, show, add, remove, open, selectionWith, dropTarget, highlightBin };
 })();

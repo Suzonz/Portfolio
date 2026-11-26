@@ -6,6 +6,7 @@
 (() => {
     function start() {
         Portfolio.render.renderDesktop();
+        Portfolio.labels.init();      // cadres des noms sur deux lignes, ajustés au texte
 
         Portfolio.tray.init();        // thème jour / nuit avant tout affichage
         Portfolio.sound.init();
@@ -13,6 +14,7 @@
         Portfolio.windows.init();     // fenêtres, onglets, déplacement
         Portfolio.explorer.init();    // dossiers, historique, adresse
         Portfolio.icons.init();       // icônes du bureau
+        Portfolio.shortcuts.init();   // raccourcis glissés depuis un dossier (visites précédentes)
         Portfolio.trash.init();       // Corbeille
         Portfolio.viewer.init();
         Portfolio.notepad.init();
