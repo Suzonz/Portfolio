@@ -46,8 +46,9 @@ Portfolio.trash = (() => {
         return {
             key: `icon:${icon.dataset.file}`,
             label: desktopLabel(icon),
-            // (un raccourci vers un dossier a un dessin, pas d'image : on prend le dossier)
-            src: icon.querySelector('.img-wrapper > img:not(.shortcut-arrow)')?.getAttribute('src') || './assets/images/icone-dossier.svg',
+            src: icon.querySelector('.img-wrapper > img:not(.shortcut-arrow)')?.getAttribute('src') || '',
+            // Un raccourci vers un dossier est un dessin, pas une image : on reprend le même
+            art: icon.querySelector('.img-wrapper > svg')?.outerHTML || '',
             type: icon.hasAttribute('data-shortcut') ? 'Raccourci' : 'Dossier système',
             shortcut: icon.hasAttribute('data-shortcut'),
             origin: 'Bureau',
@@ -92,7 +93,7 @@ Portfolio.trash = (() => {
         const html = content.map(e => item({
             className: 'folder-item file-item',
             attrs: `data-restore="${escapeHTML(e.key)}" data-type="${escapeHTML(`${e.type} (emplacement d'origine : ${e.origin})`)}"`,
-            icon: `<span class="item-shortcut"><img class="file-icon" src="${escapeHTML(e.src)}" alt="">${e.shortcut ? arrow : ''}</span>`,
+            icon: `<span class="item-shortcut">${e.art || `<img class="file-icon" src="${escapeHTML(e.src)}" alt="">`}${e.shortcut ? arrow : ''}</span>`,
             label: e.label
         })).join('');
         bins().forEach(file => {

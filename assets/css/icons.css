@@ -82,7 +82,8 @@
 .icon p {
     margin-top: 4px;
     margin-bottom: 2px;
-    max-width: 100%;
+    /* Pas de largeur maximale : un mot seul plus large que la case
+       (« TECHNOLOGIES ») garde un cadre à sa taille, centré sur l'icône */
     text-align: center;
     line-height: 1.15;
     border: 2px solid transparent;

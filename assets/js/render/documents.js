@@ -1,6 +1,6 @@
 // ============================================================
 //  DOCUMENTS ET PROGRAMMES
-//  Bloc-notes (LISEZMOI, Hello_world, Langues, AUTOEXEC.BAT),
+//  Bloc-notes (LISEZMOI, Hello_world, AUTOEXEC.BAT),
 //  Mises à jour, visionneuse, jeux (.exe), Assistant Parcours, Messagerie.
 //  Leur comportement est dans apps/ (notepad.js, updates.js, viewer.js…).
 // ============================================================
@@ -55,7 +55,6 @@ Portfolio.renderDocuments = (() => {
         'Cette évolution, version après version : ouvre « Mises à jour », dans le dossier Projets.'
     ].join('\n'));
 
-    const languages = () => textFile(['LANGUES', '=======', '', ...config.langues.map(l => `- ${l}`)].join('\n'));
 
     /** Ce que l'ordinateur lance au démarrage… version Suzon */
     function autoexec() {
@@ -237,5 +236,5 @@ Portfolio.renderDocuments = (() => {
             </div>
         </form>`;
 
-    return { readme, hello, languages, autoexec, versionHistory, viewer, projectShots, program, parcoursWizard, contactForm };
+    return { readme, hello, autoexec, versionHistory, viewer, projectShots, program, parcoursWizard, contactForm };
 })();

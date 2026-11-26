@@ -208,7 +208,9 @@ Portfolio.renderExplorer = (() => {
     // Lecteurs et dossiers (pas d'image de fichier) avant les fichiers
     const isFolderEntry = e => !e.image;
 
-    function folderView({ view, title, address, hidden, hint, entries, extra = '' }) {
+    /** `ordered` : garder l'ordre de `entries` tel quel (sinon : dossiers, puis ordre alphabétique). */
+    function folderView({ view, title, address, hidden, hint, entries, extra = '', ordered = false }) {
+        const list = ordered ? entries : sortByName(entries, e => e.name, isFolderEntry);
         return explorerView({
             view, title, address, hidden,
             side: `
@@ -216,7 +218,7 @@ Portfolio.renderExplorer = (() => {
                 <p class="side-text side-selection">${escapeHTML(hint)}</p>${extra}`,
             main: {
                 className: 'folder-grid file-grid',
-                html: sortByName(entries, e => e.name, isFolderEntry).map(e => item({
+                html: list.map(e => item({
                     className: 'folder-item file-item',
                     attrs: `data-type="${escapeHTML(e.type)}" ${e.attrs}`,
                     icon: e.icon || (e.image ? fileIcon(e.image) : FOLDER),
@@ -280,13 +282,14 @@ Portfolio.renderExplorer = (() => {
         return explorerWindow('C:\\Mes documents', folderView({
             view: 'root', title: 'Mes documents', address: 'C:\\Mes documents',
             hint: "Double-clique sur un élément pour l'ouvrir.",
+            // Dans l'ordre voulu (pas alphabétique) : d'abord le mot d'accueil
+            ordered: true,
             entries: [
+                { name: 'Hello_world.txt', type: 'Document texte', attrs: 'data-open="hello_world"', image: 'icone-txt.png' },
                 { name: 'Projets', type: 'Dossier de fichiers', attrs: 'data-go="projects"' },
                 { name: 'Technologies', type: 'Dossier de fichiers', attrs: 'data-go="techno"' },
-                ...(games.length ? [{ name: 'Jeux', type: 'Dossier de fichiers', attrs: 'data-nav="jeux"' }] : []),
                 { name: 'Images', type: 'Dossier de fichiers', attrs: 'data-nav="images"' },
-                { name: 'Hello_world.txt', type: 'Document texte', attrs: 'data-open="hello_world"', image: 'icone-txt.png' },
-                { name: 'Langues.txt', type: 'Document texte', attrs: 'data-open="langues"', image: 'icone-txt.png' }
+                ...(games.length ? [{ name: 'Jeux', type: 'Dossier de fichiers', attrs: 'data-nav="jeux"' }] : [])
             ]
         }) + folderView({
             view: 'images', title: 'Images', address: 'C:\\Mes documents\\Images', hidden: true,
