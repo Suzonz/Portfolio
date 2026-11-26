@@ -81,10 +81,7 @@ Portfolio.sound = (() => {
     function init() {
         const button = document.querySelector('.tray-sound');
         setMuted(button, storage.get(MUTE_KEY) === true);
-        button.addEventListener('click', () => {
-            setMuted(button, !muted);
-            play('ding'); // on entend tout de suite que le son revient
-        });
+        button.addEventListener('click', () => setMuted(button, !muted));
 
         // Un jeu vient de se charger : il apprend tout de suite si le son est coupé
         document.addEventListener('load', e => {
