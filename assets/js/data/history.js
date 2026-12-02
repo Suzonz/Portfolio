@@ -15,10 +15,15 @@
 //           { nom, url } = un dépôt GitHub.
 portfolioConfig.versions = [
     {
-        version: '4.1', date: 'novembre 2026', titre: 'Projets personnels',
+        version: '4.2', date: 'novembre 2026', titre: 'Projets personnels',
         technos: ['nextjs', 'typescript'],
         resume: "Des projets menés seule de A à Z : des listes de Noël partagées, un suivi du temps d'écran et un jeu d'arcade.",
         projets: [{ id: 'la-hotte' }, { id: 'chrono-exe' }, { id: 'cat-invader' }]
+    },
+    {
+        version: '4.1', date: 'mars 2026', titre: 'Concevoir avant de coder',
+        technos: ['merise', 'uml', 'scrum', 'kanban'],
+        resume: "En formation CDA, j'apprends à modéliser une application et ses données, et à organiser un projet en méthode agile."
     },
     {
         version: '4.0', date: 'depuis janvier 2026', titre: 'Proximity, la mise en ligne',
@@ -51,13 +56,13 @@ portfolioConfig.versions = [
     },
     {
         version: '2.0', date: 'avril-mai 2025', titre: 'Le back-end',
-        technos: ['php', 'sql', 'mysql'],
+        technos: ['php', 'sql', 'mysql', 'mongodb', 'mongoose'],
         resume: "J'apprends à enregistrer des données : un petit réseau social, une gestion d'utilisateurs, et un jeu, PotiChat.",
         projets: [{ id: 'reseau-social' }, { id: 'liste-utilisateurs' }, { id: 'potichat' }]
     },
     {
         version: '1.0', date: 'février-mars 2025', titre: 'Premiers pas à Ri7',
-        technos: ['html', 'css', 'javascript', 'git'],
+        technos: ['html', 'css', 'javascript', 'git', 'bootstrap', 'figma'],
         resume: 'Mon tout premier site, puis mes premiers jeux dans le navigateur.',
         projets: [{ id: 'projet-html-css' }, { id: 'morpion' }]
     }
