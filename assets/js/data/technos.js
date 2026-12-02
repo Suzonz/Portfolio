@@ -29,14 +29,21 @@ portfolioConfig.technos = [
     { groupe: 'Back-end', id: 'prisma', label: 'Prisma', type: 'ORM', info: 'Accès à la base de données depuis Node.js / TypeScript.' },
     { groupe: 'Back-end', id: 'mongoose', label: 'Mongoose', type: 'ODM', info: 'Accès à MongoDB depuis Node.js.' },
 
+    { groupe: 'Bases de données', id: 'postgresql', label: 'PostgreSQL', type: 'Base de données', info: 'Base de données relationnelle, avec ses règles de sécurité par ligne.' },
     { groupe: 'Bases de données', id: 'mysql', label: 'MySQL', type: 'Base de données', info: 'Base de données relationnelle.' },
+    { groupe: 'Bases de données', id: 'supabase', label: 'Supabase', type: 'Plateforme (back-end)', info: 'Base PostgreSQL hébergée, avec connexion des utilisateurs et temps réel.' },
     { groupe: 'Bases de données', id: 'mongodb', label: 'Mongo DB', type: 'Base de données', info: 'Base de données NoSQL, orientée documents.' },
 
     { groupe: 'Mobile', id: 'react-native', label: 'React Native', type: 'Framework (mobile)', info: 'Applications iOS et Android avec React.' },
     { groupe: 'Mobile', id: 'expo', label: 'Expo', type: 'Outil (mobile)', info: 'Développer, tester et publier une app React Native.' },
 
     { groupe: 'Outils', id: 'git', label: 'Git', type: 'Outil', info: 'Gestion de versions du code, avec GitHub.' },
+    { groupe: 'Outils', id: 'github-actions', label: 'GitHub Actions', type: 'Outil (intégration continue)', info: 'Les tests relancés et le site déployé à chaque envoi de code.' },
+    { groupe: 'Outils', id: 'docker', label: 'Docker', type: 'Outil (conteneurs)', info: "L'application et sa base qui tournent pareil sur toutes les machines." },
     { groupe: 'Outils', id: 'jest', label: 'Jest', type: 'Outil (tests)', info: 'Tests automatisés en JavaScript.' },
+    { groupe: 'Outils', id: 'vitest', label: 'Vitest', type: 'Outil (tests)', info: 'Tests automatisés pour les projets Vite.' },
+    { groupe: 'Outils', id: 'phpunit', label: 'PHPUnit', type: 'Outil (tests)', info: 'Tests automatisés en PHP.' },
+    { groupe: 'Outils', id: 'playwright', label: 'Playwright', type: 'Outil (tests)', info: "Tests d'interface : un vrai navigateur clique dans l'application." },
     { groupe: 'Outils', id: 'figma', label: 'Figma', type: 'Outil (design)', info: 'Maquettes et prototypes d\'interfaces.' },
 
     { groupe: 'Méthodes', id: 'scrum', label: 'Scrum', type: 'Méthode agile', info: 'Le travail découpé en sprints courts, avec un point régulier en équipe.' },

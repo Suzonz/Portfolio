@@ -16,7 +16,7 @@
 portfolioConfig.versions = [
     {
         version: '4.2', date: 'novembre 2026', titre: 'Projets personnels',
-        technos: ['nextjs', 'typescript'],
+        technos: ['nextjs', 'typescript', 'supabase', 'playwright'],
         resume: "Des projets menés seule de A à Z : des listes de Noël partagées, un suivi du temps d'écran et un jeu d'arcade.",
         projets: [{ id: 'la-hotte' }, { id: 'chrono-exe' }, { id: 'cat-invader' }]
     },
@@ -26,26 +26,26 @@ portfolioConfig.versions = [
         resume: "En formation CDA, j'apprends à modéliser une application et ses données, et à organiser un projet en méthode agile."
     },
     {
-        version: '4.0', date: 'depuis janvier 2026', titre: 'Proximity, la mise en ligne',
-        resume: "On reprend l'application en équipe en janvier, elle sort en mai sur l'App Store et Google Play, et je continue de la faire évoluer : ma première application en production.",
+        version: '4.0', date: 'depuis janvier 2026', titre: 'Proximity, en alternance',
+        resume: "En janvier, l'application devient mon alternance : elle sort en mai sur l'App Store et Google Play, et je continue de la faire évoluer. Ma première application en production.",
         projets: [{ id: 'proximity' }]
     },
     {
         version: '3.2', date: 'janvier 2026', titre: '40fit',
-        technos: ['symfony'],
+        technos: ['symfony', 'phpunit'],
         resume: 'Une application de défis sportifs, avec comptes et résultats enregistrés, qui tourne dans Docker.',
         projets: [{ id: '40fit' }]
     },
     {
         version: '3.1', date: 'décembre 2025', titre: 'Pong',
-        technos: ['tailwind', 'jest'],
+        technos: ['tailwind', 'jest', 'vitest', 'docker', 'github-actions'],
         resume: 'Un site pour trouver des partenaires de ping-pong, testé et déployé automatiquement.',
         projets: [{ id: 'pong' }]
     },
     {
         version: '3.0', date: 'juillet 2025', titre: 'Proximity, version alpha',
-        technos: ['react', 'react-native', 'expo'],
-        resume: "Je découvre le mobile avec une première version de l'application, développée en équipe.",
+        technos: ['react', 'react-native', 'expo', 'postgresql'],
+        resume: "Je découvre le mobile avec une première version de l'application : mon projet d'examen pour le titre DWWM.",
         projets: [{ id: 'proximity' }]
     },
     {
@@ -71,16 +71,22 @@ portfolioConfig.versions = [
 // ---------- PARCOURS (du plus récent au plus ancien) ----------
 portfolioConfig.parcours = [
     {
-        periode: 'Depuis juillet 2025',
+        periode: 'Depuis janvier 2026',
         titre: 'Développeuse web et mobile en alternance',
         lieu: 'Proximity',
-        description: "Application mobile publiée sur l'App Store et Google Play, qui relie les habitants aux commerces de leur quartier. Développement avec React Native, Expo, Node.js, Express et Prisma."
+        description: "Application mobile publiée sur l'App Store et Google Play, qui relie les habitants aux commerces de leur quartier. Conception et développement en autonomie, avec React Native, Expo, Node.js, Express, Prisma et PostgreSQL."
+    },
+    {
+        periode: '2026',
+        titre: "Formation Concepteur Développeur d'Applications (CDA), en alternance",
+        lieu: 'École Ri7, Aubagne',
+        description: "La suite de la formation, en alternance chez Proximity : conception d'applications, architecture, base de données, tests et mise en production."
     },
     {
         periode: '2025',
-        titre: 'Formation Développeur Web et Web Mobile',
+        titre: 'Formation Développeur Web et Web Mobile (DWWM)',
         lieu: 'École Ri7, Aubagne',
-        description: "Projets réalisés : un site pédagogique responsive et accessible (HTML, CSS), PotiChat, un jeu narratif interactif avec statistiques en temps réel et ambiance sonore (JavaScript), et une application de gestion d'utilisateurs (PHP, MySQL)."
+        description: "Projets réalisés : un site pédagogique responsive et accessible (HTML, CSS), PotiChat, un jeu narratif interactif avec statistiques en temps réel et ambiance sonore (JavaScript), et une application de gestion d'utilisateurs (PHP, MySQL). Projet d'examen : la première version de Proximity (juillet 2025)."
     },
     {
         periode: '2018 – 2024',

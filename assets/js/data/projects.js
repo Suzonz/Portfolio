@@ -26,9 +26,9 @@ portfolioConfig.projects = [
             'API Node.js / Express avec Prisma et PostgreSQL, connexion par JWT, Google ou Apple',
             'Carte interactive et géolocalisation des commerces, SIRET vérifié avec l\'API Sirene',
             'Paiements et abonnements des commerçants avec Stripe, notifications push',
-            'Projet en équipe de 3, plus de 300 fichiers de tests (Jest)'
+            'Projet en équipe, plus de 300 fichiers de tests (Jest)'
         ],
-        technos: ['react-native', 'expo', 'react', 'tailwind', 'nodejs', 'express', 'prisma', 'jest', 'git'],
+        technos: ['react-native', 'expo', 'react', 'tailwind', 'nodejs', 'express', 'prisma', 'postgresql', 'jest', 'git'],
         github: '',
         demo: '',
         links: [
@@ -51,7 +51,7 @@ portfolioConfig.projects = [
             'Enfants sans compte gérés par plusieurs parents, récapitulatif quotidien par e-mail',
             'Tests des règles de la base (PGlite) et tests d\'interface (Playwright), relancés par GitHub Actions'
         ],
-        technos: ['nextjs', 'react', 'typescript', 'sql', 'git'],
+        technos: ['nextjs', 'react', 'typescript', 'sql', 'postgresql', 'supabase', 'playwright', 'github-actions', 'git'],
         github: 'https://github.com/Suzonz/la-hotte',
         demo: 'https://la-hotte-alpha.vercel.app',
         images: ['la-hotte/ma-liste.png', 'la-hotte/liste-d-alice.png', 'la-hotte/ce-que-j-offre.png', 'la-hotte/secret-santa.png'],
@@ -90,7 +90,7 @@ portfolioConfig.projects = [
             'Tests unitaires et d\'intégration avec Jest : 86 % de couverture, vérifiée par la CI GitHub Actions',
             'Lanceur Windows : le bouton ▶ de l\'extension démarre le serveur tout seul'
         ],
-        technos: ['nextjs', 'react', 'typescript', 'tailwind', 'prisma', 'jest'],
+        technos: ['nextjs', 'react', 'typescript', 'tailwind', 'prisma', 'jest', 'github-actions'],
         github: 'https://github.com/Suzonz/chrono-exe',
         demo: '',
         images: ['chrono-exe/today.png', 'chrono-exe/history-week.png', 'chrono-exe/history-month.png', 'chrono-exe/settings-categories.png', 'chrono-exe/extension-popup.png'],
@@ -110,7 +110,7 @@ portfolioConfig.projects = [
             'Une commande Symfony qui importe les défis depuis un fichier JSON',
             'Environnement Docker : FrankenPHP et PostgreSQL'
         ],
-        technos: ['symfony', 'php', 'twig', 'git'],
+        technos: ['symfony', 'php', 'twig', 'phpunit', 'docker', 'git'],
         github: 'https://github.com/Suzonz/40fit'
     },
     {
@@ -124,7 +124,7 @@ portfolioConfig.projects = [
             'API Express et Prisma (PostgreSQL) : comptes, connexion par JWT, annonces et inscriptions',
             'Tests unitaires, d\'intégration et fonctionnels (Jest, Supertest, Vitest), Docker et GitHub Actions'
         ],
-        technos: ['react', 'tailwind', 'nodejs', 'express', 'prisma', 'jest', 'git'],
+        technos: ['react', 'tailwind', 'nodejs', 'express', 'prisma', 'mysql', 'jest', 'vitest', 'docker', 'github-actions', 'git'],
         github: '',
         links: [
             { label: 'GitHub (interface)', url: 'https://github.com/Suzonz/Pong-front' },
