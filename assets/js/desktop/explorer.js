@@ -149,7 +149,7 @@ Portfolio.explorer = (() => {
         const file = item.closest('.file');
         if (item.dataset.nav) return nav.navigate(file, item.dataset.nav);
         if (item.dataset.go) return nav.goTo(file, { kind: item.dataset.go, view: nav.homeViewOf(item.dataset.go) });
-        if (item.dataset.href) return window.open(item.dataset.href, '_blank', 'noopener');
+        if (item.dataset.href) return Portfolio.browser.openLink(item.dataset.href); // site d'un projet : dans le Navigateur
         if (item.dataset.say) return say(item.dataset.say);
         if (item.dataset.restore) return Portfolio.trash.restore([item.dataset.restore]); // Corbeille
         if (item.dataset.shot !== undefined) {

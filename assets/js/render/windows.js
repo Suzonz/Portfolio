@@ -30,6 +30,8 @@ Portfolio.render = (() => {
               content: docs.viewer([{ src: `${IMAGES}CV.jpg`, name: 'CV.jpg' }], 'CV de Suzon Robin') },
             { id: 'contact', label: 'Contact', title: 'Contact', size: 'contact', icon: 'icone-contact.png',
               address: 'C:\\Program Files\\Messagerie.exe', content: docs.contactForm() },
+            { id: 'internet', label: 'Internet', title: 'Page de démarrage - Internet', size: 'browser', icon: 'icone-internet.svg',
+              address: 'C:\\Program Files\\Internet.exe', content: Portfolio.renderBrowser.page() },
             { id: 'hello_world', label: 'Hello_world.txt', title: 'Hello_world.txt - Bloc-notes', size: 'notepad-small', icon: 'icone-txt.png', content: docs.hello() },
             { id: 'versions', label: 'Mises à jour', title: 'Mises à jour', size: 'updates', icon: 'icone-windows.png', content: docs.versionHistory() },
             { id: 'autoexec', label: 'AUTOEXEC.BAT', title: 'AUTOEXEC.BAT - Bloc-notes', size: 'notepad-small', icon: 'icone-txt.png', content: docs.autoexec() },

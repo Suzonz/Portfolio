@@ -166,7 +166,7 @@ portfolioConfig.projects = [
     },
     {
         id: 'reseau-social', ri7: true,
-        name: 'Réseau social',
+        name: 'Catbook',
         pitch: 'Un petit réseau social en PHP pour publier des messages.',
         description: 'Un petit réseau social en PHP : on crée un compte, on se connecte et on publie des messages, qu\'on peut ensuite modifier ou supprimer.',
         points: [

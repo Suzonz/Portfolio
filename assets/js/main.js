@@ -22,6 +22,7 @@
         Portfolio.techno.init();
         Portfolio.updates.init();
         Portfolio.contact.init();
+        Portfolio.browser.init();
         Portfolio.startMenu.init();
         Portfolio.contextMenu.init();
     }

@@ -232,7 +232,8 @@ Portfolio.renderExplorer = (() => {
     // (extensions masquées, comme sous Windows 98)
     const APPS = [
         { name: 'Parcours', type: 'Application', attrs: 'data-open="parcours"', image: 'icone-parcours.svg' },
-        { name: 'Messagerie', type: 'Application', attrs: 'data-open="contact"', image: 'icone-contact.png' }
+        { name: 'Messagerie', type: 'Application', attrs: 'data-open="contact"', image: 'icone-contact.png' },
+        { name: 'Internet', type: 'Application', attrs: 'data-open="internet"', image: 'icone-internet.svg' }
     ];
     const games = config.projects.filter(p => p.exe);
     const gameEntry = p => ({ name: p.exe.file, type: 'Application', attrs: `data-open="exe-${p.id}"`, image: p.icon || 'icone-windows.png' });
@@ -263,7 +264,6 @@ Portfolio.renderExplorer = (() => {
                 view: 'c', title: 'Disque local (C:)', address: 'C:\\', hidden: true,
                 hint: "Double-clique sur un élément pour l'ouvrir.",
                 entries: [
-                    { name: 'Mes documents', type: 'Dossier de fichiers', attrs: 'data-go="docs"' },
                     { name: 'Program Files', type: 'Dossier de fichiers', attrs: 'data-nav="programs"' },
                     { name: 'Windows', type: 'Dossier système', attrs: 'data-say="windows"' },
                     { name: 'AUTOEXEC.BAT', type: 'Fichier de commandes MS-DOS', attrs: 'data-open="autoexec"', image: 'icone-txt.png' }

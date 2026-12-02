@@ -31,6 +31,8 @@ Portfolio.contextMenu = (() => {
         const rows = {
             docs: [['Type', 'Dossier système'], ['Cible', 'C:\\Mes documents'],
                    ['Remarque', 'Les projets, le CV… tout est rangé ici. Enfin, presque tout.']],
+            internet: [['Type', 'Application'], ['Cible', 'C:\\Program Files\\Internet.exe'],
+                       ['Favoris', `${Portfolio.renderBrowser.sites().length} sites`], ['Remarque', 'Ne fait pas de bruit de modem. Promis.']],
             corbeille: Portfolio.trash.count()
                 ? [['Type', 'Corbeille'], ['Contenu', `${Portfolio.trash.count()} élément(s)`], where,
                    ['Remarque', 'Rien ne se perd : il suffit de recharger la page.']]

@@ -104,32 +104,55 @@ Portfolio.windows = (() => {
     }
 
     // ---------- Ouvrir / fermer / réduire ----------
-    /** Première ouverture : légère cascade par rapport aux fenêtres déjà ouvertes. */
-    function placeFirstTime(file) {
-        if (file.dataset.placed || isSmallScreen()) return;
-        file.dataset.placed = '1';
-        const n = document.querySelectorAll('.file:not(.hidden)').length;
-        if (!n || file.style.transform === 'none') return;
-        file.style.left = `calc(50% + ${n * 32}px)`;
-        file.style.top = `calc(50% + ${n * 28}px)`;
-    }
+    /**
+     * En cascade, comme sous Windows 98 : la fenêtre qui s'ouvre se pose un
+     * cran (une barre de titre) en bas à droite de celle de devant, jamais
+     * pile sur une autre. Au bord de l'écran, la cascade repart d'en haut à
+     * gauche. Seule à l'écran, une fenêtre garde sa place (au centre la
+     * première fois).
+     */
+    const STEP = 30;
+    function cascade(file) {
+        if (isSmallScreen()) return;
+        if (file.dataset.placed) return delete file.dataset.placed; // déjà posée par replace()
+        const others = [...document.querySelectorAll('.file:not(.hidden):not(.fullscreen)')].filter(f => f !== file);
+        if (!others.length) return;
+        const front = others.reduce((a, b) => (Number(b.style.zIndex) || 0) > (Number(a.style.zIndex) || 0) ? b : a);
+        if (file.dataset.shrunk) { // rétrécie par une cascade précédente : taille normale d'abord
+            file.style.width = file.style.height = '';
+            delete file.dataset.shrunk;
+        }
+        const { width: w, height: h } = file.getBoundingClientRect();
+        const screenH = window.innerHeight - TASKBAR_HEIGHT;
+        // Une grande fenêtre peut rétrécir (d'un quart au plus) pour se décaler et rester entière
+        const maxX = window.innerWidth - Math.max(MIN_WIDTH, Math.round(w * 0.75));
+        const maxY = screenH - Math.max(MIN_HEIGHT, Math.round(h * 0.75));
+        const taken = others.map(f => f.getBoundingClientRect());
+        const free = (x, y) => !taken.some(r => Math.abs(r.left - x) < STEP / 2 && Math.abs(r.top - y) < STEP / 2);
 
-    /** La cascade ne doit jamais pousser une fenêtre sous la barre des tâches. */
-    function undoCascadeIfOffscreen(file) {
-        if (!file.style.left.startsWith('calc')) return;
-        const r = file.getBoundingClientRect();
-        if (r.bottom > window.innerHeight - TASKBAR_HEIGHT || r.right > window.innerWidth) {
-            file.style.left = '';
-            file.style.top = '';
+        const f = front.getBoundingClientRect();
+        let x = f.left + STEP, y = f.top + STEP, round = 0;
+        for (let tries = 0; tries < 40; tries++) {
+            // Bord de l'écran : nouvelle cascade, un peu plus à droite que la précédente
+            if (x > maxX || y > maxY) { round++; x = round * STEP; y = 0; }
+            if (x <= maxX && y <= maxY && free(x, y)) break;
+            x += STEP; y += STEP;
+        }
+        x = Math.max(0, Math.min(x, maxX));
+        y = Math.max(0, Math.min(y, maxY));
+        Object.assign(file.style, { transform: 'none', left: `${x}px`, top: `${y}px` });
+        if (x + w > window.innerWidth || y + h > screenH) {
+            Object.assign(file.style, { width: `${Math.min(w, window.innerWidth - x)}px`, height: `${Math.min(h, screenH - y)}px` });
+            file.dataset.shrunk = '1';
         }
     }
 
     function open(id) {
         const file = get(id);
         if (!file) return null;
-        if (!isOpen(file)) placeFirstTime(file);
+        const reopening = !isOpen(file) && !getTab(id); // fermée (pas seulement réduite)
         file.classList.remove('hidden');
-        undoCascadeIfOffscreen(file);
+        if (reopening) cascade(file);
         if (isSmallScreen()) setFullscreen(file, true);
 
         // Programme (.exe) : chargé seulement à l'ouverture, et pas sur écran

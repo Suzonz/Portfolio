@@ -51,8 +51,6 @@ Portfolio.renderDocuments = (() => {
         "Je suis Suzon, passionnée par l'informatique (et les chats).",
         '',
         "Développeuse en herbe, je partage ici mon parcours, mes projets et l'évolution de mes compétences au fil de mon apprentissage.",
-        '',
-        'Cette évolution, version après version : ouvre « Mises à jour », dans le dossier Projets.'
     ].join('\n'));
 
 

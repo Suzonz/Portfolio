@@ -36,6 +36,7 @@ const portfolioConfig = {
         system: [
             { id: 'poste', label: 'Poste de travail', image: 'icone-poste.svg' },
             { id: 'docs', label: 'Mes documents', image: 'icone-documents.svg' },
+            { id: 'internet', label: 'Internet', image: 'icone-internet.svg' },
             { id: 'corbeille', label: 'Corbeille', image: 'icone-corbeille.svg' }
         ],
         shortcuts: [

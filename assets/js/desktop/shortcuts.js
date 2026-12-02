@@ -82,7 +82,7 @@ Portfolio.shortcuts = (() => {
 
     function open(icon) {
         const t = JSON.parse(icon.dataset.target);
-        if (t.href) return window.open(t.href, '_blank', 'noopener');
+        if (t.href) return Portfolio.browser.openLink(t.href); // site d'un projet : dans le Navigateur
         if (t.nav) return Portfolio.navigation.openNew(t.kind, t.nav);
         Portfolio.windows.open(t.go || t.open);
     }
