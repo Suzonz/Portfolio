@@ -26,9 +26,9 @@ portfolioConfig.projects = [
             'API Node.js / Express avec Prisma et PostgreSQL, connexion par JWT, Google ou Apple',
             'Carte interactive et géolocalisation des commerces, SIRET vérifié avec l\'API Sirene',
             'Paiements et abonnements des commerçants avec Stripe, notifications push',
-            'Projet en équipe, plus de 300 fichiers de tests (Jest)'
+            'Projet en équipe, plus de 300 fichiers de tests (Jest et Vitest)'
         ],
-        technos: ['react-native', 'expo', 'react', 'tailwind', 'nodejs', 'express', 'prisma', 'postgresql', 'jest', 'git'],
+        technos: ['react-native', 'expo', 'tailwind', 'nodejs', 'express', 'prisma', 'mysql', 'postgresql', 'supabase', 'jest', 'vitest', 'git', 'github-actions', 'docker', 'figma', 'kanban', 'merise', 'uml'],
         github: '',
         demo: '',
         links: [
@@ -67,7 +67,7 @@ portfolioConfig.projects = [
             'Sprites en pixel art et sons 8-bit générés directement dans le code (Canvas, Web Audio API)',
             'Les 5 meilleurs scores sont sauvegardés dans le navigateur'
         ],
-        technos: ['html', 'css', 'javascript'],
+        technos: ['html', 'css', 'javascript', 'git'],
         github: 'https://github.com/Suzonz/cat-invader',
         demo: 'https://suzonz.github.io/cat-invader/',
         images: ['cat-invader/gameplay.png', 'cat-invader/title.png', 'cat-invader/intro.png', 'cat-invader/boss.png'],
@@ -90,7 +90,7 @@ portfolioConfig.projects = [
             'Tests unitaires et d\'intégration avec Jest : 86 % de couverture, vérifiée par la CI GitHub Actions',
             'Lanceur Windows : le bouton ▶ de l\'extension démarre le serveur tout seul'
         ],
-        technos: ['nextjs', 'react', 'typescript', 'tailwind', 'prisma', 'jest', 'github-actions'],
+        technos: ['nextjs', 'react', 'typescript', 'tailwind', 'prisma', 'jest', 'github-actions', 'git'],
         github: 'https://github.com/Suzonz/chrono-exe',
         demo: '',
         images: ['chrono-exe/today.png', 'chrono-exe/history-week.png', 'chrono-exe/history-month.png', 'chrono-exe/settings-categories.png', 'chrono-exe/extension-popup.png'],
@@ -110,7 +110,7 @@ portfolioConfig.projects = [
             'Une commande Symfony qui importe les défis depuis un fichier JSON',
             'Environnement Docker : FrankenPHP et PostgreSQL'
         ],
-        technos: ['symfony', 'php', 'twig', 'phpunit', 'docker', 'git'],
+        technos: ['symfony', 'php', 'twig', 'phpunit', 'postgresql', 'docker', 'git'],
         github: 'https://github.com/Suzonz/40fit'
     },
     {
@@ -141,7 +141,7 @@ portfolioConfig.projects = [
             'Mots de passe chiffrés avec bcrypt, grâce à une extension Prisma',
             'Schéma Prisma découpé en modèles (utilisateurs, livres), avec migrations'
         ],
-        technos: ['nodejs', 'express', 'prisma', 'twig', 'mysql'],
+        technos: ['nodejs', 'express', 'prisma', 'twig', 'mysql', 'css', 'git'],
         github: 'https://github.com/Suzonz/Monobloc'
     },
     {
@@ -154,7 +154,7 @@ portfolioConfig.projects = [
             'Le chat agit aussi de lui-même : il t\'ignore, fait sa toilette, crache ou griffe',
             'Musique d\'ambiance, couleurs qui changent selon le tour (toi ou le chat)'
         ],
-        technos: ['html', 'css', 'javascript'],
+        technos: ['html', 'css', 'javascript', 'git'],
         github: 'https://github.com/Suzonz/PotiChat',
         demo: 'https://suzonz.github.io/PotiChat/',
         exe: {
@@ -174,7 +174,7 @@ portfolioConfig.projects = [
             'Requêtes préparées avec PDO, mots de passe chiffrés',
             'Connexion gardée en session'
         ],
-        technos: ['php', 'sql', 'mysql', 'css'],
+        technos: ['php', 'sql', 'mysql', 'html', 'css', 'git'],
         github: 'https://github.com/Suzonz/socialNetwork',
         demo: 'https://suzonz.github.io/socialNetwork/'
     },
@@ -188,7 +188,7 @@ portfolioConfig.projects = [
             'Envoi d\'un avatar, remplacé ou supprimé avec l\'utilisateur',
             'Mots de passe chiffrés'
         ],
-        technos: ['php', 'sql', 'mysql', 'html', 'css'],
+        technos: ['php', 'sql', 'mysql', 'html', 'css', 'git'],
         github: 'https://github.com/Suzonz/Liste-Utilisateurs',
         demo: 'https://suzonz.github.io/Liste-Utilisateurs/'
     },
@@ -202,7 +202,7 @@ portfolioConfig.projects = [
             'Un adversaire contrôlé par l\'ordinateur',
             'Un miaulement différent pour chaque joueur'
         ],
-        technos: ['html', 'css', 'javascript'],
+        technos: ['html', 'css', 'javascript', 'git'],
         github: 'https://github.com/Suzonz/Tic-Tac-Toe',
         demo: 'https://suzonz.github.io/Tic-Tac-Toe/',
         exe: {
@@ -221,7 +221,7 @@ portfolioConfig.projects = [
             'Cinq pages : accueil, HTML, CSS, JavaScript et contact',
             'Mise en page responsive'
         ],
-        technos: ['html', 'css'],
+        technos: ['html', 'css', 'git'],
         github: 'https://github.com/Suzonz/Projet-HTML-CSS',
         demo: 'https://suzonz.github.io/Projet-HTML-CSS/'
     }

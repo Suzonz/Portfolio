@@ -15,10 +15,16 @@
 //           { nom, url } = un dépôt GitHub.
 portfolioConfig.versions = [
     {
-        version: '4.2', date: 'novembre 2026', titre: 'Projets personnels',
-        technos: ['nextjs', 'typescript', 'supabase', 'playwright'],
+        version: '4.3', date: 'novembre 2026', titre: 'Projets personnels',
+        technos: ['nextjs', 'typescript', 'playwright'],
         resume: "Des projets menés seule de A à Z : des listes de Noël partagées, un suivi du temps d'écran et un jeu d'arcade.",
         projets: [{ id: 'la-hotte' }, { id: 'chrono-exe' }, { id: 'cat-invader' }]
+    },
+    {
+        version: '4.2', date: 'mai 2026', titre: 'Proximity en production',
+        technos: ['supabase'],
+        resume: "L'application sort sur l'App Store et Google Play, et sa base de données passe sur PostgreSQL, hébergée chez Supabase. Ma première application en production.",
+        projets: [{ id: 'proximity' }]
     },
     {
         version: '4.1', date: 'mars 2026', titre: 'Concevoir avant de coder',
@@ -27,12 +33,12 @@ portfolioConfig.versions = [
     },
     {
         version: '4.0', date: 'depuis janvier 2026', titre: 'Proximity, en alternance',
-        resume: "En janvier, l'application devient mon alternance : elle sort en mai sur l'App Store et Google Play, et je continue de la faire évoluer. Ma première application en production.",
+        resume: "En janvier, l'application devient mon alternance : je la conçois et la développe en équipe de deux, sans développeur senior.",
         projets: [{ id: 'proximity' }]
     },
     {
         version: '3.2', date: 'janvier 2026', titre: '40fit',
-        technos: ['symfony', 'phpunit'],
+        technos: ['symfony', 'phpunit', 'postgresql'],
         resume: 'Une application de défis sportifs, avec comptes et résultats enregistrés, qui tourne dans Docker.',
         projets: [{ id: '40fit' }]
     },
@@ -44,7 +50,7 @@ portfolioConfig.versions = [
     },
     {
         version: '3.0', date: 'juillet 2025', titre: 'Proximity, version alpha',
-        technos: ['react', 'react-native', 'expo', 'postgresql'],
+        technos: ['react', 'react-native', 'expo'],
         resume: "Je découvre le mobile avec une première version de l'application : mon projet d'examen pour le titre DWWM.",
         projets: [{ id: 'proximity' }]
     },
