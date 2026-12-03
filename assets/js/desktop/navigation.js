@@ -40,7 +40,9 @@ Portfolio.navigation = (() => {
     // ============================================================
     /** Une fenêtre fermée de ce type, ou sinon une nouvelle copie de l'originale. */
     function instanceFor(kind) {
-        const free = document.querySelector(`.file[data-kind="${kind}"].hidden`);
+        // Une fenêtre fermée se réutilise, pas une fenêtre réduite (encore dans la barre des tâches)
+        const free = [...document.querySelectorAll(`.file[data-kind="${kind}"].hidden`)]
+            .find(f => !document.querySelector(`.minimized-tab[data-file="${f.dataset.file}"]`));
         if (free) return free;
         copies[kind] = (copies[kind] || 1) + 1;
         const copy = templates.get(kind).cloneNode(true);
