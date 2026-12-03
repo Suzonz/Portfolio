@@ -39,8 +39,10 @@ Portfolio.contextMenu = (() => {
                 : [['Type', 'Corbeille'], ['Contenu', '0 octet'], where, ['Remarque', 'Tout a déjà été recyclé.']],
             projects: [['Type', 'Raccourci vers un dossier'], ['Cible', 'C:\\Mes documents\\Projets'],
                        ['Contenu', `${cfg.projects.length} projets`], ['Remarque', 'Tous faits main. Aucun copier-coller (enfin… presque).']],
+            parcours: [['Type', 'Raccourci vers une application'], ['Cible', 'C:\\Program Files\\Parcours.exe'],
+                       ['Contenu', `${cfg.parcours.length} étapes`], ['Remarque', 'Suivant, Suivant, Suivant… Terminer.']],
             cv: [['Type', 'Raccourci vers une image JPEG'], ['Cible', 'C:\\Mes documents\\Images\\CV.jpg'],
-                 ['Taille', '366 Ko'], ['Remarque', 'À imprimer sans modération.']],
+                 ['Taille', '485 Ko'], ['Remarque', 'À imprimer sans modération.']],
             contact: [['Type', 'Raccourci vers une application'], ['Cible', 'C:\\Program Files\\Messagerie.exe'],
                       ['Adresse', cfg.contact.email], ['Remarque', "Réponse plus rapide qu'un fax. Promis."]]
         }[icon.dataset.file]

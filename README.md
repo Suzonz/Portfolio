@@ -4,7 +4,7 @@ Le portfolio de Suzon Robin, développeuse web et mobile, présenté comme un bu
 
 ## Ce qu'on y trouve
 
-Le bureau montre, comme sous Windows 98, le **Poste de travail**, **Mes documents**, **Internet** et la **Corbeille**, plus trois raccourcis : **Projets**, **CV** et **Contact**. Tout est rangé comme sur un vrai disque :
+Le bureau montre, comme sous Windows 98, le **Poste de travail**, **Mes documents**, **Internet** et la **Corbeille**, plus quatre raccourcis : **Projets**, **Parcours**, **CV** et **Contact**. Tout est rangé comme sur un vrai disque :
 
 - `C:\Mes documents` : **Projets** (un dossier par projet, avec un `LISEZMOI.txt`, les captures, les liens et parfois le programme `.exe` à lancer ; un sous-dossier **Projets Ri7** pour ceux de la formation ; et **Mises à jour**, l'évolution des compétences version après version, avec ◀ ▶ et un lien vers chaque projet), **Technologies** (un double-clic ouvre leurs *Propriétés* : quand elles ont été apprises, et les projets où elles servent), le **CV** et quelques fichiers personnels.
 - `C:\Program Files` : les logiciels, **Parcours.exe** (un assistant qui déroule le parcours étape par étape), **Messagerie.exe**, **Internet.exe** (un navigateur de l'époque, qui ouvre les sites des projets en ligne) et les jeux.

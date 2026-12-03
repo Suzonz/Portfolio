@@ -171,8 +171,9 @@ Portfolio.renderDocuments = (() => {
     // ---------- ASSISTANT PARCOURS ----------
     // Comme les assistants de Windows 98 : une page d'accueil, puis une étape
     // à la fois (voir apps/wizard.js), avec la liste des dates à gauche.
+    // Des débuts à aujourd'hui : chaque « Suivant » rapproche du présent.
     function parcoursWizard() {
-        const steps = config.parcours;
+        const steps = [...config.parcours].reverse();
         const dates = steps.map((e, i) => `
             <li><button type="button" class="parcours-step" data-step="${i + 1}">
                 <span class="parcours-dot" aria-hidden="true"></span><span>${pixel(e.periode)}</span>

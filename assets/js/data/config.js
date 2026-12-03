@@ -41,6 +41,7 @@ const portfolioConfig = {
         ],
         shortcuts: [
             { id: 'projects', label: 'Projets', image: 'icone-projet.png' },
+            { id: 'parcours', label: 'Parcours', image: 'icone-parcours.svg' },
             { id: 'cv', label: 'CV', image: 'icone-cv.png' },
             { id: 'contact', label: 'Contact', image: 'icone-contact.png' }
         ]
