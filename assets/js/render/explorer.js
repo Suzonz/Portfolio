@@ -139,7 +139,7 @@ Portfolio.renderExplorer = (() => {
             ...config.projects.filter(p => !p.ri7).map(p => ({ name: p.name, html: projectFolder(p) })),
             { name: 'Projets Ri7', html: folderItem('ri7', 'Projets Ri7', FOLDER, "Les projets de ma formation à l'école Ri7.") }
         ]).map(f => f.html).join('');
-        // À côté des dossiers : l'historique de ce qui a été appris
+        // Avant les dossiers : l'historique de ce qui a été appris
         const updates = item({
             className: 'folder-item',
             attrs: 'data-open="versions" data-type="Historique des versions"',
@@ -153,7 +153,7 @@ Portfolio.renderExplorer = (() => {
             side: `
                 <p class="side-title">Projets</p>
                 <p class="side-text side-selection">Double-clique sur un élément pour l'ouvrir.</p>`,
-            main: { className: 'folder-grid', html: folders + updates }
+            main: { className: 'folder-grid', html: updates + folders }
         });
         const ri7 = explorerView({
             view: 'ri7',
