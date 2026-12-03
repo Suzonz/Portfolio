@@ -18,7 +18,7 @@ const portfolioConfig = {
     // Sans identifiant, le bouton "Envoyer" ouvre la messagerie du visiteur
     // vers l'adresse `email` ci-dessous.
     contact: {
-        formspreeId: '',
+        formspreeId: 'xppraprq',
         email: 'suzonz.dev@gmail.com'
     },
 

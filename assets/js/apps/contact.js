@@ -61,6 +61,11 @@ Portfolio.contact = (() => {
                 }
             } else if (email) {
                 openMailClient(email, data);
+                // Sans logiciel de messagerie (webmail seulement), rien ne s'ouvre :
+                // le message est copié pour pouvoir le coller dans un e-mail.
+                const copied = await navigator.clipboard?.writeText(`${data.message}\n\n${data.name} (${data.email})`)
+                    .then(() => true, () => false);
+                showMessage('Contact', `Ta messagerie va s'ouvrir avec le message prêt à envoyer. Si rien ne s'ouvre, écris-moi à ${email}${copied ? ' : ton message est déjà copié, il suffit de le coller.' : '.'}`);
             } else {
                 showMessage('Contact', "Le formulaire n'est pas encore configuré (voir contact dans data/config.js).");
             }
