@@ -132,11 +132,22 @@ Portfolio.icons = (() => {
         storage.set(STORAGE_KEY, Object.fromEntries([...cells].map(([icon, cell]) => [icon.dataset.file, cell])));
     }
 
+    /**
+     * Disposition de départ, comptée en cases de l'écran : le système à gauche
+     * (sous une case vide), les raccourcis en haut au milieu, la Corbeille en bas à droite.
+     */
+    function defaultCells() {
+        const { cols, rows } = layout(), m = Math.max(1, Math.min(cols - 3, Math.floor(cols / 2) + 1)); // juste à droite du milieu
+        return { docs: [0, 1], internet: [0, 2], poste: [0, 3], projects: [m, 0], cv: [m + 1, 0],
+                 parcours: [m, 1], contact: [m + 1, 1], corbeille: [cols - 1, rows - 1] };
+    }
+
+    /** Places retenues dans le navigateur, sinon la disposition de départ. */
     function restore() {
         storage.remove(OLD_STORAGE_KEY);
-        const saved = storage.get(STORAGE_KEY);
-        if (!saved || isSmallScreen()) return;
+        if (isSmallScreen()) return;
         freeIcons();
+        const saved = storage.get(STORAGE_KEY) || defaultCells();
         icons.forEach(icon => {
             const cell = saved[icon.dataset.file];
             if (Array.isArray(cell)) cells.set(icon, cell);
@@ -144,21 +155,24 @@ Portfolio.icons = (() => {
         fit();
     }
 
-    /** Remet les icônes dans leurs colonnes d'origine (et oublie leurs places, sauf `forget: false`). */
+    /**
+     * « Réorganiser les icônes » : oublie les places et revient à la disposition de départ.
+     * `forget: false` (petit écran) : icônes en colonnes, places gardées pour plus tard.
+     */
     function arrange({ forget = true } = {}) {
         grid.classList.remove('free');
         homes.forEach(([icon, home]) => {
             icon.style.left = icon.style.top = '';
             home.appendChild(icon);
         });
-        if (forget) {
-            cells.clear();
-            storage.remove(STORAGE_KEY);
-        }
+        if (!forget) return;
+        cells.clear();
+        storage.remove(STORAGE_KEY);
+        restore();
     }
 
     // ============================================================
-    //  DÉPLACER UNE ICÔNE
+    //  DÉPLACER UNE ICÔNE (ou toute la sélection, qui garde sa forme)
     //  Lâchée sur le bureau : elle va dans la case la plus proche (et
     //  échange sa place si la case est prise). Lâchée sur la Corbeille
     //  (son icône ou sa fenêtre) : elle y part, avec les autres icônes
@@ -194,7 +208,10 @@ Portfolio.icons = (() => {
 
     function startDrag(e, icon) {
         const sx = e.clientX, sy = e.clientY;
-        let moving = false, start, startCell, group;
+        let moving = false, group, starts;
+
+        // Toutes les icônes du groupe reviennent à leur case de départ
+        const putBack = () => group.forEach(i => place(i, starts.get(i).cell));
 
         function onMove(ev) {
             if (ev.buttons === 0) return finish(null); // relâchement perdu : on annule
@@ -202,20 +219,39 @@ Portfolio.icons = (() => {
                 if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < DRAG_THRESHOLD) return;
                 moving = true;
                 freeIcons();
-                start = [parseInt(icon.style.left), parseInt(icon.style.top)];
-                startCell = cells.get(icon);
-                // Icône déjà sélectionnée : elle emmène la sélection (pour la Corbeille)
+                // Icône déjà sélectionnée : elle emmène toute la sélection
                 if (!isSelected(icon)) { clearSelection(); setSelected(icon, true); }
                 group = shown().filter(isSelected);
-                icon.classList.add('moving');
+                starts = new Map(group.map(i => [i, { left: parseInt(i.style.left), top: parseInt(i.style.top), cell: cells.get(i) }]));
+                group.forEach(i => i.classList.add('moving'));
                 document.body.style.userSelect = 'none';
             }
-            icon.style.left = `${start[0] + ev.clientX - sx}px`;
-            icon.style.top = `${start[1] + ev.clientY - sy}px`;
+            group.forEach(i => {
+                const s = starts.get(i);
+                i.style.left = `${s.left + ev.clientX - sx}px`;
+                i.style.top = `${s.top + ev.clientY - sy}px`;
+            });
             highlightBin(ev.clientX, ev.clientY, icon);
         }
         const onUp = ev => finish(ev);
         const onKey = ev => { if (ev.key === 'Escape') finish(null); };
+
+        /** Le groupe se décale d'autant de cases que l'icône tenue ; une case prise → la libre la plus proche. */
+        function moveGroup() {
+            const from = starts.get(icon).cell;
+            const to = cellAt(parseInt(icon.style.left), parseInt(icon.style.top));
+            if (group.length === 1) {
+                const other = occupant(to, icon);
+                if (other) place(other, from); // échange de places
+                return place(icon, to);
+            }
+            group.forEach(i => cells.delete(i));
+            group.forEach(i => {
+                const s = starts.get(i).cell;
+                const cell = clampCell([s[0] + to[0] - from[0], s[1] + to[1] - from[1]]);
+                place(i, occupant(cell, i) ? nearestFree(cell, i) : cell);
+            });
+        }
 
         function finish(drop) {
             document.removeEventListener('mousemove', onMove);
@@ -224,21 +260,18 @@ Portfolio.icons = (() => {
             if (!moving) return;
             moving = false;
             const target = drop && dropTarget(drop.clientX, drop.clientY, icon);
-            icon.classList.remove('moving');
+            group.forEach(i => i.classList.remove('moving'));
             document.body.style.userSelect = '';
             const bin = binIcon();
-            if (bin && bin !== icon) setSelected(bin, false);
+            if (bin && !group.includes(bin)) setSelected(bin, false);
 
             if (target === 'trash') {
-                place(icon, startCell);
+                putBack();
                 Portfolio.trash.put(group.filter(i => i !== bin));
             } else if (target === 'desktop') {
-                const target = cellAt(parseInt(icon.style.left), parseInt(icon.style.top));
-                const other = occupant(target, icon);
-                if (other) place(other, startCell); // échange de places
-                place(icon, target);
+                moveGroup();
             } else {
-                place(icon, startCell);
+                putBack();
             }
             save();
         }
@@ -272,45 +305,6 @@ Portfolio.icons = (() => {
 
     /** Icônes sélectionnées sur le bureau (ou seulement `icon` si elle ne l'est pas). */
     const selectionWith = icon => (isSelected(icon) ? shown().filter(isSelected) : [icon]);
-
-    // ---------- Lasso (glisser sur le bureau pour sélectionner) ----------
-    function initLasso() {
-        const rect = document.createElement('div');
-        rect.className = 'selection-rect';
-        document.body.appendChild(rect);
-        let selecting = false, moved = false, keepSelection = false, x0 = 0, y0 = 0;
-
-        document.querySelector('main').addEventListener('mousedown', e => {
-            if (e.button !== 0 || e.target.closest('.icon, .file, .taskbar')) return;
-            selecting = true;
-            moved = false;
-            x0 = e.clientX;
-            y0 = e.clientY;
-        });
-        document.addEventListener('mousemove', e => {
-            if (!selecting) return;
-            moved = true;
-            const x = Math.min(e.clientX, x0), y = Math.min(e.clientY, y0);
-            const w = Math.abs(e.clientX - x0), h = Math.abs(e.clientY - y0);
-            Object.assign(rect.style, { display: 'block', left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
-            shown().forEach(icon => {
-                const r = icon.getBoundingClientRect();
-                setSelected(icon, !(r.left > x + w || r.right < x || r.top > y + h || r.bottom < y));
-            });
-        });
-        document.addEventListener('mouseup', () => {
-            if (!selecting) return;
-            selecting = false;
-            rect.style.display = 'none';
-            if (moved) keepSelection = true;
-        });
-        // Le clic qui termine un lasso ne doit pas tout désélectionner
-        document.addEventListener('click', e => {
-            if (!keepSelection) return;
-            e.stopImmediatePropagation();
-            keepSelection = false;
-        }, true);
-    }
 
     /** « Actualiser » : petit clignotement du bureau, sélection effacée. */
     function refresh() {
@@ -385,14 +379,16 @@ Portfolio.icons = (() => {
         icons.forEach(wire);
 
         document.addEventListener('click', clearSelection); // clic dans le vide
-        initLasso();
+        Portfolio.lasso.init({ shown, setSelected });
         if (!isSmallScreen()) measure();
         restore();
 
         // Sur petit écran, les icônes reviennent en colonnes (places gardées pour plus tard)
         window.addEventListener('resize', () => {
             if (isSmallScreen()) arrange({ forget: false });
-            else if (isFree()) fit();
+            // Disposition de départ : recalculée pour la nouvelle taille (Corbeille dans le coin)
+            else if (!isFree() || !storage.get(STORAGE_KEY)) restore();
+            else fit();
         });
     }
 
