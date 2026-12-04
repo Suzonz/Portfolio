@@ -14,8 +14,9 @@ Portfolio.sound = (() => {
     const MUTE_KEY = 'portfolio-muted';
 
     // offset : début du son dans le fichier (on saute le silence du début)
+    // end : fin du son, atteinte par un fondu (la fin du fichier d'erreur fait un « poc »)
     const FILES = {
-        erreur: { src: './assets/sounds/erreur.mp3', offset: 0.55 },
+        erreur: { src: './assets/sounds/erreur.mp3', offset: 0.55, end: 0.98 },
         arret: { src: './assets/sounds/arret.mp3', offset: 0.2 }
     };
 
@@ -57,8 +58,18 @@ Portfolio.sound = (() => {
         load(ac, key).then(buffer => {
             const source = ac.createBufferSource();
             source.buffer = buffer;
-            source.connect(ac.destination);
-            source.start(0, FILES[key].offset);
+            const { offset, end } = FILES[key];
+            if (!end) {
+                source.connect(ac.destination);
+                return source.start(0, offset);
+            }
+            const FADE = 0.12;
+            const gain = ac.createGain();
+            const stop = ac.currentTime + end - offset;
+            gain.gain.setValueAtTime(1, stop - FADE);
+            gain.gain.linearRampToValueAtTime(0, stop);
+            source.connect(gain).connect(ac.destination);
+            source.start(0, offset, end - offset);
         }).catch(() => { delete buffers[key]; }); // fichier introuvable : silence, on réessaiera
     }
 
