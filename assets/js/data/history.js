@@ -23,7 +23,7 @@ portfolioConfig.versions = [
     {
         version: '4.2', date: 'mai 2026', titre: 'Proximity en production',
         technos: ['supabase'],
-        resume: "L'application sort sur l'App Store et Google Play, et sa base de données passe sur PostgreSQL, hébergée chez Supabase. Ma première application en production.",
+        resume: "L'application sort sur l'App Store et Google Play, avec sa base de données PostgreSQL hébergée chez Supabase. Ma première application en production.",
         projets: [{ id: 'proximity' }]
     },
     {

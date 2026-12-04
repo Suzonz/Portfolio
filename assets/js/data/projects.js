@@ -28,7 +28,7 @@ portfolioConfig.projects = [
             'Paiements et abonnements des commerçants avec Stripe, notifications push',
             'Projet en équipe, plus de 300 fichiers de tests (Jest et Vitest)'
         ],
-        technos: ['react-native', 'expo', 'tailwind', 'nodejs', 'express', 'prisma', 'mysql', 'postgresql', 'supabase', 'jest', 'vitest', 'git', 'github-actions', 'docker', 'figma', 'kanban', 'merise', 'uml'],
+        technos: ['react-native', 'expo', 'tailwind', 'nodejs', 'express', 'prisma', 'postgresql', 'supabase', 'jest', 'vitest', 'git', 'github-actions', 'docker', 'figma', 'kanban', 'merise', 'uml'],
         github: '',
         demo: '',
         links: [
