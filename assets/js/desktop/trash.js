@@ -24,6 +24,8 @@ Portfolio.trash = (() => {
     // Ce que Windows refuse de jeter
     const KEEP = {
         poste: "Impossible de supprimer Poste de travail : sans lui, plus d'ordinateur (et plus de portfolio).",
+        docs: "Impossible de supprimer Mes documents : tout le portfolio est rangé dedans.",
+        internet: "Impossible de supprimer Internet : il fait partie de Windows. Si, si.",
         corbeille: 'La Corbeille ne peut pas aller dans la Corbeille. On a essayé, ça fait des nœuds.'
     };
 
