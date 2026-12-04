@@ -41,8 +41,8 @@ Portfolio.contextMenu = (() => {
                        ['Contenu', `${cfg.projects.length} projets`], ['Remarque', 'Tous faits main. Aucun copier-coller (enfin… presque).']],
             parcours: [['Type', 'Raccourci vers une application'], ['Cible', 'C:\\Program Files\\Parcours.exe'],
                        ['Contenu', `${cfg.parcours.length} étapes`], ['Remarque', 'Suivant, Suivant, Suivant… Terminer.']],
-            cv: [['Type', 'Raccourci vers une image JPEG'], ['Cible', 'C:\\Mes documents\\Images\\CV.jpg'],
-                 ['Taille', '485 Ko'], ['Remarque', 'À imprimer sans modération.']],
+            cv: [['Type', 'Raccourci vers un document PDF'], ['Cible', 'C:\\Mes documents\\Images\\CV.pdf'],
+                 ['Taille', '78 Ko'], ['Remarque', 'À imprimer sans modération.']],
             contact: [['Type', 'Raccourci vers une application'], ['Cible', 'C:\\Program Files\\Messagerie.exe'],
                       ['Adresse', cfg.contact.email], ['Remarque', "Réponse plus rapide qu'un fax. Promis."]]
         }[icon.dataset.file]
@@ -86,7 +86,7 @@ Portfolio.contextMenu = (() => {
             { label: 'Ouvrir', isDefault: true, action: () => Portfolio.icons.open(icon) },
             ...(id === 'corbeille' ? [{ label: 'Vider la Corbeille', disabled: !Portfolio.trash.count(), action: () => Portfolio.trash.empty() }] : []),
             { separator: true },
-            ...(id !== 'corbeille' && id !== 'poste' ? [{ label: 'Supprimer', action: () => Portfolio.trash.put(Portfolio.icons.selectionWith(icon)) }] : []),
+            ...(!['corbeille', 'poste', 'docs', 'internet'].includes(id) ?[{ label: 'Supprimer', action: () => Portfolio.trash.put(Portfolio.icons.selectionWith(icon)) }] : []),
             { label: 'Propriétés', action: () => iconProperties(icon) }
         ];
     }

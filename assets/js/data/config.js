@@ -22,6 +22,17 @@ const portfolioConfig = {
         email: 'suzonz.dev@gmail.com'
     },
 
+    // ---------- CV ----------
+    // La visionneuse affiche la vraie page du CV (texte sélectionnable,
+    // liens cliquables), à la taille d'une feuille A4 (794 × 1123 px).
+    // Le PDF proposé au téléchargement est produit à partir de cette page.
+    cv: {
+        page: 'assets/cv/cv.html',
+        width: 794,
+        height: 1123,
+        pdf: 'assets/docs/CV-Suzon-Robin.pdf'
+    },
+
     // ---------- LANGUES ----------
     langues: ['Français : langue maternelle', 'Anglais : bilingue'],
 

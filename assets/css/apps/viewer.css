@@ -37,11 +37,34 @@
     border-right: 2px solid #EAEAEA;
     border-bottom: 2px solid #EAEAEA;
 }
-.viewer-img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
+/* La page : l'image, ou la feuille du CV. Sa taille est posée par
+   apps/viewer.js (100 % = l'image entière dans la fenêtre). */
+.viewer-page {
+    position: relative;
+    flex: none;
+    width: max-content;
+    margin: auto;
+    line-height: 0;
+    overflow: hidden;
 }
+.viewer-img { display: block; max-width: none; }
+/* Une feuille (le CV) : fond gris autour, comme un lecteur de documents,
+   pour bien voir où la page s'arrête. Marge = PAGE_MARGIN de apps/viewer.js. */
+.viewer[data-page-width] .viewer-screen { background: #808080; }
+.viewer[data-page-width] .viewer-page {
+    margin: 12px auto;
+    box-shadow: 3px 3px 0 #404040;
+}
+/* La feuille garde sa taille A4 et elle est réduite d'un bloc (transform) */
+.viewer-doc {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border: 0;
+    transform-origin: 0 0;
+    background: #FFFFFF;
+}
+.viewer-download { text-decoration: none; color: inherit; display: inline-flex; align-items: center; }
 .viewer-bar {
     display: flex;
     align-items: center;
