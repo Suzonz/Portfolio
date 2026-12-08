@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<base target="_blank">
+<title>CV Suzon Robin - Développeuse web et mobile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --vert: #e8f1e6;
+    --vert-fonce: #3f6b45;
+    --texte: #2b2b2b;
+    --gris: #5c5c5c;
+  }
+  html { background: linear-gradient(to right, var(--vert) 67mm, #fff 67mm); }
+  html, body { width: 210mm; height: 297mm; overflow: hidden; }
+  body {
+    font-family: 'Poppins', sans-serif;
+    color: var(--texte);
+    font-size: 8.6pt;
+    line-height: 1.45;
+    display: grid;
+    grid-template-columns: 67mm 1fr;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* ---------- Colonne de gauche ---------- */
+  aside {
+    background: var(--vert);
+    padding: 10mm 7mm 8mm 9mm;
+    display: flex;
+    flex-direction: column;
+    gap: 6.5mm;
+    font-size: 9pt;
+  }
+  .photo {
+    width: 36mm; height: 36mm;
+    border-radius: 50%;
+    border: 1.6mm solid #333;
+    object-fit: cover;
+    align-self: center;
+    margin-bottom: 1mm;
+  }
+  aside h2, main h2 {
+    font-size: 11pt;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    margin-bottom: 2.6mm;
+  }
+  aside h2::after, main h2::after {
+    content: '';
+    display: block;
+    width: 11mm; height: .9mm;
+    background: #111;
+    margin-top: 1.2mm;
+  }
+  .contact li { list-style: none; display: flex; gap: 2.4mm; align-items: flex-start; margin-bottom: 1.3mm; }
+  .contact svg { width: 3.4mm; height: 3.4mm; flex: none; margin-top: .55mm; fill: #222; }
+  .competences p { margin-bottom: 1.5mm; }
+  .competences b, .langues b { font-weight: 600; }
+  .formation p { margin-bottom: 1.5mm; }
+  .formation b { font-weight: 600; }
+  .formation .ecole { color: var(--gris); font-style: italic; }
+  .langues p { margin-bottom: 1.2mm; }
+
+  /* ---------- Colonne de droite ---------- */
+  main { padding: 11mm 11mm 9mm 10mm; display: flex; flex-direction: column; gap: 12.5mm; font-size: 9.3pt; }
+  header h1 {
+    font-size: 30pt;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -.01em;
+    padding-bottom: 3mm;
+    border-bottom: .9mm solid #111;
+  }
+  header .poste {
+    font-size: 13.5pt;
+    font-weight: 500;
+    letter-spacing: .06em;
+    margin: 3mm 0 2mm;
+  }
+  header .profil { font-size: 9pt; color: var(--gris); }
+  header .profil strong { color: var(--texte); font-weight: 600; }
+
+  .poste-bloc + .poste-bloc { margin-top: 6.5mm; }
+  .titre { font-size: 10pt; font-weight: 600; }
+  .meta { font-size: 8pt; color: var(--gris); margin-bottom: 1.3mm; }
+  .meta i { font-style: italic; }
+  .chiffre {
+    display: inline-block;
+    background: var(--vert);
+    color: var(--vert-fonce);
+    font-weight: 600;
+    font-size: 8.2pt;
+    padding: .5mm 2.2mm;
+    border-radius: 1mm;
+    margin-bottom: 1.6mm;
+  }
+  main ul { padding-left: 4mm; margin-top: 1.2mm; }
+  main li { margin-bottom: 1.6mm; }
+  main li b { font-weight: 600; }
+
+  .projet + .projet { margin-top: 5.2mm; }
+  .projet .entete { display: flex; justify-content: space-between; align-items: baseline; gap: 3mm; }
+  .projet .nom { font-weight: 600; font-size: 9.4pt; }
+  .projet .stack { font-size: 7.8pt; color: var(--vert-fonce); font-weight: 500; }
+  .projet .lien { font-size: 7.6pt; color: var(--gris); white-space: nowrap; }
+  .projet p { color: var(--texte); }
+
+</style>
+</head>
+<body>
+
+<aside>
+  <img class="photo" src="photo.jpg" alt="Suzon Robin">
+
+  <section class="contact">
+    <h2>Contact</h2>
+    <ul>
+      <li><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Brignoles (Var)</li>
+      <li><svg viewBox="0 0 24 24"><path d="M18.9 6c-.2-.6-.8-1-1.4-1h-11c-.7 0-1.2.4-1.4 1L3 12v8c0 .6.4 1 1 1h1c.6 0 1-.4 1-1v-1h12v1c0 .6.4 1 1 1h1c.6 0 1-.4 1-1v-8l-2.1-6zM6.5 16a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm11 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM5 11l1.5-4.5h11L19 11H5z"/></svg>Permis B, véhiculée</li>
+      <li><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg><a href="mailto:suzonz.dev@gmail.com">suzonz.dev@gmail.com</a></li>
+            <li><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.3 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg><a href="https://github.com/Suzonz">github.com/Suzonz</a></li>
+      <li><svg viewBox="0 0 24 24"><path d="M20.4 2H3.6C2.7 2 2 2.7 2 3.6v16.8c0 .9.7 1.6 1.6 1.6h16.8c.9 0 1.6-.7 1.6-1.6V3.6c0-.9-.7-1.6-1.6-1.6zM8 19H5V9.5h3V19zM6.5 8.2a1.7 1.7 0 1 1 0-3.5 1.7 1.7 0 0 1 0 3.5zM19 19h-3v-4.6c0-1.1 0-2.5-1.5-2.5S12.7 13 12.7 14.3V19h-3V9.5h2.8v1.3c.4-.7 1.4-1.5 2.8-1.5 3 0 3.6 2 3.6 4.5V19z"/></svg><a href="https://www.linkedin.com/in/suzon-robin-87b37a149/">LinkedIn : Suzon Robin</a></li>
+    </ul>
+  </section>
+
+  <section class="competences">
+    <h2>Compétences</h2>
+    <p><b>Langages :</b> JavaScript, TypeScript, PHP, SQL, HTML, CSS</p>
+    <p><b>Front-end :</b> React, Next.js, Tailwind</p>
+    <p><b>Mobile :</b> React Native, Expo, NativeWind</p>
+    <p><b>Back-end :</b> Node.js, Express, Prisma, Symfony</p>
+    <p><b>Bases de données :</b> PostgreSQL, MySQL, Supabase</p>
+    <p><b>Tests :</b> Jest, Vitest, TDD</p>
+    <p><b>Outils :</b> Git, GitHub Actions, Docker, Figma</p>
+    <p><b>Méthodes :</b> Scrum, Kanban, Merise, UML</p>
+  </section>
+
+  <section class="formation">
+    <h2>Formation</h2>
+    <p><b>CDA</b> · 2026<br>Concepteur Développeur d'Applications, RNCP niveau 6 (bac +3/4)</p>
+    <p><b>DWWM</b> · 2025<br>Développeur Web et Web Mobile, RNCP niveau 5 (bac +2)</p>
+    <p class="ecole">École Ri7, Aubagne</p>
+  </section>
+
+  <section class="langues">
+    <h2>Langues</h2>
+    <p><b>Français :</b> langue maternelle</p>
+    <p><b>Anglais :</b> courant, un an aux États-Unis comme fille au pair</p>
+  </section>
+</aside>
+
+<main>
+  <header>
+    <h1>Suzon Robin</h1>
+    <p class="poste">DÉVELOPPEUSE WEB &amp; MOBILE</p>
+    <p class="profil">Développeuse full-stack JavaScript, titulaire des titres <strong>DWWM et CDA</strong>. Pendant mon alternance, j'ai conçu, développé et mis en ligne <strong>Proximity</strong>, une application mobile publiée sur l'App Store et Google Play. <strong>Disponible dès janvier 2027.</strong></p>
+  </header>
+
+  <section>
+    <h2>Expérience</h2>
+
+    <div class="poste-bloc">
+      <p class="titre">Développeuse en alternance, Proximity</p>
+      <p class="meta"><i>Télétravail</i> · janvier 2026 – janvier 2027</p>
+      <span class="chiffre">En ligne depuis mai 2026 · plus de 2 000 téléchargements (iOS et Android)</span>
+      <p>Application mobile qui relie les habitants aux commerces de leur quartier : carte, catalogue, click &amp; collect, réservations, avec des espaces client, commerçant et admin. Équipe de deux développeurs juniors, sans développeur senior.</p>
+      <ul>
+        <li><b>Conception :</b> besoins définis avec le client, choix de la stack et de l'architecture, base de données de 24 tables</li>
+        <li><b>Développement :</b> application React Native (Expo), API Node.js (Express) avec Prisma et PostgreSQL ; paiements Stripe, notifications push, connexion Google et Apple</li>
+        <li><b>Qualité :</b> tests en TDD avec Jest, branches et revue de code</li>
+        <li><b>Mise en production :</b> migrations, déploiement de l'API, builds EAS et mises à jour sur les stores</li>
+      </ul>
+    </div>
+
+    <div class="poste-bloc">
+      <p class="titre">Réceptionniste, puis cheffe de réception</p>
+      <p class="meta"><i>Différents établissements</i> · 2018 – 2024</p>
+      <p>Encadrement de l'équipe, plannings, gestion des imprévus, accueil d'une clientèle française et internationale.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Projets personnels</h2>
+
+    <div class="projet">
+      <div class="entete"><span class="nom">La Hotte <span class="stack">· Next.js, TypeScript, Supabase</span></span><a class="lien" href="https://la-hotte-alpha.vercel.app">la-hotte-alpha.vercel.app</a></div>
+      <p>Listes de Noël partagées où personne ne voit ce qu'on lui offre : confidentialité assurée par les règles Row Level Security de PostgreSQL, Secret Santa tiré au sort côté serveur, tests Playwright lancés par GitHub Actions.</p>
+    </div>
+
+    <div class="projet">
+      <div class="entete"><span class="nom">Chrono.exe <span class="stack">· Next.js, TypeScript, Prisma</span></span><a class="lien" href="https://github.com/Suzonz/chrono-exe">github.com/Suzonz/chrono-exe</a></div>
+      <p>Suivi du temps d'écran : une extension Chrome envoie l'activité en temps réel à l'application, qui l'analyse par catégorie et par site. API validée avec Zod, 86 % de couverture de tests (Jest).</p>
+    </div>
+
+    <div class="projet">
+      <div class="entete"><span class="nom">Cat Invader <span class="stack">· JavaScript, Canvas</span></span><a class="lien" href="https://suzonz.github.io/cat-invader/">suzonz.github.io/cat-invader</a></div>
+      <p>Jeu d'arcade en pixel art : 10 vagues, 2 boss, sprites et sons 8-bit générés dans le code (Web Audio API).</p>
+    </div>
+  </section>
+</main>
+
+</body>
+</html>

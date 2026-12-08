@@ -293,9 +293,9 @@ Portfolio.renderExplorer = (() => {
             ]
         }) + folderView({
             view: 'images', title: 'Images', address: 'C:\\Mes documents\\Images', hidden: true,
-            hint: "Double-clique sur une image pour l'ouvrir.",
+            hint: "Double-clique sur un fichier pour l'ouvrir.",
             entries: [
-                { name: 'CV.jpg', type: 'Image JPEG', attrs: 'data-open="cv"', image: 'icone-cv.png' },
+                { name: 'CV.pdf', type: 'Document PDF', attrs: 'data-open="cv"', image: 'icone-cv.png' },
                 { name: 'Profil-pic.jpg', type: 'Image JPEG', attrs: 'data-open="profil-pic"', image: 'icone-img.png' }
             ]
         }) + folderView({

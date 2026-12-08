@@ -130,13 +130,24 @@ Portfolio.renderDocuments = (() => {
     }
 
     // ---------- VISIONNEUSE D'IMAGES ----------
-    /** images : [{ src, name }]. ◀ ▶ s'il y en a plusieurs ; zoom − 100 % +. */
-    function viewer(images, alt) {
+    /**
+     * images : [{ src, name }]. ◀ ▶ s'il y en a plusieurs ; zoom − 100 % +.
+     * options.page : { width, height } si `src` est une page web à afficher
+     *   comme une feuille (le CV : texte sélectionnable, liens cliquables).
+     * options.download : un fichier à télécharger (bouton PDF dans la barre).
+     */
+    function viewer(images, alt, options = {}) {
+        const { page } = options;
+        const screen = page
+            ? `<iframe class="viewer-img viewer-doc" src="${escapeHTML(images[0].src)}" title="${escapeHTML(alt)}"
+                       width="${page.width}" height="${page.height}" scrolling="no"></iframe>`
+            : `<img class="viewer-img" src="${escapeHTML(images[0].src)}" alt="${escapeHTML(alt)}">`;
         return `
         <div class="viewer" data-images="${escapeHTML(images.map(i => i.src).join('|'))}"
              data-names="${escapeHTML(images.map(i => i.name).join('|'))}" data-index="0" data-scale="1"
+             ${page ? `data-page-width="${page.width}" data-page-height="${page.height}"` : ''}
              ${images.length < 2 ? 'data-single' : ''}>
-            <div class="viewer-screen"><img class="viewer-img" src="${escapeHTML(images[0].src)}" alt="${escapeHTML(alt)}"></div>
+            <div class="viewer-screen"><div class="viewer-page">${screen}</div></div>
             <div class="viewer-bar">
                 <button type="button" class="btn98 viewer-nav" data-step="-1" title="Image précédente">${PX.back}</button>
                 <span class="viewer-name">${pixel(images[0].name)}</span>
@@ -147,6 +158,7 @@ Portfolio.renderDocuments = (() => {
                     <button type="button" class="btn98 viewer-zoom-level" data-zoom="0" title="Taille de la fenêtre">100%</button>
                     <button type="button" class="btn98" data-zoom="1" title="Zoom avant">+</button>
                 </span>
+                ${options.download ? `<a class="btn98 viewer-download" href="${escapeHTML(options.download)}" download title="Télécharger en PDF">PDF</a>` : ''}
             </div>
         </div>`;
     }
