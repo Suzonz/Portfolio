@@ -362,7 +362,8 @@
     width: 80px;
 }
 
-.file-grid .file-icon { height: 80px; }
+/* 80 × 65 comme les dossiers : les noms des fichiers et des dossiers tombent sur la même ligne */
+.file-grid .file-icon { height: 65px; }
 /* (technos : apps/techno.css) */
 
 /* Corbeille : bouton « Vider la Corbeille » du panneau de gauche (vue Web de Windows 98) */

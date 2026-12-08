@@ -1,13 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 25" width="40" height="50" shape-rendering="crispEdges">
-  <!-- poteau -->
-  <rect x="9" y="1" width="2" height="23" fill="#5A3A22"/>
-  <rect x="7" y="23" width="6" height="1" fill="#3E2716"/>
-  <!-- panneau du haut (vers la droite) -->
-  <path fill="#3E2716" d="M3 3h12v1h1v1h1v1h-1v1h-1v1H3z"/>
-  <path fill="#C77A3E" d="M4 4h11v1h1v1h-1v1H4z"/>
-  <rect x="5" y="5" width="7" height="1" fill="#E3A066"/>
-  <!-- panneau du milieu (vers la gauche) -->
-  <path fill="#3E2716" d="M5 10h12v5H5v-1H4v-1H3v-1h1v-1h1z"/>
-  <path fill="#B5652F" d="M5 11h11v3H5v-1H4v-1h1z"/>
-  <rect x="7" y="12" width="7" height="1" fill="#D98B4E"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 20" width="65" height="50" shape-rendering="crispEdges">
+  <!-- Comme les icônes du bureau : contour gris foncé épais (2 cases = 5 px), couleurs à plat -->
+  <!-- grand panneau (vers la droite), pointe à 45° -->
+  <path fill="#424A54" d="M0 3h19v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1H0z"/>
+  <path fill="#E0913F" d="M2 5h16v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1H2z"/>
+  <!-- deux lignes « écrites » sur le panneau, placées au pixel près (1 case = 2,5 px) :
+       3 px d'épaisseur chacune, de 18 à 21 px et de 29 à 32 px -->
+  <path fill="#424A54" d="M4 7.2h12.8v1.2H4zM4 11.6h10v1.2H4z"/>
 </svg>

@@ -70,12 +70,19 @@
 
 .update-projects + .update-label { margin-top: 18px; }
 
-/* Icône « Mises à jour » dans le dossier Projets, à la taille des dossiers */
+/* Icône « Mises à jour » dans le dossier Projets, à la taille des dossiers
+   (80 × 65 : son nom tombe sur la même ligne que les leurs) */
 .update-icon {
     width: 80px;
-    height: 80px;
+    height: 65px;
     object-fit: contain;
     image-rendering: pixelated;
+}
+/* Sélectionné : la teinte bleue des dossiers ne se voit pas sur ce logo gris foncé,
+   on l'éclaircit d'abord pour qu'il bleuisse lui aussi */
+.folder-item.selected .update-icon,
+.folder-item:focus-visible .update-icon {
+    filter: brightness(2.2) var(--select-tint);
 }
 
 .update-date {
