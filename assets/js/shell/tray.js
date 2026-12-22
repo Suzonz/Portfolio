@@ -5,7 +5,7 @@
 //  navigateur). Le bouton du son : shell/sound.js
 // ============================================================
 Portfolio.tray = (() => {
-    const { storage, pixel } = Portfolio.utils;
+    const { storage, pixel, gesture } = Portfolio.utils;
     const THEME_KEY = 'portfolio-theme';
     const OFFSET_KEY = 'portfolio-clock-offset'; // écart (minutes) entre l'heure réglée et la vraie
     const DAY_START = 7, NIGHT_START = 20;
@@ -93,7 +93,7 @@ Portfolio.tray = (() => {
         const el = clock();
         el.tabIndex = 0;
         el.setAttribute('role', 'button');
-        el.setAttribute('aria-label', "Horloge : clique pour régler l'heure");
+        el.setAttribute('aria-label', gesture("Horloge : clique pour régler l'heure"));
         buildPopup();
         el.addEventListener('click', togglePopup);
         el.addEventListener('keydown', e => { if (e.key === 'Enter') togglePopup(); });

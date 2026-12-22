@@ -4,7 +4,7 @@
 //  fenêtre n'est active ; n'importe quel clic ailleurs le ferme.
 // ============================================================
 Portfolio.startMenu = (() => {
-    const { escapeHTML, pixel } = Portfolio.utils;
+    const { escapeHTML, pixel, gesture } = Portfolio.utils;
     let menu, button, shutdownScreen;
 
     const isOpen = () => !menu.classList.contains('hidden');
@@ -36,7 +36,7 @@ Portfolio.startMenu = (() => {
         Portfolio.sound.play('shutdown');
         showScreen(pixel("Patientez pendant l'arrêt de votre ordinateur..."));
         setTimeout(() => showScreen(
-            `${pixel('Vous pouvez maintenant éteindre')}<br>${pixel('votre ordinateur en toute sécurité.')}<br><br><small>(clique pour revenir)</small>`,
+            `${pixel('Vous pouvez maintenant éteindre')}<br>${pixel('votre ordinateur en toute sécurité.')}<br><br><small>(${gesture('clique pour revenir')})</small>`,
             { onClick: () => shutdownScreen.classList.add('hidden') }
         ), 1800);
     }

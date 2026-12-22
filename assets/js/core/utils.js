@@ -28,6 +28,11 @@ Portfolio.utils = (() => {
     const isSmallScreen = () => window.matchMedia('(max-width: 768px)').matches;
     const isTouch = () => window.matchMedia('(hover: none)').matches;
 
+    // Au doigt (téléphone, tablette), un seul appui ouvre : les consignes le disent
+    const TAP_WORDS = [[/double-clique/g, 'appuie'], [/Double-clique/g, 'Appuie'], [/cliqu(?=e|er|ez)/g, 'appuy'], [/Cliqu(?=e|er|ez)/g, 'Appuy'], [/ppuye\b/g, 'ppuie']];
+    /** Une consigne écrite pour la souris, adaptée à l'écran : « Double-clique » devient « Appuie ». */
+    const gesture = text => (isTouch() ? TAP_WORDS.reduce((t, [from, to]) => t.replace(from, to), text) : text);
+
     /** `element.closest()` protégé : la cible d'un événement n'est pas toujours un élément. */
     const closest = (target, selector) => (target instanceof Element ? target.closest(selector) : null);
 
@@ -70,5 +75,5 @@ Portfolio.utils = (() => {
         }
     };
 
-    return { escapeHTML, plain, pixel, isSmallScreen, isTouch, closest, isArrow, nearestInDirection, storage };
+    return { escapeHTML, plain, pixel, isSmallScreen, isTouch, gesture, closest, isArrow, nearestInDirection, storage };
 })();

@@ -217,7 +217,10 @@ Portfolio.explorer = (() => {
             const item = e.target.closest(ITEMS);
             if (item) {
                 select(item, { add: e.ctrlKey });
-                if (isTouch() && item.matches('.folder-item')) openItem(item);
+                if (!isTouch() || !item.matches('.folder-item')) return;
+                // Corbeille : un appui propose Restaurer ou Supprimer, au lieu de restaurer tout de suite
+                if (item.dataset.restore) Portfolio.contextMenu.showForItem(item, e.clientX, e.clientY);
+                else openItem(item);
                 return;
             }
             // Clic dans le vide d'un dossier : on désélectionne
@@ -226,7 +229,7 @@ Portfolio.explorer = (() => {
         });
         container.addEventListener('dblclick', e => {
             const item = e.target.closest('.folder-item');
-            if (item) openItem(item);
+            if (item && !isTouch()) openItem(item); // au toucher, le premier appui a déjà suffi
         });
         container.addEventListener('click', e => {
             const shot = e.target.closest('.readme-shot'); // capture dans un LISEZMOI
@@ -243,5 +246,5 @@ Portfolio.explorer = (() => {
             'Portfolio 98, version Suzon. Construit en HTML, CSS et JavaScript, sans framework (et sans écran bleu).'));
     }
 
-    return { init, openProject, openItem, clearSelection, refresh: refreshSelectionInfo };
+    return { init, openProject, openItem, select, clearSelection, refresh: refreshSelectionInfo };
 })();

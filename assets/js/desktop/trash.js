@@ -7,6 +7,7 @@
 //  Dans la Corbeille, comme sous Windows 98 : menu Fichier (Restaurer,
 //  Supprimer, Vider la Corbeille), clic droit, bouton « Vider la Corbeille »
 //  du panneau de gauche ; double-clic ou glisser vers le bureau = restaurer.
+//  Sur téléphone, un appui affiche le menu Restaurer / Supprimer.
 //  Rien n'est retenu : en rechargeant la page, tout revient (sauf un
 //  raccourci ajouté puis supprimé pour de bon : desktop/shortcuts.js).
 //  Le glisser sert aussi à poser un raccourci d'un dossier sur le bureau.

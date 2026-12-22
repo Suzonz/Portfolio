@@ -7,7 +7,7 @@
 //  apps/browser.js.
 // ============================================================
 Portfolio.renderBrowser = (() => {
-    const { escapeHTML, pixel } = Portfolio.utils;
+    const { escapeHTML, pixel, gesture } = Portfolio.utils;
     const { IMAGES, menuBar } = Portfolio.renderParts;
     const { PX } = Portfolio.assets;
 
@@ -63,7 +63,7 @@ Portfolio.renderBrowser = (() => {
             <h2>Mes sites en ligne</h2>
             <ul class="web-sites">${list}</ul>
             <hr>
-            <p class="web-small">Clique sur un site pour l'ouvrir ici. Les autres adresses ne sont pas disponibles hors connexion.</p>
+            <p class="web-small">${gesture("Clique sur un site pour l'ouvrir ici.")} Les autres adresses ne sont pas disponibles hors connexion.</p>
             <p class="web-small">Page optimisée pour un affichage en 800 × 600.</p>
         </div>`;
     }

@@ -370,6 +370,7 @@ textarea {
 }
 .context-item.default { font-weight: bold; }
 .context-hint { color: inherit; opacity: 0.8; }
+@media (hover: none) { .context-item { padding-top: 11px; padding-bottom: 11px; } }
 
 /* =========================
    BOÎTES DE DIALOGUE : icônes et boutons radio

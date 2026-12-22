@@ -5,7 +5,7 @@
 //  Leur comportement est dans apps/ (notepad.js, updates.js, viewer.js…).
 // ============================================================
 Portfolio.renderDocuments = (() => {
-    const { escapeHTML, pixel } = Portfolio.utils;
+    const { escapeHTML, pixel, gesture } = Portfolio.utils;
     const { PX } = Portfolio.assets;
     const { IMAGES, projectImg, fileName, technoById, chips, menuBar } = Portfolio.renderParts;
     const config = portfolioConfig;
@@ -172,7 +172,7 @@ Portfolio.renderDocuments = (() => {
     function program(p) {
         const keyboard = p.exe.keyboard ? ' keyboard-only' : '';
         return `
-        ${p.exe.note ? `<p class="exe-note${keyboard}">${escapeHTML(p.exe.note)}</p>` : ''}
+        ${p.exe.note ? `<p class="exe-note${keyboard}">${escapeHTML(gesture(p.exe.note))}</p>` : ''}
         ${keyboard ? `<p class="exe-mobile">${escapeHTML(p.exe.file)} se joue au clavier : ouvre le portfolio sur un ordinateur pour y jouer.</p>` : ''}
         <div class="exe-screen${keyboard}">
             <iframe data-src="${escapeHTML(p.exe.url)}" title="${escapeHTML(p.exe.file)}"
@@ -209,8 +209,8 @@ Portfolio.renderDocuments = (() => {
                         <article class="parcours-card wizard-welcome" data-card="0">
                             <h3>${pixel("Bienvenue dans l'Assistant Parcours")}</h3>
                             <p>Cet assistant vous guide, étape par étape, de mes débuts à aujourd'hui : expériences, formation et alternance.</p>
-                            <p>Vous pouvez aussi cliquer directement sur une date, à gauche.</p>
-                            <p>Cliquez sur Suivant pour continuer.</p>
+                            <p>${gesture('Vous pouvez aussi cliquer directement sur une date.')}</p>
+                            <p>${gesture('Cliquez sur Suivant pour continuer.')}</p>
                         </article>
                         ${cards}
                     </div>

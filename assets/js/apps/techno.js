@@ -5,7 +5,7 @@
 //  (historique des versions), sont retrouvés dans la config.
 // ============================================================
 Portfolio.techno = (() => {
-    const { escapeHTML, pixel, isTouch, closest } = Portfolio.utils;
+    const { escapeHTML, pixel, isTouch, closest, gesture } = Portfolio.utils;
 
     /** « décembre 2025, Pong » : la plus ancienne version qui l'a apportée. */
     function learned(id) {
@@ -33,7 +33,7 @@ Portfolio.techno = (() => {
             <p class="side-text side-type">${escapeHTML(t.type)}</p>
             <hr class="side-rule">
             <p class="side-text">${escapeHTML(t.info)}</p>
-            <p class="side-text side-hint">Double-clique pour voir ses propriétés.</p>`;
+            <p class="side-text side-hint">${gesture('Double-clique pour voir ses propriétés.')}</p>`;
     }
 
     function showProperties(id) {

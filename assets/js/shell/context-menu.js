@@ -95,7 +95,7 @@ Portfolio.contextMenu = (() => {
     function folderItemMenu(item) {
         const selection = item.classList.contains('selected')
             ? [...item.closest('.explorer-view').querySelectorAll('.folder-item.selected')] : [item];
-        if (!item.classList.contains('selected')) item.click(); // clic droit = sélection, comme sous Windows
+        if (!item.classList.contains('selected')) Portfolio.explorer.select(item); // clic droit = sélection, comme sous Windows
         if (item.dataset.restore) {
             const keys = selection.map(i => i.dataset.restore);
             return [
@@ -111,6 +111,9 @@ Portfolio.contextMenu = (() => {
             { label: 'Supprimer', action: () => Portfolio.trash.put(selection.filter(Portfolio.trash.isDeletableFile)) }
         ];
     }
+
+    /** Le menu d'un élément, sans clic droit (appui dans la Corbeille sur téléphone). */
+    const showForItem = (item, x, y) => show(folderItemMenu(item), x, y);
 
     const desktopMenu = () => [
         { label: 'Réorganiser les icônes', action: () => Portfolio.icons.arrange() },
@@ -148,5 +151,5 @@ Portfolio.contextMenu = (() => {
         window.addEventListener('blur', hide);
     }
 
-    return { init, show, hide };
+    return { init, show, showForItem, hide };
 })();

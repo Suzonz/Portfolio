@@ -5,7 +5,7 @@
 //  desktop/navigation.js ; la sélection dans desktop/explorer.js.
 // ============================================================
 Portfolio.renderExplorer = (() => {
-    const { escapeHTML, pixel } = Portfolio.utils;
+    const { escapeHTML, pixel, gesture } = Portfolio.utils;
     const { PX, DRIVES, FOLDER, openFolder, LINK } = Portfolio.assets;
     const { IMAGES, technoImg, menuBar, item } = Portfolio.renderParts;
     const config = portfolioConfig;
@@ -117,7 +117,7 @@ Portfolio.renderExplorer = (() => {
             side: `
                 ${p.icon ? `<img class="side-logo" src="${IMAGES}${escapeHTML(p.icon)}" alt="">` : ''}
                 <p class="side-title">${pixel(p.name)}</p>
-                <p class="side-text side-selection">Double-clique sur un fichier pour l'ouvrir.</p>`,
+                <p class="side-text side-selection">${gesture("Double-clique sur un fichier pour l'ouvrir.")}</p>`,
             main: { className: 'folder-grid file-grid', html: items }
         });
     }
@@ -152,7 +152,7 @@ Portfolio.renderExplorer = (() => {
             address: PROJECTS_ADDRESS,
             side: `
                 <p class="side-title">Projets</p>
-                <p class="side-text side-selection">Double-clique sur un élément pour l'ouvrir.</p>`,
+                <p class="side-text side-selection">${gesture("Double-clique sur un élément pour l'ouvrir.")}</p>`,
             main: { className: 'folder-grid', html: updates + folders }
         });
         const ri7 = explorerView({
@@ -162,7 +162,7 @@ Portfolio.renderExplorer = (() => {
             hidden: true,
             side: `
                 <p class="side-title">Projets Ri7</p>
-                <p class="side-text side-selection">Double-clique sur un dossier pour l'ouvrir.</p>`,
+                <p class="side-text side-selection">${gesture("Double-clique sur un dossier pour l'ouvrir.")}</p>`,
             main: { className: 'folder-grid', html: sortedProjects(config.projects.filter(p => p.ri7)).map(projectFolder).join('') }
         });
         return explorerWindow(PROJECTS_ADDRESS, root + ri7 + config.projects.map(projectView).join(''));
@@ -175,7 +175,7 @@ Portfolio.renderExplorer = (() => {
             <div class="side-techno">
                 <p class="side-title">Technologies</p>
                 <p class="side-text">${config.technos.length} technologies et méthodes, rangées par famille.</p>
-                <p class="side-text">Clique sur une icône pour voir ce que j'en ai fait.</p>
+                <p class="side-text">${gesture("Clique sur une icône pour voir ce que j'en ai fait.")}</p>
             </div>`;
         // Groupes dans l'ordre où ils apparaissent dans la config
         const groups = [...new Set(config.technos.map(t => t.groupe))];
@@ -184,7 +184,7 @@ Portfolio.renderExplorer = (() => {
                 <legend>${pixel(name)}</legend>
                 <div class="techno-grid">${sortByName(config.technos.filter(t => t.groupe === name), t => t.label).map(t => item({
                     className: 'techno-item',
-                    attrs: `data-techno="${t.id}" title="Double-clique pour voir les propriétés"`,
+                    attrs: `data-techno="${t.id}" title="${gesture('Double-clique pour voir les propriétés')}"`,
                     icon: technoImg(t),
                     label: t.label
                 })).join('')}</div>
@@ -215,7 +215,7 @@ Portfolio.renderExplorer = (() => {
             view, title, address, hidden,
             side: `
                 <p class="side-title">${pixel(title)}</p>
-                <p class="side-text side-selection">${escapeHTML(hint)}</p>${extra}`,
+                <p class="side-text side-selection">${escapeHTML(gesture(hint))}</p>${extra}`,
             main: {
                 className: 'folder-grid file-grid',
                 html: list.map(e => item({
