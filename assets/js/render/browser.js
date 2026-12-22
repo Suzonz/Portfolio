@@ -57,7 +57,7 @@ Portfolio.renderBrowser = (() => {
             </li>`).join('');
         return `
         <div class="web-home">
-            <h1>Bienvenue sur mon coin du Web !</h1>
+            <h1>Bienvenue sur mon coin du Web&nbsp;!</h1>
             <p class="web-marquee"><span>~ Nouveau : tous mes projets en ligne, à visiter sans rien installer ~</span></p>
             <hr>
             <h2>Mes sites en ligne</h2>

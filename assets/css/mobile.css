@@ -259,10 +259,45 @@
     .parcours-card.wizard-welcome p { margin-bottom: 6px; }
     .wizard-buttons { padding: 4px 0; }
 
+    /* Contact : nom, e-mail et boutons à gauche, message à droite */
+    .contact-form { flex-direction: row; overflow-y: auto; font-size: 14px; }
+    .contact-form button { font-size: 14px; }
+    .form-top { flex: 1; gap: 6px; padding: 0 6px 6px; justify-content: flex-start; }
+    .identifiant { padding: 4px 8px; }
+    .identifiant input { padding: 1px 6px; }
+    .form-message { margin: 0 6px 6px; }
+    .form-message textarea { min-height: 0; padding: 6px; }
+
+    /* Visionneuse : boutons à droite, toute la hauteur pour l'image */
+    .viewer { flex-direction: row; }
+    .viewer-screen { min-width: 0; }
+    .viewer-bar { flex: 0 0 136px; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; }
+    .viewer-bar .viewer-name { display: none; }
+    .viewer-count { min-width: 0; }
+    .viewer-zoom { margin: 0; }
+
+    .updates-nav { padding: 3px; }
+    .updates-nav .btn98 { height: 28px; }
+
+    /* Boîtes de dialogue : plus larges et plus serrées */
+    .dialog98 { width: min(600px, 92vw); }
+    .dialog-body { padding: 10px 20px; }
+    .dialog-actions { padding-bottom: 8px; }
+    .dialog98 .windows-bar { flex-shrink: 0; }
+    .props-tabs { display: none; }
+    .props-panel { margin: 6px 10px 8px; padding: 8px 16px; }
+    .props-head img { width: 26px; height: 26px; }
+    .props-sep { margin: 6px 0; }
+
     /* Menu Démarrer : il défile s'il est plus haut que l'écran */
     .start-menu { max-height: calc(100dvh - 40px); box-sizing: border-box; }
     .start-menu-list { overflow-y: auto; }
     .start-menu-banner { width: 30px; overflow: hidden; }
     .start-menu-banner span { font-size: 14px; letter-spacing: 1px; }
     .start-menu-item { flex-shrink: 0; padding: 5px 10px; }
+}
+
+/* Captures : les boutons suffisent, le nom n'a pas la place de s'écrire */
+@media (max-width: 500px) {
+    .viewer:not([data-single]) .viewer-name { display: none; }
 }

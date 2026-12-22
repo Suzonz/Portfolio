@@ -174,6 +174,7 @@ Portfolio.renderDocuments = (() => {
         return `
         ${p.exe.note ? `<p class="exe-note${keyboard}">${escapeHTML(gesture(p.exe.note))}</p>` : ''}
         ${keyboard ? `<p class="exe-mobile">${escapeHTML(p.exe.file)} se joue au clavier : ouvre le portfolio sur un ordinateur pour y jouer.</p>` : ''}
+        ${keyboard ? '' : '<p class="exe-rotate">Tourne ton téléphone : ce jeu se joue debout.</p>'}
         <div class="exe-screen${keyboard}">
             <iframe data-src="${escapeHTML(p.exe.url)}" title="${escapeHTML(p.exe.file)}"
                     allow="autoplay; fullscreen" loading="lazy"></iframe>

@@ -155,10 +155,10 @@ Portfolio.windows = (() => {
         if (reopening) cascade(file);
         if (isSmallScreen()) setFullscreen(file, true);
 
-        // Programme (.exe) : chargé seulement à l'ouverture, et pas sur écran
-        // tactile (le jeu se joue au clavier ; un message l'explique)
+        // Programme (.exe) : chargé seulement à l'ouverture. Sur écran tactile, un
+        // jeu qui se joue au clavier n'est pas chargé (un message l'explique)
         const frame = file.querySelector('iframe[data-src]');
-        if (frame && !frame.getAttribute('src') && !isTouch()) {
+        if (frame && !frame.getAttribute('src') && !(isTouch() && frame.closest('.keyboard-only'))) {
             frame.src = frame.dataset.src;
             frame.addEventListener('load', () => frame.focus(), { once: true });
         }

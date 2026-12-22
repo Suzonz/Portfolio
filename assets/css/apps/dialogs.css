@@ -20,6 +20,12 @@
 .dialog98.flash > .windows-bar .window-title { color: #C9CACD; }
 
 .dialog98 {
+    /* Jamais plus haute que l'écran : le contenu défile, titre et boutons restent visibles */
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    max-height: calc(100vh - 8px);
+    max-height: calc(100dvh - 8px);
     width: min(420px, 92vw);
     background-color: #BABCBF;
     border-left: 2px solid #E4E4E4;
@@ -91,6 +97,8 @@
     border-radius: 3px 3px 0 0;
 }
 .props-panel {
+    min-height: 0;
+    overflow-y: auto;
     margin: 0 10px 14px;
     padding: 16px;
     border-left: 2px solid #FFFFFF;
@@ -116,11 +124,11 @@
 }
 .props-rows {
     display: grid;
-    grid-template-columns: max-content 1fr;
+    grid-template-columns: max-content minmax(0, 1fr);
     gap: 8px 14px;
     margin: 0;
 }
-.props-rows dd { margin: 0; }
+.props-rows dd { margin: 0; overflow-wrap: anywhere; }
 .props-label, .props-value { margin: 0 0 8px; }
 .props-projects {
     margin: 0;

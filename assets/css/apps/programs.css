@@ -29,9 +29,24 @@
     border-top: 2px solid #777E87;
     border-right: 2px solid #EAEAEA;
     border-bottom: 2px solid #EAEAEA;
+    position: relative;
+}
+
+/* Derrière le jeu : visible tant qu'il n'est pas arrivé */
+.exe-screen::before {
+    content: 'Chargement…';
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'LowresPixel';
+    font-size: 20px;
+    color: #FFFFFF;
 }
 
 .exe-screen iframe {
+    position: relative;
     width: 100%;
     height: 100%;
     border: 0;
@@ -63,11 +78,10 @@ body.dragging iframe {
 }
 
 /* ---------- Programme : message sur écran tactile ---------- */
-.exe-mobile { display: none; }
+.exe-mobile, .exe-rotate { display: none; }
 @media (hover: none) {
     .exe-note.keyboard-only, .exe-screen.keyboard-only { display: none; }
-    .exe-mobile {
-        display: block;
+    .exe-mobile, .exe-rotate {
         margin: 20px;
         padding: 16px;
         font-family: 'LowresPixel';
@@ -77,4 +91,12 @@ body.dragging iframe {
         border: 2px solid;
         border-color: #777E87 #EAEAEA #EAEAEA #777E87;
     }
+    .exe-mobile { display: block; }
+}
+
+/* Téléphone couché : trop peu de hauteur pour une grille de jeu.
+   La partie reste chargée, on la retrouve en tournant le téléphone. */
+@media (hover: none) and (max-height: 500px) {
+    .exe-rotate { display: block; }
+    .exe-rotate ~ .exe-screen, .exe-note { display: none; }
 }
