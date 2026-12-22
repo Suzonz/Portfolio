@@ -7,7 +7,7 @@ Le portfolio de Suzon Robin, développeuse web et mobile, présenté comme un bu
 Le bureau montre, comme sous Windows 98, le **Poste de travail**, **Mes documents**, **Internet** et la **Corbeille**, plus quatre raccourcis : **Projets**, **Parcours**, **CV** et **Contact**. Tout est rangé comme sur un vrai disque :
 
 - `C:\Mes documents` : **Projets** (un dossier par projet, avec un `LISEZMOI.txt`, les captures, les liens et parfois le programme `.exe` à lancer ; un sous-dossier **Projets Ri7** pour ceux de la formation ; et **Mises à jour**, l'évolution des compétences version après version, avec ◀ ▶ et un lien vers chaque projet), **Technologies** (un double-clic ouvre leurs *Propriétés* : quand elles ont été apprises, et les projets où elles servent), le **CV** et quelques fichiers personnels.
-- `C:\Program Files` : les logiciels, **Parcours.exe** (un assistant qui déroule le parcours étape par étape), **Messagerie.exe**, **Internet.exe** (un navigateur de l'époque, qui ouvre les sites des projets en ligne) et les jeux.
+- `C:\Program Files` : les logiciels, **Parcours.exe** (un assistant qui déroule le parcours étape par étape), **Messagerie.exe**, **Internet.exe** (un navigateur de l'époque, qui ouvre mon portfolio pro et les sites des projets en ligne) et les jeux.
 - **Poste de travail** : les lecteurs, le disque C: et le **CD du jeu** en D: : comme un CD à lancement automatique, il porte le nom et l'icône du jeu, et un double-clic le démarre.
 - **Menu Démarrer** : tout l'essentiel d'un coup d'œil (Mes documents, Projets, Technologies, Parcours, CV, Contact), puis *Arrêter…*
 - Et quelques clins d'œil à trouver (`AUTOEXEC.BAT`, clic droit > *Propriétés*…).

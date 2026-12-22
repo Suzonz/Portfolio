@@ -36,6 +36,18 @@ const portfolioConfig = {
     // ---------- LANGUES ----------
     langues: ['Français : langue maternelle', 'Anglais : courant'],
 
+    // ---------- SITES DU NAVIGATEUR ----------
+    // Affichés dans Internet avant les sites des projets (data/projects.js).
+    sites: [
+        {
+            id: 'portfolio-pro',
+            name: 'Portfolio pro',
+            url: 'https://suzonz.github.io/portfolio-pro/',
+            pitch: 'Mon site de présentation, en version plus classique, en français et en anglais.',
+            icon: 'icone-site-pro.svg'
+        }
+    ],
+
     // ---------- ICÔNES DU BUREAU ----------
     // Comme sous Windows 98 : les icônes du système en première colonne,
     // puis des raccourcis (petite flèche) vers ce qu'on cherche le plus.

@@ -1,6 +1,7 @@
 // ============================================================
 //  NAVIGATEUR INTERNET (façon fin des années 90)
-//  Il n'ouvre que les sites qu'on peut montrer : ceux des projets
+//  Il n'ouvre que les sites qu'on peut montrer : ceux de `sites`
+//  (data/config.js), puis ceux des projets
 //  qui ont un `demo` (data/projects.js), sauf les jeux, qui se lancent
 //  par leur .exe. Le comportement est dans
 //  apps/browser.js.
@@ -12,10 +13,13 @@ Portfolio.renderBrowser = (() => {
 
     const HOME = 'about:accueil';
 
-    /** Les sites qu'on peut ouvrir : un par projet en ligne, sauf les jeux (ils ont leur .exe). */
-    const sites = () => portfolioConfig.projects
-        .filter(p => p.demo && !p.exe)
-        .map(p => ({ id: p.id, name: p.name, url: p.demo, pitch: p.pitch || '', icon: p.icon }));
+    /** Les sites qu'on peut ouvrir : le site pro, puis un par projet en ligne, sauf les jeux (ils ont leur .exe). */
+    const sites = () => [
+        ...(portfolioConfig.sites || []),
+        ...portfolioConfig.projects
+            .filter(p => p.demo && !p.exe)
+            .map(p => ({ id: p.id, name: p.name, url: p.demo, pitch: p.pitch || '', icon: p.icon }))
+    ];
 
     const siteIcon = s => `<img src="${IMAGES}${escapeHTML(s.icon || 'icone-internet.svg')}" alt="">`;
 
