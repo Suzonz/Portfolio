@@ -3,7 +3,7 @@
    Les fenêtres s'ouvrent en plein écran (voir main.js),
    les icônes passent sur une grille compacte.
 ============================================================ */
-@media (max-width: 768px) {
+@media (max-width: 768px), (hover: none) and (max-height: 500px) {
     main {
         height: calc(100dvh - 40px);
     }
@@ -193,4 +193,76 @@
     /* Menus et barre d'état plus serrés */
     .menu98-title { padding: 2px 6px; }
     .status-zone { flex: 0 0 auto; }
+}
+
+/* ============================================================
+   TÉLÉPHONE COUCHÉ : très peu de hauteur
+   Icônes plus petites, sur une ligne si l'écran est assez large
+   (sinon on fait défiler) ; barres des fenêtres réduites.
+============================================================ */
+@media (hover: none) and (max-height: 500px) {
+    .icon-grid {
+        height: calc(100dvh - 40px);
+        padding: 10px 6px;
+        overflow-y: auto;
+    }
+
+    .icon {
+        width: max(12.5%, 92px);
+        height: 104px;
+        padding: 4px 0;
+        font-size: 12px;
+    }
+
+    .icon img,
+    .icon .img-wrapper > svg {
+        height: 38px;
+    }
+
+    /* Fenêtres : la place va au contenu, sans menus ni barre d'état */
+    .menubar98,
+    .file .statusbar98 { display: none; }
+
+    .windows-bar,
+    .file.fullscreen > .windows-bar { height: 30px; min-height: 0; margin-bottom: 0; }
+    .window-title { font-size: 14px; }
+    .windows-bar .title-icon { width: 18px; height: 18px; }
+
+    .file.fullscreen { gap: 4px; }
+    .explorer-toolbar { margin: 0; padding: 0 6px; border-top: 0; }
+    /* Panneau à gauche, comme sur grand écran : les fichiers se voient tout de suite */
+    .explorer-body { flex-direction: row; overflow: hidden; }
+    .explorer-side { width: 190px; box-sizing: border-box; padding: 8px 10px; overflow-y: auto; }
+    .side-title { display: none; }
+    .side-text { margin: 0; font-size: 15px; }
+    .explorer-main { padding: 8px 10px; overflow-y: auto; }
+    .viewer[data-page-width] .viewer-screen { align-items: flex-start; }
+
+    /* Icônes plus petites : leur nom tient à l'écran */
+    .folder-item { padding-top: 0; padding-bottom: 0; gap: 0; font-size: 11px; letter-spacing: 0; }
+    .folder-item svg { width: auto; height: 40px; }
+    .folder-item .file-icon,
+    .folder-item .update-icon { width: auto; height: 40px; }
+    .folder-item .shortcut-arrow { width: 16px; height: 16px; }
+
+    .web-home h1 { font-size: 20px; }
+    .web-address-bar { border-top: 0; }
+
+    /* Assistant : dates à gauche, texte à droite, comme sur grand écran */
+    .wizard-body { flex-direction: row; gap: 12px; padding: 6px 10px; }
+    .wizard-side { flex: 0 0 180px; align-items: flex-start; padding: 4px; }
+    .wizard-art { display: none; }
+    .parcours-steps { gap: 0; }
+    .wizard-main { gap: 4px; font-size: 17px; line-height: 1.35; }
+    .parcours-card h3,
+    .parcours-card.wizard-welcome h3 { font-size: 15px; margin-bottom: 6px; }
+    .parcours-card.wizard-welcome p { margin-bottom: 6px; }
+    .wizard-buttons { padding: 4px 0; }
+
+    /* Menu Démarrer : il défile s'il est plus haut que l'écran */
+    .start-menu { max-height: calc(100dvh - 40px); box-sizing: border-box; }
+    .start-menu-list { overflow-y: auto; }
+    .start-menu-banner { width: 30px; overflow: hidden; }
+    .start-menu-banner span { font-size: 14px; letter-spacing: 1px; }
+    .start-menu-item { flex-shrink: 0; padding: 5px 10px; }
 }

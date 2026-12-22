@@ -25,7 +25,8 @@ Portfolio.utils = (() => {
     /** Texte affiché en police pixel : sans accents, puis échappé pour le HTML. */
     const pixel = value => escapeHTML(plain(value));
 
-    const isSmallScreen = () => window.matchMedia('(max-width: 768px)').matches;
+    // Téléphone debout, ou couché (large mais très bas) : mêmes conditions que dans mobile.css
+    const isSmallScreen = () => window.matchMedia('(max-width: 768px), (hover: none) and (max-height: 500px)').matches;
     const isTouch = () => window.matchMedia('(hover: none)').matches;
 
     // Au doigt (téléphone, tablette), un seul appui ouvre : les consignes le disent

@@ -147,7 +147,7 @@
 }
 .wizard-buttons .btn98:disabled { color: #8A8F96; cursor: inherit; }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (hover: none) and (max-height: 500px) {
     .wizard-body { flex-direction: column; gap: 12px; padding: 10px; }
     .wizard-side { flex: 0 0 auto; flex-direction: row; padding: 10px; }
     .wizard-art { width: 48px; height: 48px; }

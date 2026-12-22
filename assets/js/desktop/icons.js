@@ -66,7 +66,8 @@ Portfolio.icons = (() => {
         const w = icons[0].offsetWidth, h = icons[0].offsetHeight;
         const x = track(g.width, cellGrid.x0, cellGrid.x0, w, cellGrid.sx, true);
         const y = track(g.height, cellGrid.y0, BOTTOM_MARGIN, h, cellGrid.sy);
-        return { cols: x.count, rows: y.count, x, y };
+        // Écran trop petit : des lignes en plus (sous l'écran) plutôt que des icônes les unes sur les autres
+        return { cols: x.count, rows: Math.max(y.count, Math.ceil(icons.length / x.count)), x, y };
     }
 
     const clampCell = ([c, r], { cols, rows } = layout()) =>

@@ -42,7 +42,8 @@ Portfolio.viewer = (() => {
         const w = screen.clientWidth - margin, h = screen.clientHeight - margin;
         if (scale === 1) {
             viewer.dataset.fit = nw && nh && w > 0
-                ? Math.min(w / nw, h / nh, 1) * nw
+                // (téléphone couché : une feuille prend la largeur et on la fait défiler)
+                ? Math.min(w / nw, margin && h < 250 ? 1 : h / nh, 1) * nw
                 : '';
         }
         viewer.dataset.scale = scale;

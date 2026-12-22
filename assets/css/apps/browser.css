@@ -209,7 +209,7 @@
 .web-status { flex: 1; }
 
 /* ---------- Petits écrans : pas de Favoris (la page de démarrage les liste) ---------- */
-@media (max-width: 768px) {
+@media (max-width: 768px), (hover: none) and (max-height: 500px) {
     .web-favorites { display: none; }
     .web-btn { min-width: 30px; }
     .web-btn span, .web-btn[data-web="stop"], .web-btn[data-web="refresh"] { display: none; }
